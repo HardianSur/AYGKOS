@@ -231,6 +231,10 @@ Kode FR merujuk `docs/FunctionalRequirment/functional_requirment.md` (57 FR, 12 
 - Ajukan Sewa hanya untuk tipe kamar aktif dengan kamar tersedia lebih dari nol (FR-KTK-04); sistem hanya mengisi draf WhatsApp tanpa mengirim (FR-KTK-05).
 - Guest diarahkan ke login lalu dikembalikan ke detail kost (FR-KTK-06).
 
+**Data demo**
+
+- `php artisan db:seed --class=DemoDataSeeder` mengisi 500 Pemilik Kost, 700 kost (620 Disetujui, 5 terhapus lunak, 11 di antaranya klaster Satu University), 1500 tipe kamar, foto, dan dokumen. Seeder ini tidak dirangkai ke `DatabaseSeeder`, jadi `migrate:fresh --seed` dan pengujian tidak menjalankannya. Semua baris ditandai `@demo.aygkos.test` dan dibersihkan lebih dulu pada setiap pemanggilan, sehingga aman diulang.
+
 **Exit criteria**
 
 - [ ] Kost di luar radius 10 km tidak muncul pada hasil pencarian radius.
