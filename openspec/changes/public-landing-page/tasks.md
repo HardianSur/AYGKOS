@@ -1,0 +1,38 @@
+# Tasks
+
+## 1. Aset
+
+- [ ] 1.1 Konversi `docs/AYGKOS Kost Landing Page/public/images/hero-1..3.png` ke WebP dua lebar (`magick hero-1.png -resize 1440x -quality 82 public/images/landing/hero-1@2x.webp` dan sama untuk 800 px) dan verifikasi dengan `ls -l public/images/landing/`: enam berkas ada, masing-masing di bawah 200 KB.
+- [ ] 1.2 Hapus `docs/AYGKOS Kost Landing Page/` setelah 1.1 dan verifikasi dengan `git status --short` bahwa tidak ada lagi berkas di bawah folder itu dan bahwa `public/images/landing/` berisi tepat enam berkas.
+
+## 2. Rute dan controller
+
+- [ ] 2.1 Tambah `app/Http/Controllers/LandingController.php` dengan kueri agregat pada design.md Keputusan 2, memetakan `id`, `name`, `city`, `type`, `photo_url`, `price_from`, `available_rooms`, lalu render `landing` bersama `kosts` dan `cities`; verifikasi `php artisan route:list --path=/` menampilkan rute `GET /` bernama `home` yang menunjuk controller itu.
+- [ ] 2.2 Ganti `Route::inertia('/', 'welcome')` dengan `Route::get('/', LandingController::class)->name('home')` dan ubah cabang Customer pada `/dashboard` menjadi `to_route('home')`; verifikasi `php artisan test --filter="customers are redirected"` hijau setelah tes 4.1 diperbarui.
+- [ ] 2.3 Jalankan `php artisan tinker --execute="echo app(App\\Http\\Controllers\\LandingController::class)(request())->toResponse(request())->getStatusCode();"` dengan basis data kosong dan verifikasi tidak ada galat kueri, hanya status 200.
+
+## 3. Halaman dan komponen
+
+- [ ] 3.1 Tambah `resources/js/pages/landing.tsx` dengan `Head`, tautan lompat ke `#konten-utama`, `<header>`/`<nav>`/`<main>`/`<footer>`, hero (judul `text-[30px] leading-[38px] lg:text-[38px] lg:leading-[46px] font-extrabold`), dan footer; verifikasi `npm run types:check` lolos.
+- [ ] 3.2 Tambah `resources/js/components/landing/landing-navbar.tsx` (tamu: `login()`/`register()`; masuk: `UserInfo` + `LogoutDialog` + menu `dashboard()` khusus Pemilik Kost/Admin; satu tombol pengalih tema lewat `useAppearance()`); verifikasi ketiga keadaan dirender tanpa konsol galat dan `npm run check` lolos.
+- [ ] 3.3 Tambah `resources/js/components/landing/landing-search-panel.tsx` dengan isian lokasi `disabled`, tiga chip `disabled` + `aria-pressed`, tombol `disabled` + `aria-describedby` menunjuk keterangan "Pencarian kost segera hadir." yang terlihat; verifikasi tidak ada `onSubmit` dan `npm run check` lolos.
+- [ ] 3.4 Tambah `resources/js/components/landing/landing-kost-card.tsx` (foto `src` dari `photo_url` dengan `alt` isi nama + kota, fallback blok `bg-surface-raised` tanpa teks karangan, harga `tabular-nums`, tipe memakai `border-hairline` tanpa latar chip) dan `landing-latest-section.tsx` (maksimal enam kartu, hanya dirender bila `kosts` tidak kosong) dan `landing-cities.tsx` (hanya dirender bila `cities` tidak kosong); verifikasi `npm run types:check` dan `npm run check` lolos.
+- [ ] 3.5 Sambungkan tiga bagian di `landing.tsx`, jadikan hero bento tiga foto WebP dengan `srcset`/`width`/`height`, dan render tombol "Cari Sekarang" sebagai anchor `href="#kost-terbaru"` hanya ketika bagian kost terbaru ada; verifikasi `npm run build` lolos dan `grep -c "hero-1.webp" resources/js/pages/landing.tsx` mengembalikan 1.
+- [ ] 3.6 Ganti cabang `case name === 'welcome'` pada `resources/js/app.tsx` dengan `case name === 'landing'` dan hapus `case name === 'home'`; verifikasi `npm run types:check` lolos dan `grep -n "welcome\|'home'" resources/js/app.tsx` tidak mengembalikan apa pun.
+
+## 4. Tes
+
+- [ ] 4.1 Ubah tes sapaan Customer di `tests/Feature/DashboardTest.php` menjadi `assertRedirect(route('home'))` dengan nama tes "customers are redirected to the landing page"; verifikasi `php artisan test --filter="customers are redirected"` hijau.
+- [ ] 4.2 Tambah `assertInertia(fn (Assert $page) => $page->component('landing'))` pada `tests/Feature/ExampleTest.php`; verifikasi `php artisan test tests/Feature/ExampleTest.php` hijau.
+- [ ] 4.3 Tambah `tests/Feature/LandingTest.php` memakai `Kost::create()` untuk sembilan perilaku spek (tamu + tiga peran 200 komponen `landing`; `menunggu_verifikasi` tidak tampil; pemilik nonaktif tidak tampil; harga = min tipe `aktif`, kamar = jumlah `available_rooms` tipe `aktif`; tanpa tipe `aktif` dilewati; enam baris terbaru; bagian kosong hilang; kota hanya dari daftar); verifikasi `php artisan test tests/Feature/LandingTest.php` hijau.
+
+## 5. Pembersihan dan integrasi
+
+- [ ] 5.1 Hapus `resources/js/pages/welcome.tsx` dan `resources/js/pages/home.tsx`; verifikasi `grep -rn "'welcome'\|'home'" app routes resources/js tests --include=*.php --include=*.tsx --include=*.ts` hanya menyisakan nama rute `home`, bukan nama komponen.
+- [ ] 5.2 Tambah satu paragraf di `docs/ARCHITECTURE.md` §12 yang mencatat `/` sebagai landing publik dan Customer dialihkan dari `/dashboard`; verifikasi paragraf itu menyebut `LandingController` dan `landing.tsx`.
+- [ ] 5.3 Jalankan `composer test`, `npm run check`, `npm run types:check`, dan `npm run build`; verifikasi keempatnya hijau tanpa mengubah konfigurasi gate.
+
+## Workflow follow-up
+
+- Arsipkan change setelah review memenuhi syarat proyek.
+- Pastikan `openspec/specs/dashboard/role-home/spec.md` dan `openspec/specs/landing/home/spec.md` hasil arsip sesuai delta.
