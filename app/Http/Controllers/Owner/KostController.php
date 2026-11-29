@@ -70,6 +70,7 @@ class KostController extends Controller
             ->map(fn (Rule $rule): array => [
                 'id' => $rule->id,
                 'name' => $rule->name,
+                'icon' => $rule->icon,
             ])
             ->values();
 

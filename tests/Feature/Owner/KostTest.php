@@ -66,7 +66,7 @@ function umumFacility(string $name = 'WiFi'): Facility
 
 function kostRule(string $name = 'Dilarang merokok'): Rule
 {
-    return Rule::create(['name' => $name, 'scope' => 'kost']);
+    return Rule::create(['name' => $name, 'scope' => 'kost', 'icon' => 'cigarette-off']);
 }
 
 beforeEach(function () {
@@ -148,6 +148,8 @@ test('a verified owner can open the submission form with general facilities and 
             ->where('facilities.0.id', $general->id)
             ->has('rules', 1)
             ->where('rules.0.id', $kostRule->id)
+            ->where('rules.0.name', 'Dilarang merokok')
+            ->where('rules.0.icon', 'cigarette-off')
             ->has('geoapifyKey')
         );
 });

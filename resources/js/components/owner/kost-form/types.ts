@@ -7,6 +7,7 @@ export type Facility = {
 export type Rule = {
     id: string;
     name: string;
+    icon: string;
 };
 
 export type KostType = 'putra' | 'putri' | 'campur';

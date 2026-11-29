@@ -13,17 +13,17 @@ class RuleSeeder extends Seeder
     public function run(): void
     {
         $rules = [
-            ['name' => 'Tidak boleh membawa hewan peliharaan', 'scope' => 'kost'],
-            ['name' => 'Dilarang merokok di dalam kamar', 'scope' => 'kost'],
-            ['name' => 'Jam tamu maksimal 22.00', 'scope' => 'kost'],
-            ['name' => 'Pembayaran sewa paling lambat tanggal 5', 'scope' => 'kost'],
-            ['name' => 'Hanya untuk satu orang', 'scope' => 'kamar'],
-            ['name' => 'Dilarang memasak di kamar', 'scope' => 'kamar'],
-            ['name' => 'Tamu dilarang menginap', 'scope' => 'kamar'],
+            ['name' => 'Tidak boleh membawa hewan peliharaan', 'scope' => 'kost', 'icon' => 'paw-print'],
+            ['name' => 'Dilarang merokok di dalam kamar', 'scope' => 'kost', 'icon' => 'cigarette-off'],
+            ['name' => 'Jam tamu maksimal 22.00', 'scope' => 'kost', 'icon' => 'clock'],
+            ['name' => 'Pembayaran sewa paling lambat tanggal 5', 'scope' => 'kost', 'icon' => 'calendar-clock'],
+            ['name' => 'Hanya untuk satu orang', 'scope' => 'kamar', 'icon' => 'user'],
+            ['name' => 'Dilarang memasak di kamar', 'scope' => 'kamar', 'icon' => 'cooking-pot'],
+            ['name' => 'Tamu dilarang menginap', 'scope' => 'kamar', 'icon' => 'moon'],
         ];
 
         foreach ($rules as $rule) {
-            Rule::firstOrCreate(['name' => $rule['name']], $rule);
+            Rule::updateOrCreate(['name' => $rule['name']], $rule);
         }
     }
 }
