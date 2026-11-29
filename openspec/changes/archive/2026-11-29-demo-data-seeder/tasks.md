@@ -39,5 +39,5 @@
 
 - [x] 7.1 Jalankan `php artisan migrate:fresh --seed` pada basis data uji lalu pastikan tidak ada pengguna demo (seeder tidak dirangkai ke `DatabaseSeeder`). Verifikasi: kueri `users where email like '%@demo.aygkos.test'` mengembalikan 0 baris.
 - [x] 7.2 Jalankan `composer test` (pint + phpstan level 7 atas `database/` + pest). Verifikasi: seluruh gate hijau tanpa perubahan kode seeder sesudahnya.
-- [ ] 7.3 Cek halaman daftar kost publik dan antrean verifikasi Admin memakai data demo: filter status, filter Pemilik Kost aktif, dan hitungan kamar tersedia berperilaku sesuai spek. Verifikasi: jumlah kartu di daftar publik sama dengan jumlah kost `disetujui` milik Pemilik Kost aktif.
+- [x] 7.3 Cek halaman daftar kost publik dan antrean verifikasi Admin memakai data demo: filter status, filter Pemilik Kost aktif, dan hitungan kamar tersedia berperilaku sesuai spek. Verifikasi: jumlah kartu di daftar publik sama dengan jumlah kost `disetujui` milik Pemilik Kost aktif.
 - [x] 7.4 Catat perkakas ini di `docs/ROADMAP.md` (bagian M3.2) dengan perintah pemanggilannya. Verifikasi: `grep -n "DemoDataSeeder" docs/ROADMAP.md` mengembalikan baris catatan.

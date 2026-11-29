@@ -3,56 +3,38 @@
 namespace Database\Seeders\DemoData;
 
 /**
- * Data statis dan angka distribusi seeder data demo.
+ * Data teks dan angka distribusi data demo.
  *
- * Yang di-hardcode hanya sumber data (nama, jalan, angka), bukan 700 baris
- * kost: baris dibangkitkan dari angka di kelas ini plus indeks baris yang
- * deterministik. Ubah angka di sini bila komposisi data demo perlu berubah.
+ * Yang disimpan di sini hanya sumber (nama, deskripsi, jumlah), bukan 700
+ * baris kost: seluruh baris dihasilkan seeder dari angka di kelas ini dan
+ * indeks baris deterministik, supaya berkasnya tetap bisa ditinjau sekali
+ * duduk.
  */
 final class KostTemplate
 {
-    /** Jumlah akun Pemilik Kost demo. */
-    public const OWNERS = 500;
+    // ---- Volume ----
 
-    /** Jumlah kost demo. */
-    public const KOSTS = 700;
+    public const OWNER_COUNT = 500;
 
-    /** Jumlah tipe kamar demo. */
-    public const ROOM_TYPES = 1500;
+    public const KOST_COUNT = 700;
 
-    /** Domain surel penanda seluruh akun demo. */
-    public const EMAIL_DOMAIN = '@demo.aygkos.test';
+    public const ROOM_TYPE_COUNT = 1500;
 
-    /** Pemilik Kost demo yang dinonaktifkan; kostnya tetap disetujui. */
-    public const INACTIVE_OWNERS = 8;
+    /** Jumlah akun pemilik yang dinonaktifkan (kostnya tetap `disetujui`). */
+    public const INACTIVE_OWNER_COUNT = 8;
 
-    /** Kost disetujui yang dihapus lunak. */
-    public const TRASHED_KOSTS = 5;
+    /** Jumlah kost terhapus lunak, bagian dari KOST_COUNT. */
+    public const SOFT_DELETED_KOST_COUNT = 5;
 
-    /** Tipe kamar berstatus nonaktif. */
-    public const INACTIVE_ROOM_TYPES = 120;
-
-    /** Kost yang mendapat tiga tipe kamar; sisanya dua. */
-    public const KOSTS_WITH_THREE_ROOM_TYPES = 100;
-
-    /** Berkas foto demo pada penyimpanan publik. */
-    public const PHOTO_DIRECTORY = 'kosts/demo';
-
-    /** Berkas dokumen izin demo pada penyimpanan privat. */
-    public const DOCUMENT_PATH = 'kost-documents/seederdoc.pdf';
-
-    /** Direktori aset sumber di dalam repositori. */
-    public const ASSET_DIRECTORY = 'database/seeders/assets';
-
-    /** Varian tipe kost yang dipakai bergiliran. */
-    public const KOST_TYPES = ['putra', 'putri', 'campur'];
+    /** Jumlah tipe kamar berstatus `nonaktif`. */
+    public const INACTIVE_ROOM_TYPE_COUNT = 120;
 
     /**
-     * Jumlah kost per kota. Hanya kota yang tampil di halaman landing.
+     * Distribusi kost per kota. Jumlahnya 700, sejalan dengan KOST_COUNT.
      *
      * @return array<string, int>
      */
-    public static function cityCounts(): array
+    public static function cityDistribution(): array
     {
         return [
             'Bandung' => 180,
@@ -68,12 +50,12 @@ final class KostTemplate
     }
 
     /**
-     * Distribusi status kost. Lima baris pertama yang berstatus disetujui
-     * dihapus lunak, sehingga jumlah baris tetap 700.
+     * Distribusi status kost. Jumlahnya 700, dengan 5 di antaranya terhapus
+     * lunak dan tetap berstatus `disetujui`.
      *
      * @return array<string, int>
      */
-    public static function statusCounts(): array
+    public static function statusDistribution(): array
     {
         return [
             'disetujui' => 620,
@@ -85,86 +67,82 @@ final class KostTemplate
     }
 
     /**
-     * Alasan penolakan atau penangguhan, dipilih bergiliran.
+     * Jumlah tipe kamar per kost: 600 kost dua tipe, 100 kost tiga tipe.
      *
-     * @return array<string, list<string>>
+     * @return array{2: int, 3: int}
      */
-    public static function statusReasons(): array
+    public static function roomTypesPerKost(): array
     {
-        return [
-            'ditolak' => [
-                'Dokumen NIB tidak terbaca sehingga izin usaha tidak dapat dipastikan.',
-                'Alamat pada surat pernyataan tidak sesuai dengan lokasi yang didaftarkan.',
-                'Foto bangunan tidak memperlihatkan keseluruhan bangunan kost.',
-            ],
-            'ditangguhkan' => [
-                'Ada aduan penghuni yang masih dalam pemeriksaan Admin.',
-                'Pemilik belum memperbarui dokumen izin yang sudah kedaluwarsa.',
-            ],
-        ];
+        return [2 => 600, 3 => 100];
     }
 
     /**
-     * Kata depan nama kost, dipilih bergiliran lalu diikuti nama jalan.
+     * Nama kost. Dipilih bergiliran menurut indeks baris sehingga tersebar
+     * merata tanpa `rand()` global.
      *
      * @return list<string>
      */
     public static function namePrefixes(): array
     {
         return [
-            'Kost', 'Griya Kost', 'Rumah Kost', 'Kost Eksklusif', 'Pondok Kost',
-            'Kost Nyaman', 'Kost Asri', 'Kost Bersih', 'Kost Hemat', 'Kost Utama',
+            'Kost', 'Kost Putra', 'Kost Putri', 'Kost Exclusive', 'Kost Griya',
+            'Kost Mawar', 'Kost Melati', 'Kost Anggrek', 'Kost Sejahtera', 'Kost Nyaman',
+            'Kost Harmoni', 'Kost Asri', 'Kost Bersih', 'Kost Aman', 'Kost Hijau',
+            'Kost Sakura', 'Kost Lavender', 'Kost Cendana', 'Kost Kenanga', 'Kost Dahlia',
         ];
     }
 
     /**
-     * Deskripsi kost, dipilih bergiliran. Tidak menyebut fasilitas yang tidak
-     * tentu ada pada kost tersebut.
+     * Kata penutup nama kost supaya setiap nama unik per pemilik.
+     *
+     * @return list<string>
+     */
+    public static function nameSuffixes(): array
+    {
+        return [
+            'Residence', 'Homestay', 'House', 'Living', 'Stay',
+            'Syariah', 'Board', 'Lodge', 'Villa', 'Inn',
+        ];
+    }
+
+    /**
+     * Deskripsi kost yang dipilih bergiliran menurut indeks baris.
      *
      * @return list<string>
      */
     public static function descriptions(): array
     {
         return [
-            'Kost dekat kampus dan jalan utama, lingkungan permukiman yang tenang.',
-            'Kamar sudah dilengkapi perabot dasar, listrik dan air termasuk dalam sewa.',
-            'Akses mudah ke angkutan umum, warung makan, dan minimarket dalam jarak dekat.',
-            'Lingkungan berpagar dengan penerangan jalan, cocok untuk mahasiswa dan pekerja.',
-            'Kost dikelola langsung oleh pemilik, perbaikan dilayani cepat.',
-            'Bangunan baru, ventilasi dan pencahayaan alami di setiap kamar.',
+            'Kost nyaman dengan akses jalan utama, cocok untuk mahasiswa dan pekerja. Lokasi dekat kampus, minimarket, dan halte transportasi.',
+            'Kamar bersih dan tenang di lingkungan yang aman. Fasilitas lengkap dengan harga terjangkau, siap huni kapan saja.',
+            'Hunian strategis dekat pusat kota dengan akses transportasi mudah. Cocok untuk yang butuh mobilitas tinggi setiap hari.',
+            'Kost dengan fasilitas modern dan suasana kekeluargaan. Parkir luas, lingungan tertib, dan pengelolaan yang ramah.',
+            'Pilihan pas untuk mahasiswa dengan akses dekat kampus dan tempat makan. Wifi kencang dan listrik stabil sepanjang hari.',
         ];
     }
 
     /**
-     * Cetak biru tipe kamar: nama, harga dasar, dan jumlah kamar.
-     *
-     * @return list<array{name: string, price: int, rooms: int}>
-     */
-    public static function roomTypeBlueprints(): array
-    {
-        return [
-            ['name' => 'Kamar Standar', 'price' => 700000, 'rooms' => 6],
-            ['name' => 'Kamar AC', 'price' => 950000, 'rooms' => 8],
-            ['name' => 'Kamar Mandi Dalam', 'price' => 1200000, 'rooms' => 5],
-            ['name' => 'Kamar Premium', 'price' => 1600000, 'rooms' => 4],
-            ['name' => 'Kamar Ekonomis', 'price' => 500000, 'rooms' => 10],
-            ['name' => 'Kamar VIP', 'price' => 2200000, 'rooms' => 3],
-        ];
-    }
-
-    /**
-     * Nama berkas foto demo pada penyimpanan publik.
+     * Tipe kost yang diizinkan skema.
      *
      * @return list<string>
      */
-    public static function photoPaths(): array
+    public static function kostTypes(): array
     {
-        $paths = [];
+        return ['putra', 'putri', 'campur'];
+    }
 
-        for ($index = 1; $index <= 12; $index++) {
-            $paths[] = self::PHOTO_DIRECTORY.'/kost-'.str_pad((string) $index, 2, '0', STR_PAD_LEFT).'.webp';
-        }
-
-        return $paths;
+    /**
+     * Nama tipe kamar. Diberi akhiran nomor saat dipakai supaya unik per kost.
+     *
+     * @return list<string>
+     */
+    public static function roomTypeNames(): array
+    {
+        return [
+            'Kamar Standar',
+            'Kamar AC',
+            'Kamar Mandi Dalam',
+            'Kamar Premium',
+        ];
     }
 }

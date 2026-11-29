@@ -21,6 +21,7 @@ class DatabaseSeeder extends Seeder
             FacilitySeeder::class,
             RuleSeeder::class,
             SpecificationSeeder::class,
+            DemoDataSeeder::class,
         ]);
 
         User::factory()->create([

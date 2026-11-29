@@ -3,18 +3,26 @@
 namespace Database\Seeders\DemoData;
 
 /**
- * Titik jangkar nyata untuk setiap kota demo.
+ * Titik jangkar koordinat kota demo dan klaster Satu University.
  *
- * Koordinat diambil dari hasil geocode kecamatan/landmark (OpenStreetMap).
- * Seeder menggeser setiap kost 150-350 m dari jangkar terdekat secara
- * deterministik, sehingga alamat pada kolom `address` tetap menyebut jalan
- * yang benar untuk koordinatnya. Jangan mengubah urutan kunci: indeks baris
- * kost memakai urutan ini.
+ * Setiap jangkar adalah kecamatan/landmark nyata hasil geocode; nama jalan
+ * pada jangkar dipakai menyusun alamat kost sehingga alamat dan koordinat
+ * tidak saling bertentangan. Nilai ini sengaja disimpan sebagai konstanta,
+ * bukan diambil ulang saat seeder jalan, agar hasilnya deterministik.
+ *
+ * Klaster Satu University berisi sebelas titik hasil reverse-geocode OSM di
+ * jalan permukiman nyata sekitar kampus (radius ±276-560 m dari pusat).
  */
 final class CityAnchors
 {
+    /** Lintang pusat Satu University (Jalan BKR, Ancol, Regol, Bandung). */
+    public const CLUSTER_LAT = -6.93829;
+
+    /** Bujur pusat Satu University. */
+    public const CLUSTER_LON = 107.61635;
+
     /**
-     * Jangkar per kota, dibatasi kota yang tampil pada halaman landing.
+     * Jangkar per kota yang ditampilkan halaman landing.
      *
      * @return array<string, list<array{lat: float, lon: float, street: string, district: string}>>
      */
@@ -37,10 +45,10 @@ final class CityAnchors
                 ['lat' => -7.279294, 'lon' => 112.756664, 'street' => 'Jalan Gubeng Kertajaya', 'district' => 'Gubeng'],
                 ['lat' => -7.319732, 'lon' => 112.790536, 'street' => 'Jalan Rungkut Asri', 'district' => 'Rungkut'],
                 ['lat' => -7.302055, 'lon' => 112.739222, 'street' => 'Jalan Wonokromo', 'district' => 'Wonokromo'],
-                ['lat' => -7.255147, 'lon' => 112.674021, 'street' => 'Jalan Tandes Lor', 'district' => 'Tandes'],
+                ['lat' => -7.255147, 'lon' => 112.674021, 'street' => 'Jalan Tandes', 'district' => 'Tandes'],
             ],
             'Yogyakarta' => [
-                ['lat' => -7.758121, 'lon' => 110.393756, 'street' => 'Jalan Kaliurang', 'district' => 'Depok'],
+                ['lat' => -7.758121, 'lon' => 110.393756, 'street' => 'Jalan Babarsari', 'district' => 'Depok'],
                 ['lat' => -7.769048, 'lon' => 110.410001, 'street' => 'Jalan Seturan Raya', 'district' => 'Seturan'],
                 ['lat' => -7.785886, 'lon' => 110.374231, 'street' => 'Jalan Suroto', 'district' => 'Kotabaru'],
                 ['lat' => -7.758232, 'lon' => 110.372737, 'street' => 'Jalan Magelang', 'district' => 'Sinduadi'],
@@ -53,14 +61,14 @@ final class CityAnchors
             ],
             'Semarang' => [
                 ['lat' => -7.060145, 'lon' => 110.446601, 'street' => 'Jalan Prof. Soedarto', 'district' => 'Tembalang'],
-                ['lat' => -7.060668, 'lon' => 110.418927, 'street' => 'Jalan Banyumanik', 'district' => 'Banyumanik'],
+                ['lat' => -7.060668, 'lon' => 110.418927, 'street' => 'Jalan Setiabudi Banyumanik', 'district' => 'Banyumanik'],
                 ['lat' => -7.001188, 'lon' => 110.476062, 'street' => 'Jalan Majapahit', 'district' => 'Pedurungan'],
-                ['lat' => -6.998115, 'lon' => 110.350615, 'street' => 'Jalan Prof. Hamka', 'district' => 'Ngaliyan'],
+                ['lat' => -6.998115, 'lon' => 110.350615, 'street' => 'Jalan Prof. Dr. Hamka', 'district' => 'Ngaliyan'],
             ],
             'Medan' => [
                 ['lat' => 3.555442, 'lon' => 98.661253, 'street' => 'Jalan Jamin Ginting', 'district' => 'Padang Bulan'],
                 ['lat' => 3.558416, 'lon' => 98.644249, 'street' => 'Jalan Setiabudi', 'district' => 'Setiabudi'],
-                ['lat' => 3.613437, 'lon' => 98.645413, 'street' => 'Jalan Veteran', 'district' => 'Helvetia'],
+                ['lat' => 3.613437, 'lon' => 98.645413, 'street' => 'Jalan Helvetia', 'district' => 'Helvetia'],
                 ['lat' => 3.579030, 'lon' => 98.621681, 'street' => 'Jalan Sunggal', 'district' => 'Sunggal'],
             ],
             'Denpasar' => [
@@ -72,16 +80,14 @@ final class CityAnchors
             'Jatinangor' => [
                 ['lat' => -6.934272, 'lon' => 107.772307, 'street' => 'Jalan Raya Jatinangor', 'district' => 'Jatinangor'],
                 ['lat' => -6.941193, 'lon' => 107.743456, 'street' => 'Jalan Raya Cileunyi', 'district' => 'Cileunyi'],
-                ['lat' => -6.933531, 'lon' => 107.773330, 'street' => 'Jalan Raya Sayang', 'district' => 'Sayang'],
+                ['lat' => -6.933531, 'lon' => 107.773330, 'street' => 'Jalan Sayang', 'district' => 'Sayang'],
                 ['lat' => -6.932299, 'lon' => 107.766421, 'street' => 'Jalan Cibeusi', 'district' => 'Cibeusi'],
             ],
         ];
     }
 
     /**
-     * Sebelas titik permukiman nyata dalam radius 1 km dari Satu University
-     * (Jalan BKR, Ancol, Regol, Kota Bandung). Semua titik hasil
-     * reverse-geocode dan berjarak 276-560 m dari pusat kampus.
+     * Sebelas titik permukiman di sekitar Satu University.
      *
      * @return list<array{lat: float, lon: float, street: string, district: string}>
      */
@@ -90,7 +96,7 @@ final class CityAnchors
         return [
             ['lat' => -6.9372120, 'lon' => 107.6129112, 'street' => 'Jalan Sritunggal', 'district' => 'Cigereleng'],
             ['lat' => -6.9361341, 'lon' => 107.6179789, 'street' => 'Jalan Pasirluyu', 'district' => 'Pasirluyu'],
-            ['lat' => -6.9397273, 'lon' => 107.6201507, 'street' => 'Jalan Pasirluyu', 'district' => 'Pasirluyu'],
+            ['lat' => -6.9397273, 'lon' => 107.6201507, 'street' => 'Jalan Pasirluyu Raya', 'district' => 'Pasirluyu'],
             ['lat' => -6.9417934, 'lon' => 107.6152641, 'street' => 'Jalan Srimolek', 'district' => 'Ancol'],
             ['lat' => -6.9406256, 'lon' => 107.6116443, 'street' => 'Jalan Kembar Baru Selatan I', 'district' => 'Cigereleng'],
             ['lat' => -6.9377510, 'lon' => 107.6187028, 'street' => 'Jalan BKR', 'district' => 'Pasirluyu'],
@@ -98,17 +104,7 @@ final class CityAnchors
             ['lat' => -6.9345171, 'lon' => 107.6136352, 'street' => 'Jalan Mochammad Iwan', 'district' => 'Ancol'],
             ['lat' => -6.9348764, 'lon' => 107.6210557, 'street' => 'Jalan Buah Batu', 'district' => 'Cijagra'],
             ['lat' => -6.9334391, 'lon' => 107.6158070, 'street' => 'Jalan Ancol Timur III', 'district' => 'Ancol'],
-            ['lat' => -6.9412544, 'lon' => 107.6194268, 'street' => 'Jalan Pasirluyu', 'district' => 'Pasirluyu'],
+            ['lat' => -6.9412544, 'lon' => 107.6194268, 'street' => 'Jalan Pasirluyu Tengah', 'district' => 'Pasirluyu'],
         ];
-    }
-
-    /**
-     * Pusat kampus Satu University sebagai titik acuan klaster.
-     *
-     * @return array{lat: float, lon: float}
-     */
-    public static function clusterCenter(): array
-    {
-        return ['lat' => -6.93829, 'lon' => 107.61635];
     }
 }
