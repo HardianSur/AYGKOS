@@ -242,6 +242,8 @@ Kode FR merujuk `docs/FunctionalRequirment/functional_requirment.md` (57 FR, 12 
 - [ ] Guest yang memilih Hubungi Pemilik kembali ke detail kost setelah login.
 - [ ] Halaman tanpa `window` aman dirender di SSR (Leaflet dimuat dinamis).
 
+**Data demo:** untuk menguji pencarian, detail, dan filter terhadap volume besar, jalankan `php artisan db:seed --class=DemoDataSeeder`. Seeder ini tidak dirangkai ke `DatabaseSeeder`; isinya 500 Pemilik Kost, 700 kost di 9 kota (11 di antaranya klaster Satu University Jatinangor), dan 1500 tipe kamar, dengan 8 pemilik nonaktif serta 5 kost terhapus lunak. Aman dijalankan berulang: data demo lama dibersihkan lebih dulu. Rincian di `openspec/changes/demo-data-seeder/`.
+
 **Prasyarat:** M3 (data kost yang layak tampil).
 
 **Berikutnya:** M4.1 — aduan.
