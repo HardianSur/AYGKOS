@@ -44,6 +44,11 @@ Halaman master SHALL menampilkan seluruh kost yang belum dihapus secara lunak ta
 - **WHEN** Admin membuka halaman master tanpa memilih filter apa pun
 - **THEN** kost berstatus `menunggu_verifikasi`, `disetujui`, `ditolak`, `ditangguhkan`, dan `nonaktif` sama-sama dapat muncul
 
+#### Scenario: Tidak ada query string berarti tanpa filter
+
+- **WHEN** Admin membuka `/admin/kosts` tanpa parameter apa pun
+- **THEN** halaman memakai filter kosong dan menampilkan kost dari semua status
+
 #### Scenario: Urutan dari pengajuan terbaru
 
 - **WHEN** Admin membuka halaman pertama tanpa filter
@@ -80,7 +85,7 @@ Halaman master SHALL menyediakan penyaring status yang menerima nilai `menunggu_
 
 ### Requirement: Master dapat disaring menurut rentang tanggal pengajuan
 
-Halaman master SHALL menyediakan penyaring tanggal awal dan tanggal akhir yang membandingkan tanggal pengajuan kost, dan SHALL mengabaikan batas yang tidak diisi. Bila tanggal awal lebih akhir daripada tanggal akhir, halaman SHALL tetap dijawab tanpa galat dan tanpa hasil yang menyesatkan.
+Halaman master SHALL menyediakan penyaring tanggal awal dan tanggal akhir yang membandingkan tanggal pengajuan kost, dan SHALL mengabaikan batas yang tidak diisi. Nilai yang tidak dapat diurai sebagai tanggal `Y-m-d` SHALL diabaikan seperti batas yang tidak diisi. Nilai yang dikembalikan pada prop `filters` SHALL sudah dibersihkan. Bila tanggal awal lebih akhir daripada tanggal akhir, halaman SHALL tetap dijawab tanpa galat dan tabel SHALL menampilkan keadaan kosong.
 
 #### Scenario: Hanya batas awal diisi
 
@@ -96,6 +101,16 @@ Halaman master SHALL menyediakan penyaring tanggal awal dan tanggal akhir yang m
 
 - **WHEN** Admin tidak mengisi kedua kolom tanggal
 - **THEN** tidak ada penyaringan tanggal yang diterapkan
+
+#### Scenario: Nilai tanggal tidak sah diabaikan
+
+- **WHEN** permintaan menyertakan `dari=bukan-tanggal`
+- **THEN** halaman dijawab dengan status 200, seluruh kost tampil, dan prop `filters` tidak memuat nilai rusak tersebut
+
+#### Scenario: Batas awal lebih akhir daripada batas akhir
+
+- **WHEN** Admin mengisi tanggal awal setelah tanggal akhir
+- **THEN** halaman tetap dijawab tanpa galat dan tabel menampilkan keadaan kosong
 
 ### Requirement: Penyaring dan halaman bertahan pada URL
 
@@ -139,6 +154,11 @@ Halaman detail SHALL menampilkan data yang diinput Pemilik Kost: nama, tipe, kot
 
 - **WHEN** Admin membuka detail kost yang memiliki koordinat
 - **THEN** halaman menampilkan titik lokasi kost pada peta
+
+#### Scenario: Kunci peta atau koordinat tidak tersedia
+
+- **WHEN** `geoapifyKey` kosong atau koordinat kost null
+- **THEN** halaman detail tetap tampil tanpa bagian peta
 
 ### Requirement: Detail menampilkan lima slot dokumen izin dengan penanda wajib
 
