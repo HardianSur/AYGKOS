@@ -1,8 +1,5 @@
 import { Head } from '@inertiajs/react';
-import {
-    LandingCities,
-    type LandingCity,
-} from '@/components/landing/landing-cities';
+import { LandingCities } from '@/components/landing/landing-cities';
 import { LandingHero } from '@/components/landing/landing-hero';
 import type { LandingKost } from '@/components/landing/landing-kost-card';
 import { LandingLatestSection } from '@/components/landing/landing-latest-section';
@@ -13,7 +10,7 @@ import {
 
 type Props = {
     kosts: LandingKost[];
-    cities: LandingCity[];
+    cityCount: number;
 };
 
 const heroPhotos = [
@@ -52,7 +49,7 @@ const heroPhotos = [
     },
 ] as const;
 
-export default function Landing({ kosts, cities }: Props) {
+export default function Landing({ kosts, cityCount }: Props) {
     return (
         <div className="flex min-h-screen flex-col bg-canvas font-brand">
             <Head title="Kost untuk mahasiswa" />
@@ -64,10 +61,7 @@ export default function Landing({ kosts, cities }: Props) {
                 Lewati ke konten utama
             </a>
 
-            <LandingNavbar
-                showRecommendations={kosts.length > 0}
-                showCities={cities.length > 0}
-            />
+            <LandingNavbar showRecommendations={kosts.length > 0} />
 
             <main
                 id="konten-utama"
@@ -75,11 +69,11 @@ export default function Landing({ kosts, cities }: Props) {
             >
                 <LandingHero
                     kostCount={kosts.length}
-                    cityCount={cities.length}
+                    cityCount={cityCount}
                     heroPhotos={heroPhotos}
                 />
                 <LandingLatestSection kosts={kosts} />
-                <LandingCities cities={cities} />
+                <LandingCities hasRecommendations={kosts.length > 0} />
             </main>
 
             <footer className="border-t border-hairline bg-surface">

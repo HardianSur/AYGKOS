@@ -1,122 +1,130 @@
-import { MapPin } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-export type LandingCity = {
+type LandingCity = {
     name: string;
-    photo_url: string | null;
-    kost_count: number;
+    photo: string;
+    /** Kartu tinggi menjangkau dua baris grid pada layar lebar. */
+    tall: boolean;
 };
 
 /**
- * Kota dengan kost terbanyak pada daftar, hanya bila pemenangnya tunggal.
- * Dipakai untuk satu sorotan jingga yang punya alasan, bukan dekorasi.
+ * Kota populer ditulis statis: daftarnya tidak bergantung pada kost yang
+ * kebetulan sedang tampil, dan setiap kota punya aset di `public/images/landing`.
  */
-function mostKostCity(cities: LandingCity[]): string | null {
-    if (cities.length < 2) {
-        return null;
-    }
+const cities: LandingCity[] = [
+    { name: 'Jakarta', photo: '/images/landing/city-jakarta.webp', tall: true },
+    {
+        name: 'Bandung',
+        photo: '/images/landing/city-bandung.webp',
+        tall: false,
+    },
+    {
+        name: 'Yogyakarta',
+        photo: '/images/landing/city-yogyakarta.webp',
+        tall: false,
+    },
+    { name: 'Bali', photo: '/images/landing/city-bali.webp', tall: true },
+    {
+        name: 'Surabaya',
+        photo: '/images/landing/city-surabaya.webp',
+        tall: false,
+    },
+    { name: 'Medan', photo: '/images/landing/city-medan.webp', tall: false },
+    {
+        name: 'Semarang',
+        photo: '/images/landing/city-semarang.webp',
+        tall: true,
+    },
+];
 
-    const sorted = [...cities].sort((a, b) => b.kost_count - a.kost_count);
-
-    return sorted[0].kost_count > sorted[1].kost_count ? sorted[0].name : null;
-}
-
-function CityLabel({ city }: { city: LandingCity }) {
-    return (
-        <div className="flex flex-col gap-0.5">
-            <span className="text-lg leading-6 font-bold">{city.name}</span>
-            <span className="text-xs leading-4 tabular-nums opacity-80">
-                {city.kost_count} kost
-            </span>
-        </div>
-    );
-}
-
-function LandingCityCard({
+function CityCard({
     city,
-    highlighted,
+    hasRecommendations,
 }: {
     city: LandingCity;
-    highlighted: boolean;
+    hasRecommendations: boolean;
 }) {
-    const shell = cn(
-        'relative h-full min-h-32 overflow-hidden rounded-xl border bg-surface',
-        highlighted ? 'border-ember' : 'border-hairline',
-    );
-
-    const badge = highlighted ? (
-        <span className="absolute top-3 left-3 rounded-full bg-ember px-2.5 py-1 text-xs leading-4 font-bold text-ink dark:text-canvas">
-            Terbanyak
-        </span>
-    ) : null;
-
-    if (city.photo_url === null) {
-        return (
-            <div
-                className={cn(shell, 'flex flex-col justify-end p-4 text-ink')}
-            >
-                {badge}
-                <CityLabel city={city} />
-            </div>
-        );
-    }
-
-    return (
-        <div className={shell}>
+    const body = (
+        <>
             <img
-                src={city.photo_url}
+                src={city.photo}
                 alt={`Suasana ${city.name}`}
                 width={1200}
                 height={896}
                 loading="lazy"
                 decoding="async"
-                className="h-full w-full object-cover"
+                className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.03]"
             />
-            {/* Scrim gelap di bawah supaya nama kota tetap kontras di atas foto apa pun. */}
+            {/* Scrim gelap supaya nama kota tetap kontras di atas foto apa pun. */}
             <div
                 aria-hidden="true"
-                className="absolute inset-x-0 bottom-0 h-3/5 bg-linear-to-t from-black/75 via-black/25 to-transparent"
+                className="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-black/70 via-black/10 to-transparent"
             />
-            {badge}
-            <div className="absolute inset-x-0 bottom-0 p-4 text-white">
-                <CityLabel city={city} />
+
+            <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-3 lg:p-4">
+                <span className="text-lg leading-6 font-bold text-white">
+                    {city.name}
+                </span>
+
+                {hasRecommendations && (
+                    <span
+                        aria-hidden="true"
+                        className="inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-white/50 bg-black/30 text-white group-hover:border-ember group-hover:bg-ember group-hover:text-ink dark:group-hover:text-canvas"
+                    >
+                        <ArrowRight className="size-4" />
+                    </span>
+                )}
             </div>
-        </div>
+        </>
+    );
+
+    if (!hasRecommendations) {
+        return (
+            <div className="relative h-48 overflow-hidden rounded-xl border border-hairline bg-surface lg:h-full">
+                {body}
+            </div>
+        );
+    }
+
+    return (
+        <a
+            href="#rekomendasi"
+            aria-label={`${city.name}: lihat rekomendasi kost`}
+            className="group relative block h-48 overflow-hidden rounded-xl border border-hairline bg-surface transition-colors hover:border-ember focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none lg:h-full"
+        >
+            {body}
+        </a>
     );
 }
 
-export function LandingCities({ cities }: { cities: LandingCity[] }) {
-    if (cities.length === 0) {
-        return null;
-    }
-
-    const highlighted = mostKostCity(cities);
-
+export function LandingCities({
+    hasRecommendations,
+}: {
+    hasRecommendations: boolean;
+}) {
     return (
         <section
             id="lokasi-populer"
             aria-labelledby="lokasi-populer-judul"
             className="mx-auto w-full max-w-[1200px] scroll-mt-20 px-4 pb-10 sm:px-6"
         >
-            <div className="flex flex-col gap-1 pb-5">
-                <h2
-                    id="lokasi-populer-judul"
-                    className="text-lg leading-6 font-bold text-ink"
-                >
-                    Lokasi populer
-                </h2>
-                <p className="flex items-center gap-1.5 text-sm leading-[22px] text-ink-soft">
-                    <MapPin className="size-4 shrink-0" aria-hidden="true" />
-                    Kota tempat kost pada rekomendasi di atas berada.
-                </p>
-            </div>
+            <h2
+                id="lokasi-populer-judul"
+                className="pb-5 text-lg leading-6 font-bold text-ink"
+            >
+                Lokasi Populer
+            </h2>
 
-            <ul className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            <ul className="grid grid-cols-2 gap-3 lg:grid-flow-col lg:grid-cols-5 lg:grid-rows-[184px_184px] lg:gap-4">
                 {cities.map((city) => (
-                    <li key={city.name} className="h-40 lg:h-56">
-                        <LandingCityCard
+                    <li
+                        key={city.name}
+                        className={cn(city.tall && 'lg:row-span-2')}
+                    >
+                        <CityCard
                             city={city}
-                            highlighted={highlighted === city.name}
+                            hasRecommendations={hasRecommendations}
                         />
                     </li>
                 ))}

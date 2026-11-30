@@ -125,7 +125,7 @@ test('kosts without an active room type are skipped', function () {
         ->assertInertia(fn (Assert $page) => $page
             ->component('landing')
             ->has('kosts', 0)
-            ->has('cities', 0));
+            ->where('cityCount', 0));
 });
 
 test('at most six kosts are listed newest first', function () {
@@ -292,7 +292,7 @@ test('a kost card lists at most four facilities with their icon names', function
             ->where('kosts.0.facilities.0.name', 'AC'));
 });
 
-test('the popular cities are the unique cities of the listed kosts', function () {
+test('the city count is the number of distinct cities among the listed kosts', function () {
     $owner = landingOwner();
     $cities = ['Jatinangor', 'Jatinangor', 'Bandung', 'Bogor', 'Jakarta', 'Depok'];
 
@@ -316,35 +316,7 @@ test('the popular cities are the unique cities of the listed kosts', function ()
         ->assertInertia(fn (Assert $page) => $page
             ->component('landing')
             ->has('kosts', 6)
-            ->has('cities', 4)
-            ->where('cities.0.name', 'Depok')
-            ->where('cities.0.kost_count', 1)
-            ->where('cities.3.name', 'Bandung')
-            ->where('cities.3.photo_url', '/images/landing/city-bandung.webp'));
-});
-
-test('a city photo is used only when the matching asset exists', function () {
-    $owner = landingOwner();
-
-    foreach (['Bandung', 'Kota Antah Berantah'] as $city) {
-        $kost = landingKost($owner, ['name' => "Kost {$city}", 'city' => $city]);
-        $kost->roomTypes()->create([
-            'name' => 'Kamar A',
-            'price_per_month' => 900000,
-            'total_rooms' => 2,
-            'available_rooms' => 1,
-            'status' => 'aktif',
-        ]);
-    }
-
-    $this->get(route('home'))
-        ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('landing')
-            ->where('cities.0.name', 'Bandung')
-            ->where('cities.0.photo_url', '/images/landing/city-bandung.webp')
-            ->where('cities.1.name', 'Kota Antah Berantah')
-            ->where('cities.1.photo_url', null));
+            ->where('cityCount', 5));
 });
 
 test('logging out returns the visitor to the landing page as a guest', function () {

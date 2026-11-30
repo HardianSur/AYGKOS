@@ -48,10 +48,8 @@ export function LandingBrand() {
 
 export function LandingNavbar({
     showRecommendations,
-    showCities,
 }: {
     showRecommendations: boolean;
-    showCities: boolean;
 }) {
     const { auth } = usePage().props;
     const user: User | null = auth.user ?? null;
@@ -70,9 +68,7 @@ export function LandingNavbar({
         ...(showRecommendations
             ? [{ href: '#rekomendasi', label: 'Rekomendasi' } as const]
             : []),
-        ...(showCities
-            ? [{ href: '#lokasi-populer', label: 'Lokasi' } as const]
-            : []),
+        { href: '#lokasi-populer', label: 'Lokasi' },
     ];
 
     return (

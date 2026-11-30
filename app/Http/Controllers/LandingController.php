@@ -7,7 +7,6 @@ use App\Models\Kost;
 use App\Models\Photo;
 use App\Models\RoomType;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -66,36 +65,8 @@ class LandingController extends Controller
 
         return Inertia::render('landing', [
             'kosts' => $kosts,
-            'cities' => $this->citiesOf($kosts->pluck('city')->all()),
+            'cityCount' => $kosts->pluck('city')->unique()->count(),
         ]);
-    }
-
-    /**
-     * Ringkas kota asal kost yang tampil, urut kemunculan pada daftar.
-     *
-     * @param  array<int, mixed>  $cities
-     * @return list<array{name: string, photo_url: string|null, kost_count: int}>
-     */
-    private function citiesOf(array $cities): array
-    {
-        $counts = [];
-
-        foreach ($cities as $city) {
-            $name = (string) $city;
-            $counts[$name] = ($counts[$name] ?? 0) + 1;
-        }
-
-        $result = [];
-
-        foreach ($counts as $name => $count) {
-            $result[] = [
-                'name' => (string) $name,
-                'photo_url' => $this->cityPhotoUrl((string) $name),
-                'kost_count' => $count,
-            ];
-        }
-
-        return array_slice($result, 0, 4);
     }
 
     /**
@@ -110,15 +81,5 @@ class LandingController extends Controller
         }
 
         return Storage::disk('public')->url($photo->photo_path);
-    }
-
-    /**
-     * Get the city illustration shipped in `public/images/landing`, when one exists.
-     */
-    private function cityPhotoUrl(string $city): ?string
-    {
-        $path = 'images/landing/city-'.Str::slug($city).'.webp';
-
-        return file_exists(public_path($path)) ? '/'.$path : null;
     }
 }
