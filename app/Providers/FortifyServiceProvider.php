@@ -8,7 +8,7 @@ use App\Http\Responses\RegisterResponse;
 use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
@@ -98,15 +98,26 @@ class FortifyServiceProvider extends ServiceProvider
     {
         Fortify::authenticateUsing(function (Request $request): ?User {
             $credentials = $request->only(Fortify::username(), 'password');
-
-            if (! Auth::validate($credentials)) {
-                return null;
-            }
-
             $user = User::query()->where('email', $credentials[Fortify::username()])->first();
 
             if (! $user instanceof User) {
                 return null;
+            }
+
+            $password = $credentials['password'] ?? null;
+            $passwordHash = $user->password;
+
+            if (! is_string($password) || ! str_starts_with($passwordHash, '$2')) {
+                return null;
+            }
+
+            if (! Hash::check($password, $passwordHash)) {
+                return null;
+            }
+
+            if (Hash::needsRehash($passwordHash)) {
+                $user->password = Hash::make($password);
+                $user->save();
             }
 
             if (! $user->is_active) {

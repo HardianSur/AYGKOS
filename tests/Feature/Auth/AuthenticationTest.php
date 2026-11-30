@@ -2,6 +2,7 @@
 
 use App\Models\Role;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -36,6 +37,22 @@ test('users can not authenticate with invalid password', function () {
     $response->assertSessionHasErrors([
         'email' => trans('auth.failed'),
     ]);
+});
+
+test('users with a malformed password hash are rejected without an internal server error', function () {
+    $user = User::factory()->create();
+
+    DB::table('users')
+        ->where('id', $user->id)
+        ->update(['password' => 'password']);
+
+    $response = $this->post(route('login.store'), [
+        'email' => $user->email,
+        'password' => 'password',
+    ]);
+
+    $this->assertGuest();
+    $response->assertSessionHasErrors(['email' => trans('auth.failed')]);
 });
 
 test('an unregistered email is rejected with the generic message', function () {
