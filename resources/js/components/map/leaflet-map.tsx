@@ -20,6 +20,7 @@ type LeafletMapProps = {
     apiKey: string;
     center?: MapCenter;
     markers?: MapMarker[];
+    interactiveMarkers?: boolean;
     radiusKm?: number;
     onPick?: (center: MapCenter) => void;
     className?: string;
@@ -44,6 +45,7 @@ export default function LeafletMap({
     apiKey,
     center,
     markers = EMPTY_MARKERS,
+    interactiveMarkers = true,
     radiusKm,
     onPick,
     className,
@@ -150,9 +152,16 @@ export default function LeafletMap({
             overlays.clearLayers();
 
             for (const marker of markers) {
-                L.marker([marker.latitude, marker.longitude])
-                    .bindPopup(marker.label)
-                    .addTo(overlays);
+                const leafletMarker = L.marker(
+                    [marker.latitude, marker.longitude],
+                    { interactive: interactiveMarkers },
+                );
+
+                if (interactiveMarkers) {
+                    leafletMarker.bindPopup(marker.label);
+                }
+
+                leafletMarker.addTo(overlays);
             }
 
             if (latitude === undefined || longitude === undefined) {
@@ -186,7 +195,15 @@ export default function LeafletMap({
         return () => {
             cancelled = true;
         };
-    }, [latitude, longitude, markers, radiusKm, ready, pickable]);
+    }, [
+        latitude,
+        longitude,
+        markers,
+        interactiveMarkers,
+        radiusKm,
+        ready,
+        pickable,
+    ]);
 
     return (
         <div

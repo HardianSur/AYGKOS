@@ -3,6 +3,7 @@ import { Building2, ImageOff, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { create, index } from '@/routes/owner/kosts';
+import type { Paginated } from '@/types/pagination';
 
 type KostStatus =
     | 'menunggu_verifikasi'
@@ -19,16 +20,6 @@ type Kost = {
     status: KostStatus;
     status_reason: string | null;
     photo_url: string | null;
-};
-
-type Paginated<T> = {
-    data: T[];
-    current_page: number;
-    last_page: number;
-    total: number;
-    first_page_url: string;
-    prev_page_url: string | null;
-    next_page_url: string | null;
 };
 
 const statusStyles: Record<KostStatus, string> = {

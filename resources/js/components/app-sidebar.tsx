@@ -2,6 +2,7 @@ import { Link, usePage } from '@inertiajs/react';
 import {
     BookOpen,
     Building2,
+    ClipboardCheck,
     FolderGit2,
     LayoutGrid,
     ShieldCheck,
@@ -22,6 +23,7 @@ import {
 import { dashboard } from '@/routes';
 import { dashboard as adminDashboard } from '@/routes/admin';
 import { index as facilities } from '@/routes/admin/facilities';
+import { index as adminKosts } from '@/routes/admin/kosts';
 import { index as ownerKosts } from '@/routes/owner/kosts';
 import type { NavItem } from '@/types';
 
@@ -63,6 +65,11 @@ export function AppSidebar() {
                       title: 'Admin',
                       href: adminDashboard(),
                       icon: ShieldCheck,
+                  },
+                  {
+                      title: 'Verifikasi Kost',
+                      href: adminKosts(),
+                      icon: ClipboardCheck,
                   },
                   {
                       title: 'Fasilitas',

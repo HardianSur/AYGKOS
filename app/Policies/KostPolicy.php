@@ -15,11 +15,40 @@ class KostPolicy
     }
 
     /**
+     * Determine whether the user may see the admin verification list.
+     *
+     * This is the Admin path, separate from the owner path above.
+     */
+    public function viewAnyAsAdmin(User $user): bool
+    {
+        return $this->canReviewKosts($user);
+    }
+
+    /**
+     * Determine whether the user may inspect a kost during verification.
+     *
+     * This is the Admin path, separate from the owner path above.
+     */
+    public function viewAsAdmin(User $user): bool
+    {
+        return $this->canReviewKosts($user);
+    }
+
+    /**
      * Determine whether the user may submit a new kost.
      */
     public function create(User $user): bool
     {
         return $this->canManageKosts($user);
+    }
+
+    /**
+     * An active Admin may review submissions. Email verification is handled by
+     * the route middleware, so it is not checked twice here.
+     */
+    private function canReviewKosts(User $user): bool
+    {
+        return $user->is_active && $user->role?->name === 'admin';
     }
 
     /**
