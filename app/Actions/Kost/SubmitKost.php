@@ -4,6 +4,7 @@ namespace App\Actions\Kost;
 
 use App\Actions\StoreImage;
 use App\Models\Kost;
+use App\Models\Rule;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -73,6 +74,12 @@ class SubmitKost
                 $ruleIds = $this->ids($data, 'rules');
 
                 if ($ruleIds !== []) {
+                    Rule::query()
+                        ->whereKey($ruleIds)
+                        ->orderBy('id')
+                        ->sharedLock()
+                        ->get();
+
                     $kost->kostRules()->attach($ruleIds);
                 }
 

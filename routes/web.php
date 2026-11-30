@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\FacilityController;
+use App\Http\Controllers\Admin\RuleController;
 use App\Http\Controllers\Auth\WhatsappVerificationController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\Owner\KostController;
@@ -29,6 +30,11 @@ Route::middleware(['auth', 'verified', 'role:admin'])
         Route::post('facilities', [FacilityController::class, 'store'])->name('facilities.store');
         Route::put('facilities/{facility}', [FacilityController::class, 'update'])->name('facilities.update');
         Route::delete('facilities/{facility}', [FacilityController::class, 'destroy'])->name('facilities.destroy');
+
+        Route::get('rules', [RuleController::class, 'index'])->name('rules.index');
+        Route::post('rules', [RuleController::class, 'store'])->name('rules.store');
+        Route::put('rules/{rule}', [RuleController::class, 'update'])->name('rules.update');
+        Route::delete('rules/{rule}', [RuleController::class, 'destroy'])->name('rules.destroy');
     });
 
 Route::middleware(['auth', 'verified', 'role:pemilik_kost'])
