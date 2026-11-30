@@ -1,6 +1,6 @@
 import { Head, useForm } from '@inertiajs/react';
 import { Plus } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import RuleController from '@/actions/App/Http/Controllers/Admin/RuleController';
 import { DeleteRuleDialog } from '@/components/admin/delete-rule-dialog';
 import {
@@ -15,6 +15,7 @@ export default function RuleIndex({ rules }: { rules: RuleRow[] }) {
     const [dialogOpen, setDialogOpen] = useState(false);
     const [editing, setEditing] = useState<RuleRow | null>(null);
     const [deleting, setDeleting] = useState<RuleRow | null>(null);
+    const dialogSession = useRef(0);
 
     const form = useForm<RuleForm>({
         name: '',
@@ -28,6 +29,7 @@ export default function RuleIndex({ rules }: { rules: RuleRow[] }) {
         editing !== null && editing.kost_count + editing.room_type_count > 0;
 
     function openCreate(): void {
+        dialogSession.current += 1;
         setEditing(null);
         form.clearErrors();
         form.setData({ name: '', scope: 'kost', icon: 'circle-alert' });
@@ -35,6 +37,7 @@ export default function RuleIndex({ rules }: { rules: RuleRow[] }) {
     }
 
     function openEdit(rule: RuleRow): void {
+        dialogSession.current += 1;
         setEditing(rule);
         form.clearErrors();
         form.setData({
@@ -48,9 +51,14 @@ export default function RuleIndex({ rules }: { rules: RuleRow[] }) {
     function submit(event: React.FormEvent<HTMLFormElement>): void {
         event.preventDefault();
 
+        const originatingSession = dialogSession.current;
         const options = {
             preserveScroll: true,
-            onSuccess: () => setDialogOpen(false),
+            onSuccess: () => {
+                if (dialogSession.current === originatingSession) {
+                    setDialogOpen(false);
+                }
+            },
         };
 
         if (editing !== null) {

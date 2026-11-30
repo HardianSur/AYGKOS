@@ -154,6 +154,47 @@ test('changing the scope of a used rule is rejected', function () {
     expect($rule->fresh()->scope)->toBe('kost');
 });
 
+test('a soft-deleted kost keeps its assigned rule in use', function () {
+    $admin = ruleUserWithRole('admin');
+    $rule = Rule::create(['name' => 'Dilarang merokok', 'scope' => 'kost']);
+    $kost = ruleTestKost();
+    $kost->kostRules()->attach($rule->id);
+    $kost->delete();
+
+    $this->actingAs($admin)
+        ->from(route('admin.rules.index'))
+        ->put(route('admin.rules.update', $rule), [
+            'name' => 'Dilarang merokok',
+            'scope' => 'kamar',
+            'icon' => 'cigarette-off',
+        ])
+        ->assertSessionHasErrors('scope');
+
+    expect($rule->fresh()->scope)->toBe('kost')
+        ->and(session('errors')->first('scope'))->toContain('Kost Melati');
+});
+
+test('a soft-deleted room type keeps its assigned rule in use', function () {
+    $admin = ruleUserWithRole('admin');
+    $kost = ruleTestKost();
+    $rule = Rule::create(['name' => 'Hanya untuk satu orang', 'scope' => 'kamar']);
+    $roomType = ruleTestRoomType($kost);
+    $roomType->rules()->attach($rule->id);
+    $roomType->delete();
+
+    $this->actingAs($admin)
+        ->from(route('admin.rules.index'))
+        ->put(route('admin.rules.update', $rule), [
+            'name' => 'Hanya untuk satu orang',
+            'scope' => 'kost',
+            'icon' => 'user',
+        ])
+        ->assertSessionHasErrors('scope');
+
+    expect($rule->fresh()->scope)->toBe('kamar')
+        ->and(session('errors')->first('scope'))->toContain('Kamar AC');
+});
+
 test('duplicate rule names are rejected on the name column', function (string $name) {
     $admin = ruleUserWithRole('admin');
     Rule::create(['name' => 'Dilarang merokok', 'scope' => 'kost']);
@@ -225,5 +266,33 @@ test('the rule list carries icon, scope, and usage counts', function () {
             ->where('rules.1.icon', 'cigarette-off')
             ->where('rules.1.kost_count', 1)
             ->where('rules.1.room_type_count', 0)
+        );
+});
+
+test('the rule list counts soft-deleted kost and room type assignments', function () {
+    $admin = ruleUserWithRole('admin');
+
+    $kostRule = Rule::create(['name' => 'Aturan kost terhapus', 'scope' => 'kost']);
+    $kost = ruleTestKost();
+    $kost->kostRules()->attach($kostRule->id);
+    $kost->delete();
+
+    $roomRule = Rule::create(['name' => 'Aturan tipe kamar terhapus', 'scope' => 'kamar']);
+    $roomType = ruleTestRoomType(ruleTestKost());
+    $roomType->rules()->attach($roomRule->id);
+    $roomType->delete();
+
+    $this->actingAs($admin)
+        ->get(route('admin.rules.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/rules/index')
+            ->has('rules', 2)
+            ->where('rules.0.name', 'Aturan kost terhapus')
+            ->where('rules.0.kost_count', 1)
+            ->where('rules.0.room_type_count', 0)
+            ->where('rules.1.name', 'Aturan tipe kamar terhapus')
+            ->where('rules.1.kost_count', 0)
+            ->where('rules.1.room_type_count', 1)
         );
 });

@@ -21,5 +21,12 @@ export function RuleIcon({
         return null;
     }
 
-    return <DynamicIcon name={name} aria-hidden="true" className={className} />;
+    return (
+        <DynamicIcon
+            key={name}
+            name={name}
+            aria-hidden="true"
+            className={className}
+        />
+    );
 }

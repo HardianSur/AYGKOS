@@ -23,7 +23,20 @@ class RuleSeeder extends Seeder
         ];
 
         foreach ($rules as $rule) {
-            Rule::updateOrCreate(['name' => $rule['name']], $rule);
+            $existing = Rule::query()
+                ->whereRaw('lower(name) = lower(?)', [$rule['name']])
+                ->first();
+
+            if ($existing === null) {
+                Rule::create($rule);
+
+                continue;
+            }
+
+            $existing->update([
+                'name' => $rule['name'],
+                'icon' => $rule['icon'],
+            ]);
         }
     }
 }

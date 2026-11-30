@@ -4,6 +4,7 @@ use App\Models\Kost;
 use App\Models\RoomType;
 use App\Models\Rule;
 use App\Models\User;
+use Database\Seeders\RuleSeeder;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -54,4 +55,40 @@ test('a kost rule cannot be attached to a room type', function () {
 
     expect(fn () => DB::transaction(fn () => $roomType->rules()->attach($kostRule->id)))
         ->toThrow(QueryException::class);
+});
+
+test('the rule seeder matches names without case and preserves existing scope and assignments', function () {
+    $owner = User::factory()->create();
+    $kost = Kost::create([
+        'owner_id' => $owner->id,
+        'name' => 'Kost Melati',
+        'address' => 'Jl. Contoh 1',
+        'city' => 'Bandung',
+        'latitude' => -6.9,
+        'longitude' => 107.6,
+        'type' => 'putra',
+    ]);
+    $roomType = RoomType::create([
+        'kost_id' => $kost->id,
+        'name' => 'Kamar AC',
+        'price_per_month' => 900000,
+        'total_rooms' => 5,
+        'available_rooms' => 3,
+    ]);
+    $rule = Rule::create([
+        'name' => 'TIDAK BOLEH MEMBAWA HEWAN PELIHARAAN',
+        'scope' => 'kamar',
+        'icon' => 'house',
+    ]);
+    $roomType->rules()->attach($rule->id);
+
+    (new RuleSeeder)->run();
+
+    expect($rule->fresh())
+        ->id->toBe($rule->id)
+        ->name->toBe('Tidak boleh membawa hewan peliharaan')
+        ->scope->toBe('kamar')
+        ->icon->toBe('paw-print');
+
+    expect($roomType->rules()->whereKey($rule->id)->exists())->toBeTrue();
 });

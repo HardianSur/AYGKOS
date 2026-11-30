@@ -91,12 +91,19 @@ export function IconPicker({
                         </div>
                     </div>
 
-                    {icons.length === 0 ? (
-                        <p className="rounded-lg border border-hairline bg-canvas px-4 py-6 text-center text-sm leading-[22px] text-ink-soft">
-                            Tidak ada ikon yang cocok dengan “{keyword}”. Coba
-                            kata lain dalam bahasa Inggris.
-                        </p>
-                    ) : (
+                    <p
+                        role="status"
+                        aria-live="polite"
+                        className={
+                            icons.length === 0
+                                ? 'rounded-lg border border-hairline bg-canvas px-4 py-6 text-center text-sm leading-[22px] text-ink-soft'
+                                : 'sr-only'
+                        }
+                    >
+                        {icons.length === 0 &&
+                            `Tidak ada ikon yang cocok dengan “${keyword}”. Coba kata lain dalam bahasa Inggris.`}
+                    </p>
+                    {icons.length > 0 && (
                         <IconGrid
                             icons={icons}
                             selected={value}

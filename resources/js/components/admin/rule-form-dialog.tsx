@@ -1,5 +1,5 @@
 import type { InertiaFormProps } from '@inertiajs/react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { IconPicker } from '@/components/icon-picker';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
@@ -45,10 +45,29 @@ export function RuleFormDialog({
     onSubmit: (event: React.FormEvent<HTMLFormElement>) => void;
 }) {
     const [pickerOpen, setPickerOpen] = useState(false);
+    const returnFocusElement = useRef<HTMLElement | null>(null);
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="border-hairline bg-surface text-ink shadow-floating">
+            <DialogContent
+                className="border-hairline bg-surface text-ink shadow-floating"
+                onOpenAutoFocus={() => {
+                    const activeElement = document.activeElement;
+                    returnFocusElement.current =
+                        activeElement instanceof HTMLElement
+                            ? activeElement
+                            : null;
+                }}
+                onCloseAutoFocus={(event) => {
+                    const element = returnFocusElement.current;
+                    returnFocusElement.current = null;
+
+                    if (element !== null) {
+                        event.preventDefault();
+                        element.focus();
+                    }
+                }}
+            >
                 <DialogHeader>
                     <DialogTitle className="text-lg leading-6 font-bold">
                         {editingName === null ? 'Tambah aturan' : 'Ubah aturan'}

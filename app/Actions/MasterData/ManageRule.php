@@ -3,6 +3,7 @@
 namespace App\Actions\MasterData;
 
 use App\Models\Rule;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class ManageRule
@@ -20,15 +21,22 @@ class ManageRule
      */
     public function update(Rule $rule, array $attributes): Rule
     {
-        if ($attributes['scope'] !== $rule->scope && $this->isUsed($rule)) {
-            throw ValidationException::withMessages([
-                'scope' => "Ruang lingkup aturan \"{$rule->name}\" tidak dapat diubah karena masih dipakai oleh {$this->usage($rule)}.",
-            ]);
-        }
+        return DB::transaction(function () use ($rule, $attributes): Rule {
+            $currentRule = Rule::query()
+                ->whereKey($rule->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
 
-        $rule->update($attributes);
+            if ($attributes['scope'] !== $currentRule->scope && $this->isUsed($currentRule)) {
+                throw ValidationException::withMessages([
+                    'scope' => "Ruang lingkup aturan \"{$currentRule->name}\" tidak dapat diubah karena masih dipakai oleh {$this->usage($currentRule)}.",
+                ]);
+            }
 
-        return $rule;
+            $currentRule->update($attributes);
+
+            return $currentRule;
+        });
     }
 
     public function delete(Rule $rule): void
@@ -44,15 +52,16 @@ class ManageRule
 
     private function isUsed(Rule $rule): bool
     {
-        return $rule->kosts()->exists() || $rule->roomTypes()->exists();
+        return $rule->kosts()->withTrashed()->exists()
+            || $rule->roomTypes()->withTrashed()->exists();
     }
 
     private function usage(Rule $rule): string
     {
-        $kosts = $rule->kosts()->orderBy('name')->pluck('name')
+        $kosts = $rule->kosts()->withTrashed()->orderBy('name')->pluck('name')
             ->map(fn (mixed $name): string => (string) $name)
             ->implode(', ');
-        $roomTypes = $rule->roomTypes()->orderBy('name')->pluck('name')
+        $roomTypes = $rule->roomTypes()->withTrashed()->orderBy('name')->pluck('name')
             ->map(fn (mixed $name): string => (string) $name)
             ->implode(', ');
 

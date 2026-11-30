@@ -16,7 +16,10 @@ class RuleController extends Controller
     public function index(): Response
     {
         $rules = Rule::query()
-            ->withCount(['kosts', 'roomTypes'])
+            ->withCount([
+                'kosts' => fn ($query) => $query->withTrashed(),
+                'roomTypes' => fn ($query) => $query->withTrashed(),
+            ])
             ->orderBy('name')
             ->get()
             ->map(fn (Rule $rule): array => [
