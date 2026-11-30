@@ -3,18 +3,19 @@
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\FacilityController;
 use App\Http\Controllers\Auth\WhatsappVerificationController;
+use App\Http\Controllers\LandingController;
 use App\Http\Controllers\Owner\KostController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-Route::inertia('/', 'welcome')->name('home');
+Route::get('/', LandingController::class)->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', function (Request $request) {
-        return Inertia::render(
-            $request->user()?->role?->name === 'customer' ? 'home' : 'dashboard'
-        );
+        return $request->user()?->role?->name === 'customer'
+            ? to_route('home')
+            : Inertia::render('dashboard');
     })->name('dashboard');
 });
 

@@ -77,6 +77,8 @@
     --color-ember: var(--brand-ember);
     --color-ember-ink: var(--brand-ember-ink);
     --color-ember-wash: var(--brand-ember-wash);
+    --color-sun: var(--brand-sun);
+    --color-sun-ink: var(--brand-sun-ink);
     --color-danger: var(--brand-danger);
     --color-danger-ink: var(--brand-danger-ink);
 
@@ -176,6 +178,8 @@
     --brand-ember: #ff7a1a;
     --brand-ember-ink: #b54708;
     --brand-ember-wash: #fff1e6;
+    --brand-sun: #ffc933;
+    --brand-sun-ink: #1b2038;
     --brand-danger: #b42318;
     --brand-danger-ink: #fdecea;
 
@@ -201,6 +205,8 @@
     --brand-ember: #ff8a2b;
     --brand-ember-ink: #ff8a2b;
     --brand-ember-wash: #3b2a20;
+    --brand-sun: #ffc933;
+    --brand-sun-ink: #101317;
     --brand-danger: #ff8a80;
     --brand-danger-ink: #101317;
 
@@ -236,5 +242,21 @@
 
     body {
         @apply bg-background text-foreground;
+    }
+
+    /* Satu aturan untuk semua kontrol: yang bisa dipakai menunjuk, yang mati menolak. */
+    a[href],
+    button:not(:disabled),
+    summary,
+    label[for],
+    [role='button']:not([aria-disabled='true']),
+    [role='tab']:not([aria-disabled='true']),
+    [role='switch']:not([aria-disabled='true']) {
+        cursor: pointer;
+    }
+
+    button:disabled,
+    [aria-disabled='true'] {
+        cursor: not-allowed;
     }
 }

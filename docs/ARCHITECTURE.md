@@ -482,6 +482,8 @@ Dokumen ini menggambarkan target. Keadaan kode pada saat dokumen ditulis:
 | Pengarahan login per peran (`LoginResponse`) | Belum ada                                                                                | §7.4                             |
 | Basis data pengujian PostgreSQL           | Belum; `phpunit.xml` masih SQLite `:memory:`                                                | `openspec/changes/erd-schema-and-models` |
 
+Halaman depan publik sudah terpisah dari kerangka Laravel: rute `/` ditangani `App\Http\Controllers\LandingController` dan dirender oleh `resources/js/pages/landing.tsx` tanpa `AppLayout`, dengan navbar, panel pencarian nonaktif, serta bagian kost terbaru dan lokasi populer yang hanya muncul bila datanya ada. Pengguna dengan peran Customer yang membuka `/dashboard` dialihkan ke halaman depan, sedangkan Pemilik Kost dan Admin tetap melihat dasbor.
+
 Perubahan pada dokumen ini mengikuti aturan yang sama dengan dokumen lain di `docs/`: versi terkini pada berkas ini, versi lama beku di `docs/Architecture/logs/` bila pemilik dokumen memutuskan pengelolaan versi diterapkan.
 
 ---

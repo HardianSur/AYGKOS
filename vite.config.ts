@@ -52,6 +52,7 @@ export default defineConfig({
             'node_modules/**',
             'public/**',
             'bootstrap/ssr/**',
+            'docs/AYGKOS-Kost-Landing-Page/**',
             'tailwind.config.js',
             'resources/js/actions/**',
             'resources/js/components/ui/*',
