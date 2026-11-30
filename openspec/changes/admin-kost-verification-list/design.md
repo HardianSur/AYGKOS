@@ -84,11 +84,11 @@ $kost->load([
     'photos',
     'documents',
     'facilities:id,name,icon',
-    'kostRules:id,name,icon',
+    'kostRules:id,name',
 ]);
 ```
 
-Kolom yang dibutuhkan dipilih eksplisit agar payload Inertia tidak membawa `password` atau kolom tak terpakai. `owner` hanya mengambil empat kolom.
+Kolom yang dibutuhkan dipilih eksplisit agar payload Inertia tidak membawa `password` atau kolom tak terpakai. `owner` hanya mengambil empat kolom. `rules` tidak memiliki kolom `icon` pada skema V003, jadi hanya `id` dan `name` yang dimuat.
 
 `documents` diubah menjadi lima slot di controller, bukan di frontend:
 
@@ -111,6 +111,8 @@ Alternatif: kirim `documents` mentah lalu hitung slot di React. Ditolak karena i
 Komponen `resources/js/components/map/leaflet-map.tsx` menerima `MapMarker`, `MapCenter`, dan `apiKey: string` wajib untuk tile Geoapify. Controller `show()` mengirim `geoapifyKey` dari `config('services.geoapify.key')`, mengikuti pola halaman `owner/kosts/create.tsx`. Kunci tile Geoapify memang dikirim ke klien dan bukan rahasia baru, jadi tidak ada perubahan postur keamanan.
 
 Bila kunci kosong atau koordinat kost null, bagian peta disembunyikan dan halaman tetap tampil. Ini mengikuti perlakuan koordinat null dan mencegah halaman jatuh saat konfigurasi belum diisi.
+
+Marker tinjauan Admin tidak perlu popup atau geseran. `LeafletMap` mendapat prop opsional `interactiveMarkers` dengan nilai bawaan `true`; `detail-location.tsx` mengirim `false` agar marker hanya menjadi penanda. Pemakaian komponen di halaman Pemilik tetap memakai nilai bawaan dan tidak berubah.
 
 Alternatif: peta statis Geoapify atau mengubah `LeafletMap` supaya tidak butuh kunci. Ditolak karena menambah jaringan atau berisiko merusak halaman Pemilik yang memakai komponen yang sama.
 
