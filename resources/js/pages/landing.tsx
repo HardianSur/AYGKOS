@@ -11,6 +11,7 @@ import {
 type Props = {
     kosts: LandingKost[];
     cityCount: number;
+    geoapifyKey: string | null;
 };
 
 const heroPhotos = [
@@ -49,7 +50,7 @@ const heroPhotos = [
     },
 ] as const;
 
-export default function Landing({ kosts, cityCount }: Props) {
+export default function Landing({ kosts, cityCount, geoapifyKey }: Props) {
     return (
         <div className="flex min-h-screen flex-col bg-canvas font-brand">
             <Head title="Kost untuk mahasiswa" />
@@ -70,6 +71,7 @@ export default function Landing({ kosts, cityCount }: Props) {
                 <LandingHero
                     kostCount={kosts.length}
                     cityCount={cityCount}
+                    geoapifyKey={geoapifyKey}
                     heroPhotos={heroPhotos}
                 />
                 <LandingLatestSection kosts={kosts} />

@@ -78,10 +78,12 @@ function HeroSummary({
 export function LandingHero({
     kostCount,
     cityCount,
+    geoapifyKey,
     heroPhotos,
 }: {
     kostCount: number;
     cityCount: number;
+    geoapifyKey: string | null;
     heroPhotos: readonly HeroPhoto[];
 }) {
     const [first, second, third] = heroPhotos;
@@ -108,7 +110,7 @@ export function LandingHero({
                         ketersediaan kamar terkini.
                     </p>
                     <div id="cari-kost" className="scroll-mt-20">
-                        <LandingSearchPanel />
+                        <LandingSearchPanel geoapifyKey={geoapifyKey} />
                     </div>
                 </div>
 

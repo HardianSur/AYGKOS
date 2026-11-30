@@ -21,6 +21,7 @@ import { Button } from '@/components/ui/button';
 import { useAppearance } from '@/hooks/use-appearance';
 import { cn } from '@/lib/utils';
 import { dashboard, home, login, register } from '@/routes';
+import { index } from '@/routes/kosts';
 import type { User } from '@/types';
 
 const focusRing =
@@ -48,8 +49,11 @@ export function LandingBrand() {
 
 export function LandingNavbar({
     showRecommendations,
+    sectionLinksToHome = false,
 }: {
     showRecommendations: boolean;
+    // Di halaman lain, bagian-bagian itu tidak ada: tautan harus kembali ke beranda.
+    sectionLinksToHome?: boolean;
 }) {
     const { auth } = usePage().props;
     const user: User | null = auth.user ?? null;
@@ -62,13 +66,18 @@ export function LandingNavbar({
         user?.role === 'pemilik_kost' || user?.role === 'admin';
 
     // Hanya bagian yang benar-benar dirender yang mendapat tautan (tanpa tujuan mati).
+    const sectionLink = (hash: string, label: string): LandingNavLink =>
+        sectionLinksToHome
+            ? { to: `${home.url()}#${hash}`, label }
+            : { href: `#${hash}`, label };
+
     const navLinks: LandingNavLink[] = [
-        { href: '#beranda', label: 'Beranda' },
-        { href: '#cari-kost', label: 'Cari Kost' },
+        sectionLink('beranda', 'Beranda'),
+        { to: index.url(), label: 'Cari Kost' },
         ...(showRecommendations
-            ? [{ href: '#rekomendasi', label: 'Rekomendasi' } as const]
+            ? [sectionLink('rekomendasi', 'Rekomendasi')]
             : []),
-        { href: '#lokasi-populer', label: 'Lokasi' },
+        sectionLink('lokasi-populer', 'Lokasi'),
     ];
 
     return (
