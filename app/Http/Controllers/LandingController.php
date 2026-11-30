@@ -2,15 +2,22 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Facility;
 use App\Models\Kost;
 use App\Models\Photo;
 use App\Models\RoomType;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class LandingController extends Controller
 {
+    /**
+     * Jumlah hari sejak `created_at` sebuah kost masih dianggap baru.
+     */
+    private const NEW_FOR_DAYS = 14;
+
     /**
      * Show the public landing page with the latest approved kosts.
      */
@@ -31,7 +38,10 @@ class LandingController extends Controller
             ->where('status', 'disetujui')
             ->whereHas('owner', fn ($query) => $query->where('is_active', true))
             ->whereHas('roomTypes', fn ($query) => $query->where('status', 'aktif'))
-            ->with(['photos' => fn ($query) => $query->where('is_primary', true)])
+            ->with([
+                'photos' => fn ($query) => $query->where('is_primary', true),
+                'facilities' => fn ($query) => $query->orderBy('facilities.name'),
+            ])
             ->latest()
             ->limit(6)
             ->get()
@@ -43,12 +53,49 @@ class LandingController extends Controller
                 'photo_url' => $this->primaryPhotoUrl($kost),
                 'price_from' => (int) $kost->getAttribute('min_price'),
                 'available_rooms' => (int) $kost->getAttribute('available_rooms'),
+                'is_new' => $kost->created_at?->gte(now()->subDays(self::NEW_FOR_DAYS)) ?? false,
+                'facilities' => $kost->facilities
+                    ->take(4)
+                    ->map(fn (Facility $facility): array => [
+                        'name' => $facility->name,
+                        'icon' => $facility->icon,
+                    ])
+                    ->values()
+                    ->all(),
             ]);
 
         return Inertia::render('landing', [
             'kosts' => $kosts,
-            'cities' => $kosts->pluck('city')->unique()->take(4)->values(),
+            'cities' => $this->citiesOf($kosts->pluck('city')->all()),
         ]);
+    }
+
+    /**
+     * Ringkas kota asal kost yang tampil, urut kemunculan pada daftar.
+     *
+     * @param  array<int, mixed>  $cities
+     * @return list<array{name: string, photo_url: string|null, kost_count: int}>
+     */
+    private function citiesOf(array $cities): array
+    {
+        $counts = [];
+
+        foreach ($cities as $city) {
+            $name = (string) $city;
+            $counts[$name] = ($counts[$name] ?? 0) + 1;
+        }
+
+        $result = [];
+
+        foreach ($counts as $name => $count) {
+            $result[] = [
+                'name' => (string) $name,
+                'photo_url' => $this->cityPhotoUrl((string) $name),
+                'kost_count' => $count,
+            ];
+        }
+
+        return array_slice($result, 0, 4);
     }
 
     /**
@@ -63,5 +110,15 @@ class LandingController extends Controller
         }
 
         return Storage::disk('public')->url($photo->photo_path);
+    }
+
+    /**
+     * Get the city illustration shipped in `public/images/landing`, when one exists.
+     */
+    private function cityPhotoUrl(string $city): ?string
+    {
+        $path = 'images/landing/city-'.Str::slug($city).'.webp';
+
+        return file_exists(public_path($path)) ? '/'.$path : null;
     }
 }

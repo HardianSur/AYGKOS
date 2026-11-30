@@ -11,7 +11,11 @@ Saat ini `/` menampilkan halaman selamat datang bawaan Laravel, sedangkan Custom
 - Landing baru: navbar (sadar status masuk), hero dengan panel pencarian, daftar kost terbaru, dan footer.
 - Panel pencarian pada landing **tampil tetapi belum dapat dipakai**: tombol kirim dinonaktifkan dan diberi keterangan "Pencarian segera hadir". Pencarian, filter, urutan, dan peta hasil adalah FR-SRC-01 s.d. FR-SRC-09 (M3.2) dan dibangun di change terpisah.
 - Daftar "Kost terbaru" memakai data katalog nyata: hanya kost berstatus `disetujui` milik Pemilik Kost berakun aktif, harga mulai dari tipe kamar `aktif` termurah, jumlah kamar dari penjumlahan `available_rooms` tipe kamar `aktif`. Tidak ada data karangan.
-- Bagian "Lokasi populer" memakai kota yang benar-benar ada pada kost terbaru tersebut; disembunyikan bila kosong.
+- Bagian "Lokasi populer" memakai kota yang benar-benar ada pada kost terbaru tersebut, ditampilkan sebagai kartu foto (`public/images/landing/city-<slug>.webp`, disediakan pemilik proyek) dan disembunyikan bila kosong. Kota tanpa foto tetap tampil bernama tanpa gambar.
+- Kartu kost menampilkan badge "Baru" dari `created_at` ≤ 14 hari dan paling banyak empat ikon fasilitas dari `facilities.icon` lewat `resources/js/components/facility-icon.tsx` yang sudah ada.
+- Hero menampilkan ringkasan data nyata (jumlah kost tampil dan jumlah kota) menggantikan peta mini Figma; tidak ada marker, radius, atau klaim lokasi.
+- Navbar memuat tautan anchor ke bagian yang benar-benar dirender ("Beranda", "Cari Kost", "Rekomendasi"); tidak ada tautan bagian yang kosong.
+- Tidak ada tautan "Lihat semua" atau tombol panah ke halaman hasil: tujuan itu baru ada di FR-SRC (M3.2).
 - Token warna, tipografi, dan elevasi memakai `resources/css/app.css` yang sudah ada. Token, font, ikon, dan logika tema dari export Figma **tidak** ikut dipindahkan.
 - Aset foto dari export dipindahkan ke `public/images/landing/` dalam format WebP berukuran ganda; folder `docs/AYGKOS Kost Landing Page/` dihapus dari repo.
 

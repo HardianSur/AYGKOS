@@ -70,7 +70,17 @@ Halaman landing SHALL menampilkan panel pencarian berisi isian lokasi dan piliha
 
 ### Requirement: Daftar kost terbaru hanya memuat kost yang tampil publik
 
-Halaman landing SHALL menampilkan paling banyak enam kartu kost yang berstatus `disetujui`, belum dihapus secara lunak, dan dimiliki akun yang aktif, diurutkan dari `created_at` terbaru. Setiap kartu SHALL memuat foto utama, nama, kota, tipe kost, harga sewa bulanan termurah dari tipe kamar `aktif`, dan jumlah kamar tersedia sebagai penjumlahan `available_rooms` seluruh tipe kamar `aktif`. Kost tanpa tipe kamar `aktif` SHALL NOT ditampilkan pada daftar ini.
+Halaman landing SHALL menampilkan paling banyak enam kartu kost yang berstatus `disetujui`, belum dihapus secara lunak, dan dimiliki akun yang aktif, diurutkan dari `created_at` terbaru. Setiap kartu SHALL memuat foto utama, nama, kota, tipe kost, harga sewa bulanan termurah dari tipe kamar `aktif`, jumlah kamar tersedia sebagai penjumlahan `available_rooms` seluruh tipe kamar `aktif`, dan paling banyak empat ikon fasilitas kost. Kost tanpa tipe kamar `aktif` SHALL NOT ditampilkan pada daftar ini.
+
+#### Scenario: Kartu memuat ikon fasilitas dari basis data
+
+- **WHEN** sebuah kost pada daftar memiliki fasilitas `WiFi` dan `AC` yang tersimpan di `kost_facilities`
+- **THEN** kartunya menampilkan ikon `wifi` dan `snowflake` sesuai kolom `facilities.icon`, tanpa ikon fasilitas yang tidak dimiliki kost tersebut
+
+#### Scenario: Badge "Baru" hanya dari tanggal dibuat
+
+- **WHEN** sebuah kost pada daftar dibuat 3 hari lalu dan kost lain dibuat 40 hari lalu
+- **THEN** hanya kartu kost pertama yang menampilkan badge "Baru", dan tidak ada badge yang ditampilkan atas dasar lain
 
 #### Scenario: Kost menunggu verifikasi tidak muncul
 
@@ -113,7 +123,7 @@ Halaman landing SHALL menyembunyikan daftar kost terbaru dan bagian lokasi popul
 
 ### Requirement: Lokasi populer berasal dari kota kost yang tampil publik
 
-Bagian lokasi populer SHALL hanya memuat kota yang benar-benar dimiliki kost pada daftar kost terbaru, dengan nama kota sebagai label. Jumlah kartu kota SHALL tidak melebihi jumlah kota berbeda yang tersedia pada daftar tersebut.
+Bagian lokasi populer SHALL hanya memuat kota yang benar-benar dimiliki kost pada daftar kost terbaru, dengan nama kota sebagai label dan foto kota dari `public/images/landing/city-<slug>.webp` bila berkasnya ada. Jumlah kartu kota SHALL tidak melebihi jumlah kota berbeda yang tersedia pada daftar tersebut. Kota tanpa foto SHALL tetap tampil dengan namanya dan tanpa gambar.
 
 #### Scenario: Kota tanpa kost tidak tampil
 
@@ -124,6 +134,39 @@ Bagian lokasi populer SHALL hanya memuat kota yang benar-benar dimiliki kost pad
 
 - **WHEN** tiga kost pada daftar terbaru berada di kota yang sama
 - **THEN** kota tersebut muncul satu kali pada bagian lokasi populer
+
+#### Scenario: Kota tanpa foto tetap bernama
+
+- **WHEN** sebuah kota pada daftar tidak memiliki berkas `city-<slug>.webp`
+- **THEN** kartu kota itu tetap dirender dengan namanya tanpa gambar dan tanpa galat
+
+#### Scenario: Tidak ada panah ke halaman yang belum ada
+
+- **WHEN** bagian lokasi populer dirender sebelum halaman hasil pencarian dibangun
+- **THEN** kartu kota tidak memuat kendali yang menjanjikan halaman tujuan yang belum ada
+
+### Requirement: Hero menampilkan ringkasan data nyata
+
+Hero SHALL menampilkan ringkasan berisi jumlah kost yang tampil pada halaman dan jumlah kota berbeda pada daftar tersebut, keduanya dihitung dari data yang sama dengan daftar kost. Hero SHALL NOT menampilkan peta, penanda lokasi, atau klaim radius. Ringkasan SHALL tidak dirender ketika daftar kost kosong.
+
+#### Scenario: Ringkasan mengikuti isi daftar
+
+- **WHEN** daftar kost memuat empat kost di dua kota berbeda
+- **THEN** hero menampilkan empat kost dan dua kota
+
+#### Scenario: Tanpa kost tidak ada ringkasan
+
+- **WHEN** tidak ada kost yang memenuhi syarat tampil publik
+- **THEN** hero tidak menampilkan ringkasan maupun penanda peta
+
+### Requirement: Tautan bagian hanya menuju bagian yang dirender
+
+Navbar landing SHALL menampilkan tautan bagian halaman ("Beranda", "Cari Kost", dan nama bagian daftar kost) yang menunjuk anchor, dan SHALL NOT merender tautan ke bagian yang tidak dirender pada kunjungan tersebut.
+
+#### Scenario: Bagian kost kosong menghilangkan tautannya
+
+- **WHEN** tidak ada kost yang memenuhi syarat tampil publik
+- **THEN** navbar tidak memuat tautan ke bagian daftar kost
 
 ### Requirement: Tema mengikuti preferensi aplikasi
 

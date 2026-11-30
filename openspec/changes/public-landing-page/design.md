@@ -114,19 +114,33 @@ Alasan tidak menambah `@utility typo-*` ke `resources/css/app.css`: skala itu ba
 
 Konsekuensi yang harus dijaga saat implementasi: bobot 800 hanya pada hero, dan `tabular-nums` hanya pada harga dan jumlah kamar.
 
-### 6. Hanya tiga foto hero yang dipindahkan
+### 6. Hanya foto hero dan foto kota yang dipakai dari ekspor Figma
 
-`docs/AYGKOS Kost Landing Page/` (8,4 MB) tidak di-commit. Dari isinya hanya `hero-1..3.png` yang dipakai: foto-foto `bdg-*`, `bks-*`, `jtn-*`, dan `city-*` adalah ilustrasi kost dan kota fiktif yang tidak boleh tampil (audit HIGH #1). Foto kartu kost berasal dari `Storage` milik data nyata.
+`docs/AYGKOS-Kost-Landing-Page/` adalah ekspor desain (kode React + aset), bukan aset aplikasi; isinya tidak di-commit dan tidak disalin. Dari asetnya hanya dua kelompok yang dipakai:
 
-Konversi ke WebP dengan `magick`, dua lebar (800 dan 1440 px, mutu 82), disimpan di `public/images/landing/hero-1.webp`, `hero-1@2x.webp`, dst., lalu dipakai lewat `srcset` dengan `width`/`height` eksplisit supaya ruang terpesan dan CLS nol. Tidak ada pipeline gambar baru, tidak ada dependensi npm.
+- `hero-1..3.png` → `public/images/landing/hero-{1,2,3}.webp` + `@2x` (WebP, 800/1440 px, mutu 82), dipakai lewat `srcset` dengan `width`/`height` eksplisit supaya ruang terpesan dan CLS nol.
+- `city-{bali,bandung,jakarta,medan,semarang,surabaya,yogyakarta}.webp` → `public/images/landing/`, **disediakan pemilik proyek**, bukan dibangkitkan agen. Foto `bdg-*`, `bks-*`, `jtn-*` dan foto kost fiktif lain tidak dipakai: foto kartu kost berasal dari `Storage` milik data nyata.
 
-Folder ekspor dihapus dari repo setelah ketiga foto dipindahkan.
+Tidak ada pipeline gambar baru, tidak ada dependensi npm. Folder ekspor tetap di luar repo, tidak dihapus paksa di sini.
 
-### 7. Peta mini dibuang, bukan diganti
+### 7. Peta mini diganti kartu statistik nyata
 
 `MiniMapCard.tsx` menggambar marker fiktif dan menulis "Radius 10 km" — klaim data tanpa data. `resources/js/components/map/leaflet-map.tsx` ada, tetapi marker nyata butuh koordinat kost yang lolos filter, yang ukurannya berubah bersama hasil pencarian; menaruhnya di hero membuat peta yang penuh atau kosong tanpa alasan. Bagian peta masuk cakupan M3.2 bersama halaman hasil.
 
-Bento hero jadi tiga foto + tombol "Cari Sekarang" yang menggulir ke bagian kost terbaru (anchor nyata), dan tombol itu **tidak** dirender ketika bagian kost terbaru kosong.
+Penggantinya kartu statistik berisi dua angka turunan dari respons yang sama: jumlah kost yang tampil (`kosts.length`) dan jumlah kota berbeda (`cities.length`). Keduanya dapat dihitung ulang dari halaman, jadi tidak ada endpoint atau kueri tambahan. Bento hero tetap tiga foto + tombol "Cari Sekarang" yang menggulir ke bagian rekomendasi (anchor nyata); tombol dan kartu statistik **tidak** dirender ketika daftar kost kosong.
+
+### 10. Penyesuaian visual ke ekspor Figma tanpa data karangan
+
+Tujuan penyesuaian ini adalah bentuk visual Figma, bukan isinya. Aturan yang menyelesaikan benturan keduanya:
+
+- **"Baru"** dihitung dari `kost.created_at` ≤ 14 hari (`LandingController::NEW_FOR_DAYS`). Figma menaruhnya hanya pada satu kartu; di sini ia muncul pada setiap kost yang memang baru, karena itu fakta data, bukan dekorasi.
+- **"Lihat semua →"** pada judul "Rekomendasi AYGKOS" tidak dibuat sebagai tautan mati. Belum ada halaman daftar sampai FR-SRC (M3.2), jadi judul tidak membawa tautan sampai tujuan itu ada.
+- **Kartu foto "Lokasi Populer"** hanya untuk kota pada daftar kost. Foto diambil dari `public/images/landing/city-<slug>.webp` bila ada; kota tanpa foto dirender sebagai kartu bernama tanpa gambar, bukan dengan ilustrasi pinjaman. Tidak ada tombol panah ke halaman kota yang belum ada; tombol itu ditambahkan bersama halaman hasil.
+- **Ikon fasilitas** berasal dari `facilities.icon` di basis data (kolom `Facility.icon` sudah berisi `wifi`, `car`, `shield-check`, dst.) dan dirender `resources/js/components/facility-icon.tsx` yang sudah ada. Maksimal empat ikon per kartu; sisa fasilitas tidak dipadatkan menjadi "⋯" agar tidak ada kendali tanpa aksi.
+- **Navbar** memakai tautan anchor ke bagian yang benar-benar dirender di halaman itu ("Beranda", "Cari Kost", "Rekomendasi"); tautan bagian yang kosong tidak dirender.
+- **Tipografi** tetap utilitas Tailwind di komponen (Keputusan 5). Figma memakai `typo-*` global; kelas itu tidak ditambahkan.
+
+Satu sorotan warna per layar dipertahankan: aksen jingga dipakai tombol pencarian hero dan satu tautan bagian, aksen kuning hanya pada badge "Baru", hijau hanya pada pil ketersediaan.
 
 ### 8. Tes: perbarui yang ada, tambah satu berkas
 

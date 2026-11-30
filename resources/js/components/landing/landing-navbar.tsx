@@ -2,6 +2,10 @@ import { Link, usePage } from '@inertiajs/react';
 import { ChevronDown, LayoutDashboard, LogOut, Moon, Sun } from 'lucide-react';
 import { useRef, useState } from 'react';
 import AppLogoIcon from '@/components/app-logo-icon';
+import {
+    LandingNavLinks,
+    type LandingNavLink,
+} from '@/components/landing/landing-nav-links';
 import { LogoutDialog } from '@/components/logout-dialog';
 import {
     DropdownMenu,
@@ -26,6 +30,7 @@ export function LandingBrand() {
     return (
         <Link
             href={home()}
+            aria-label="AYGKOS, beranda"
             className={cn(
                 'inline-flex items-center gap-2 rounded-lg',
                 focusRing,
@@ -34,12 +39,20 @@ export function LandingBrand() {
             <span className="grid size-9 place-items-center rounded-lg bg-ember-wash text-ember-ink">
                 <AppLogoIcon className="size-5 fill-current" />
             </span>
-            <span className="text-lg leading-6 font-bold text-ink">AYGKOS</span>
+            <span className="hidden text-lg leading-6 font-bold text-ink min-[360px]:inline">
+                AYGKOS
+            </span>
         </Link>
     );
 }
 
-export function LandingNavbar() {
+export function LandingNavbar({
+    showRecommendations,
+    showCities,
+}: {
+    showRecommendations: boolean;
+    showCities: boolean;
+}) {
     const { auth } = usePage().props;
     const user: User | null = auth.user ?? null;
     const { resolvedAppearance, updateAppearance } = useAppearance();
@@ -50,10 +63,24 @@ export function LandingNavbar() {
     const canSeeDashboard =
         user?.role === 'pemilik_kost' || user?.role === 'admin';
 
+    // Hanya bagian yang benar-benar dirender yang mendapat tautan (tanpa tujuan mati).
+    const navLinks: LandingNavLink[] = [
+        { href: '#beranda', label: 'Beranda' },
+        { href: '#cari-kost', label: 'Cari Kost' },
+        ...(showRecommendations
+            ? [{ href: '#rekomendasi', label: 'Rekomendasi' } as const]
+            : []),
+        ...(showCities
+            ? [{ href: '#lokasi-populer', label: 'Lokasi' } as const]
+            : []),
+    ];
+
     return (
-        <header className="border-b border-hairline bg-surface">
+        <header id="beranda" className="border-b border-hairline bg-surface">
             <div className="mx-auto flex h-16 w-full max-w-[1200px] items-center justify-between gap-3 px-4 sm:px-6">
                 <LandingBrand />
+
+                <LandingNavLinks links={navLinks} className="hidden md:flex" />
 
                 <nav
                     aria-label="Navigasi utama"
@@ -137,10 +164,7 @@ export function LandingNavbar() {
                                     <DropdownMenuSeparator className="bg-hairline" />
                                     <DropdownMenuGroup>
                                         {canSeeDashboard && (
-                                            <DropdownMenuItem
-                                                asChild
-                                                className="cursor-pointer"
-                                            >
+                                            <DropdownMenuItem asChild>
                                                 <Link href={dashboard()}>
                                                     <LayoutDashboard
                                                         className="size-4"
@@ -150,10 +174,7 @@ export function LandingNavbar() {
                                                 </Link>
                                             </DropdownMenuItem>
                                         )}
-                                        <DropdownMenuItem
-                                            asChild
-                                            className="cursor-pointer"
-                                        >
+                                        <DropdownMenuItem asChild>
                                             <button
                                                 type="button"
                                                 onClick={() =>

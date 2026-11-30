@@ -32,6 +32,17 @@
 - [x] 5.2 Tambah satu paragraf di `docs/ARCHITECTURE.md` §12 yang mencatat `/` sebagai landing publik dan Customer dialihkan dari `/dashboard`; verifikasi paragraf itu menyebut `LandingController` dan `landing.tsx`.
 - [x] 5.3 Jalankan `composer test`, `npm run check`, `npm run types:check`, dan `npm run build`; verifikasi keempatnya hijau tanpa mengubah konfigurasi gate.
 
+## 6. Penyesuaian visual ke ekspor Figma
+
+- [x] 6.1 `LandingController`: tambah `is_new` (`created_at` ≥ `now() - 14 hari`), `facilities` (maks 4: `name` + `icon`, urut nama), dan `cities` berisi `{name, photo_url, kost_count}` dengan `photo_url` = `/images/landing/city-<slug>.webp` bila `file_exists(public_path(...))`, null bila tidak; verifikasi `php artisan test tests/Feature/LandingTest.php` hijau setelah 6.5.
+- [x] 6.2 Pisahkan tautan navbar ke `resources/js/components/landing/landing-nav-links.tsx` dan beri `LandingNavbar` prop `showRecommendations`/`showCities` supaya tautan bagian hanya dirender bersama bagiannya; verifikasi `npm run check` lolos.
+- [x] 6.3 `landing-kost-card.tsx`: badge "Baru", baris ikon fasilitas lewat `FacilityIcon` + `title`, tipe chip netral, harga "Mulai … / bulan", pil ketersediaan hijau; verifikasi `npm run types:check` lolos.
+- [x] 6.4 `landing-latest-section.tsx` → judul "Rekomendasi AYGKOS" + anchor `#rekomendasi` (tanpa tautan "Lihat semua"), grid 4 kolom pada `lg`; `landing-cities.tsx` → kartu foto dengan nama di kiri bawah, tanpa gambar bila `photo_url` null, tanpa tombol panah; verifikasi `npm run check` lolos.
+- [x] 6.5 Perbarui `tests/Feature/LandingTest.php` untuk `is_new`, `facilities`, dan bentuk baru `cities` (termasuk `cities.0.kost_count`); verifikasi `php artisan test tests/Feature/LandingTest.php` hijau.
+- [x] 6.6 Jalankan `composer test`, `npm run check`, `npm run types:check`, `npm run build`; verifikasi keempatnya hijau.
+- [x] 6.7 Set `APP_NAME=AYGKOS` di `.env.example` dan jadikan `Head title` halaman landing `"Kost untuk mahasiswa"` supaya judul dokumen menjadi `"Kost untuk mahasiswa - AYGKOS"` (bukan `"… - Laravel"`); verifikasi lewat `document.title` di peramban.
+- [x] 6.8 Rapikan dua temuan audit: sembunyikan kata kunci merek pada `LandingBrand` di bawah 360 px (sebelumnya `scrollWidth` 350 pada layar 320) dan beri `aria-label` pada tautan merek; tambah satu aturan `cursor` dasar untuk semua kontrol di `resources/css/app.css` sehingga `button` non-`disabled` tidak lagi memakai panah bawaan; verifikasi `scrollWidth == clientWidth` pada 320/375/768/1024/1440/1920.
+
 ## Workflow follow-up
 
 - Arsipkan change setelah review memenuhi syarat proyek.
