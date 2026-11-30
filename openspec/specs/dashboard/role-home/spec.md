@@ -2,13 +2,13 @@
 
 ## Purpose
 
-Menetapkan isi halaman `/dashboard` menurut peran pengguna selama dashboard per peran belum dibangun, sehingga Customer tidak melihat kerangka dashboard Pemilik Kost dan setiap peran tetap punya tujuan pengarahan setelah masuk yang sama.
+Menetapkan isi halaman `/dashboard` menurut peran pengguna selama dashboard per peran belum dibangun, sehingga Customer tidak melihat kerangka dashboard Pemilik Kost dan setiap peran tetap punya tujuan pengarahan setelah masuk yang sama. Customer yang terverifikasi diarahkan ke halaman landing publik di `/`, sedangkan Pemilik Kost dan Admin tetap memakai dashboard aplikasi.
 
 ## Requirements
 
 ### Requirement: Kendali akses dashboard mengikuti peran
 
-Halaman `/dashboard` SHALL tetap hanya dapat dibuka pengguna yang sudah masuk dan terverifikasi sesuai perannya. Tamu SHALL dialihkan ke halaman masuk, dan pengguna yang bukti verifikasinya belum terpenuhi SHALL dialihkan ke halaman verifikasi.
+Halaman `/dashboard` SHALL tetap hanya dapat dibuka pengguna yang sudah masuk dan terverifikasi sesuai perannya. Tamu SHALL dialihkan ke halaman masuk, dan pengguna yang bukti verifikasinya belum terpenuhi SHALL dialihkan ke halaman verifikasi. Akun Customer yang terverifikasi SHALL dialihkan ke halaman landing di `/`, bukan ditampilkan halaman sapaan.
 
 #### Scenario: Tamu membuka dashboard
 
@@ -20,24 +20,10 @@ Halaman `/dashboard` SHALL tetap hanya dapat dibuka pengguna yang sudah masuk da
 - **WHEN** pengguna yang sudah masuk dan terverifikasi membuka `/dashboard`
 - **THEN** permintaan dijawab tanpa galat dan konten sesuai perannya ditampilkan
 
-### Requirement: Customer melihat halaman sapaan sementara
-
-Selama halaman pencarian kost belum tersedia, `/dashboard` untuk Customer SHALL menampilkan sapaan berisi nama lengkap pengguna pada satu judul tingkat pertama, tanpa kerangka dashboard Pemilik Kost maupun Admin. Halaman itu SHALL menyediakan satu kendali keluar akun, karena tanpa sidebar tidak ada menu pengguna untuk keluar.
-
-#### Scenario: Customer membuka dashboard
+#### Scenario: Customer dialihkan ke halaman landing
 
 - **WHEN** akun Customer yang terverifikasi membuka `/dashboard`
-- **THEN** halaman menampilkan judul tingkat pertama berisi sapaan dan nama lengkap pengguna
-
-#### Scenario: Customer keluar dari halaman sapaan
-
-- **WHEN** akun Customer menekan kendali keluar pada halaman sapaan
-- **THEN** sesinya berakhir dan pengguna dialihkan ke halaman masuk
-
-#### Scenario: Customer tidak melihat kerangka dashboard
-
-- **WHEN** akun Customer membuka `/dashboard`
-- **THEN** halaman tersebut tidak menampilkan panel, kartu statistik, maupun wadah placeholder
+- **THEN** pengguna dialihkan ke `/` dan halaman landing ditampilkan
 
 ### Requirement: Pemilik Kost dan Admin tetap melihat dashboard aplikasi
 

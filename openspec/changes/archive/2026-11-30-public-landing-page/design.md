@@ -78,7 +78,7 @@ $kosts = Kost::query()
 
 Foto utama: `$kost->photos->first()?->photo_path`, diubah ke URL dengan `Storage::disk('public')->url()` — sama dengan `Owner/KostController::primaryPhotoUrl()` (`:109-118`). Duplikasi empat baris di dua berkas diterima; menariknya ke model atau helper bersama bukan bagian perubahan ini.
 
-Kota populer dihitung dari koleksi yang sudah diambil (`$kosts->pluck('city')->unique()->take(4)`), bukan kueri `distinct` kedua: daftar sudah dibatasi enam baris, jadi kueri tambahan hanya membeli konsistensi yang sudah dijamin oleh irisan yang sama. Alternatif yang ditolak: `LocationCard` dengan gambar kota — gambarnya hanya ada di ekspor Figma untuk tujuh kota fiktif, dan menghiasnya butuh aset per kota yang tidak dimiliki basis data.
+Jumlah kota berbeda dikirim sebagai `cityCount` (`$kosts->pluck('city')->unique()->count()`), dihitung dari koleksi yang sudah diambil, bukan kueri `distinct` kedua: daftar sudah dibatasi enam baris, jadi kueri tambahan hanya membeli konsistensi yang sudah dijamin oleh irisan yang sama. Bagian lokasi populer tidak lagi memakai data ini; daftarnya tetap (Keputusan 10).
 
 ### 3. Panel pencarian: tampil, dinonaktifkan, berlabel
 
@@ -127,7 +127,7 @@ Tidak ada pipeline gambar baru, tidak ada dependensi npm. Folder ekspor tetap di
 
 `MiniMapCard.tsx` menggambar marker fiktif dan menulis "Radius 10 km" — klaim data tanpa data. `resources/js/components/map/leaflet-map.tsx` ada, tetapi marker nyata butuh koordinat kost yang lolos filter, yang ukurannya berubah bersama hasil pencarian; menaruhnya di hero membuat peta yang penuh atau kosong tanpa alasan. Bagian peta masuk cakupan M3.2 bersama halaman hasil.
 
-Penggantinya kartu statistik berisi dua angka turunan dari respons yang sama: jumlah kost yang tampil (`kosts.length`) dan jumlah kota berbeda (`cities.length`). Keduanya dapat dihitung ulang dari halaman, jadi tidak ada endpoint atau kueri tambahan. Bento hero tetap tiga foto + tombol "Cari Sekarang" yang menggulir ke bagian rekomendasi (anchor nyata); tombol dan kartu statistik **tidak** dirender ketika daftar kost kosong.
+Penggantinya kartu statistik berisi dua angka turunan dari respons yang sama: jumlah kost yang tampil (`kosts.length`) dan jumlah kota berbeda (`cityCount`). Keduanya dapat dihitung ulang dari halaman, jadi tidak ada endpoint atau kueri tambahan. Bento hero tetap tiga foto + tombol "Cari Sekarang" yang menggulir ke bagian rekomendasi (anchor nyata); tombol dan kartu statistik **tidak** dirender ketika daftar kost kosong.
 
 ### 10. Penyesuaian visual ke ekspor Figma tanpa data karangan
 
@@ -135,9 +135,9 @@ Tujuan penyesuaian ini adalah bentuk visual Figma, bukan isinya. Aturan yang men
 
 - **"Baru"** dihitung dari `kost.created_at` ≤ 14 hari (`LandingController::NEW_FOR_DAYS`). Figma menaruhnya hanya pada satu kartu; di sini ia muncul pada setiap kost yang memang baru, karena itu fakta data, bukan dekorasi.
 - **"Lihat semua →"** pada judul "Rekomendasi AYGKOS" tidak dibuat sebagai tautan mati. Belum ada halaman daftar sampai FR-SRC (M3.2), jadi judul tidak membawa tautan sampai tujuan itu ada.
-- **Kartu foto "Lokasi Populer"** hanya untuk kota pada daftar kost. Foto diambil dari `public/images/landing/city-<slug>.webp` bila ada; kota tanpa foto dirender sebagai kartu bernama tanpa gambar, bukan dengan ilustrasi pinjaman. Tidak ada tombol panah ke halaman kota yang belum ada; tombol itu ditambahkan bersama halaman hasil.
+- **Kartu foto "Lokasi Populer"** adalah daftar kota tetap (Jakarta, Bandung, Yogyakarta, Bali, Surabaya, Medan, Semarang), masing-masing dengan aset `public/images/landing/city-<slug>.webp` yang disediakan pemilik proyek. Bagian ini navigasi editorial, jadi tidak bergantung pada kota yang kebetulan dimiliki kost pada daftar terbaru dan tidak menampilkan jumlah kost. Seluruh kartu adalah satu tautan ke anchor `#rekomendasi` (panah hanya penanda visual), dan tautan itu tidak dirender saat daftar kosong, sehingga tidak ada kendali yang menjanjikan halaman kota atau hasil pencarian yang belum dibangun. Umpan balik hover memakai `--brand-ember` pada bingkai dan lingkaran panah (`text-ink dark:text-canvas` di atasnya) plus `scale-[1.03]` pada foto: jingga adalah warna aksi utama menurut `docs/DESIGN.md`, jadi hover menandai kartu sebagai dapat ditekan tanpa memperkenalkan warna baru.
 - **Ikon fasilitas** berasal dari `facilities.icon` di basis data (kolom `Facility.icon` sudah berisi `wifi`, `car`, `shield-check`, dst.) dan dirender `resources/js/components/facility-icon.tsx` yang sudah ada. Maksimal empat ikon per kartu; sisa fasilitas tidak dipadatkan menjadi "⋯" agar tidak ada kendali tanpa aksi.
-- **Navbar** memakai tautan anchor ke bagian yang benar-benar dirender di halaman itu ("Beranda", "Cari Kost", "Rekomendasi"); tautan bagian yang kosong tidak dirender.
+- **Navbar** memakai tautan anchor ke bagian yang benar-benar dirender di halaman itu ("Beranda", "Cari Kost", "Rekomendasi", "Lokasi"); tautan ke rekomendasi tidak dirender ketika daftar kosong, sedangkan tautan lokasi selalu ada karena bagiannya tetap dirender.
 - **Tipografi** tetap utilitas Tailwind di komponen (Keputusan 5). Figma memakai `typo-*` global; kelas itu tidak ditambahkan.
 
 Satu sorotan warna per layar dipertahankan: aksen jingga dipakai tombol pencarian hero dan satu tautan bagian, aksen kuning hanya pada badge "Baru", hijau hanya pada pil ketersediaan.

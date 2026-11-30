@@ -42,6 +42,9 @@
 - [x] 6.6 Jalankan `composer test`, `npm run check`, `npm run types:check`, `npm run build`; verifikasi keempatnya hijau.
 - [x] 6.7 Set `APP_NAME=AYGKOS` di `.env.example` dan jadikan `Head title` halaman landing `"Kost untuk mahasiswa"` supaya judul dokumen menjadi `"Kost untuk mahasiswa - AYGKOS"` (bukan `"… - Laravel"`); verifikasi lewat `document.title` di peramban.
 - [x] 6.8 Rapikan dua temuan audit: sembunyikan kata kunci merek pada `LandingBrand` di bawah 360 px (sebelumnya `scrollWidth` 350 pada layar 320) dan beri `aria-label` pada tautan merek; tambah satu aturan `cursor` dasar untuk semua kontrol di `resources/css/app.css` sehingga `button` non-`disabled` tidak lagi memakai panah bawaan; verifikasi `scrollWidth == clientWidth` pada 320/375/768/1024/1440/1920.
+- [x] 6.9 Ganti `cities` dinamis dengan daftar kota tetap (Jakarta, Bandung, Yogyakarta, Bali, Surabaya, Medan, Semarang) di `landing-cities.tsx`, susun sebagai mosaik 5 kolom dengan tiga kartu menjangkau dua baris, hapus `kost_count`, dan arahkan panah kartu ke `#rekomendasi` (disembunyikan saat daftar kost kosong); ganti prop halaman menjadi `cityCount` untuk ringkasan hero dan `LandingNavbar` menjadi `showRecommendations` saja; verifikasi `composer test` dan `npm run build` hijau serta tidak ada luapan pada 390 px.
+- [x] 6.10 Kembalikan `LandingController` ke `limit(6)` sesuai Requirement "paling banyak enam kartu kost" — nilai `8` yang tertinggal sebelum sesi ini melanggar spek dan membuat tes urutan gagal; verifikasi `php artisan test tests/Feature/LandingTest.php` hijau.
+- [x] 6.11 Jadikan seluruh kartu kota tautan ke `#rekomendasi` dengan umpan balik hover jingga (`--brand-ember`) pada bingkai dan lingkaran panah, ikon `ink`/`canvas` per tema, plus `scale-[1.03]` pada foto; tanpa tautan saat daftar kosong. Verifikasi komputasi warna hover mode terang/gelap serta tidak ada luapan 320–1920 px.
 
 ## Workflow follow-up
 
