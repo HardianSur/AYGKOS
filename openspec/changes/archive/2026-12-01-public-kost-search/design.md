@@ -34,7 +34,7 @@ Alternatif yang ditolak: dua query terpisah yang masing-masing menyusun filter s
 
 Radius terpilih (1, 2, 3, 5, atau 10 km; bawaan 1 km) dihitung dua tahap:
 
-1. Bounding box kasar pada `latitude`/`longitude` memakai selisih derajat (1 derajat lintang ≈ 111,32 km; bujur dibagi `cos(lintang)`), sehingga indeks `(latitude, longitude)` masih terpakai.
+1. Bounding box kasar pada `latitude`/`longitude` memakai selisih derajat (1 derajat lintang = radius bumi × π / 180 ≈ 111,19 km, memakai radius yang sama dengan Haversine; bujur dibagi `cos(lintang)`), sehingga indeks `(latitude, longitude)` masih terpakai.
 2. Haversine SQL sebagai syarat akhir `jarak <= radius` dan sekaligus ekspresi pengurutan `terdekat`.
 
 Bounding box hanya menyaring kandidat, bukan hasil akhir; Haversine tetap penentu. Tanpa bounding box, Haversine pada seluruh baris memaksa pemindaian penuh tabel.
@@ -54,9 +54,9 @@ Alternatif yang ditolak: menyaring alias `min_price` lewat `having`. PostgreSQL 
 ### Empat grup filter, AND di dalam grup
 
 - Fasilitas umum dan aturan kost: satu `whereHas` per ID terpilih pada relasi tingkat kost.
-- Fasilitas kamar dan aturan kamar: satu `whereHas('roomTypes', aktif)` berisi `whereHas(facilities|rules, ID)` per ID terpilih.
+- Fasilitas kamar dan aturan kamar: satu `whereHas('roomTypes', aktif)` per ID terpilih, masing-masing berisi `whereHas(facilities|rules, ID)` untuk pilihan itu.
 
-Setiap pilihan menjadi klausa tersendiri, sehingga semuanya wajib terpenuhi (AND). Pilihan tingkat kamar tidak diwajibkan berada pada tipe kamar yang sama: spec menyatakan "minimal satu tipe kamar aktif", bukan "satu tipe kamar yang sama memuat semuanya". Ini juga yang masuk akal bagi pengguna: kamar dengan kamar mandi dalam dan kamar lain dengan AC tetap memenuhi dua centang tersebut.
+Setiap pilihan menjadi klausa tersendiri, sehingga semuanya wajib terpenuhi (AND). Pilihan tingkat kamar tidak diwajibkan berada pada tipe kamar yang sama: setiap pilihan mendapat `roomTypes` aktif tersendiri, jadi kamar dengan kamar mandi dalam dan kamar lain dengan AC tetap memenuhi dua centang tersebut.
 
 Grup yang kosong tidak menghasilkan klausa. Empat grup dikirim terpisah, bukan satu larik gabungan, karena `scope` master berbeda dan UI harus memisahkannya.
 

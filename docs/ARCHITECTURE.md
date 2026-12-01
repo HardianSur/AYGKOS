@@ -339,7 +339,7 @@ Input lokasi  -->  Geoapify Autocomplete (klien)  -->  { lat, lng }
 - Server menerima koordinat dan radius, menyaring kandidat dengan bounding box agar indeks komposit terpakai, lalu menghitung jarak sebenarnya dengan rumus Haversine di SQL. Tanpa PostGIS.
 - Filter harga, tipe, ketersediaan kamar, dan fasilitas diterapkan sebagai klausa tambahan pada query yang sama; pengurutan jarak hanya tersedia bila koordinat dikirim.
 - Ketersediaan dan harga memakai `EXISTS` pada `room_types` aktif, sehingga satu kost tetap satu baris hasil meski memiliki beberapa tipe kamar.
-- Hasil dipaginasi di server; peta menerima himpunan penanda halaman aktif.
+- Hasil dipaginasi di server; peta menerima penanda dari seluruh hasil filter, dibatasi 200 titik pertama, dan menandai pemotongan lewat `markersTruncated`.
 
 ### 6.3 Kontak Pemilik melalui WhatsApp
 

@@ -57,7 +57,7 @@ export function SearchMapPanel({
             </h2>
 
             {geoapifyKey ? (
-                <div className="relative">
+                <div className="relative isolate">
                     <LeafletMap
                         apiKey={geoapifyKey}
                         center={center}

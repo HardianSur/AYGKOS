@@ -57,6 +57,7 @@ export function LandingSearchPanel({
                         id="lokasi-kost"
                         apiKey={geoapifyKey}
                         onSelect={setLocation}
+                        onInputChange={() => setLocation(null)}
                         placeholder="Contoh: Jatinangor"
                     />
                 ) : (

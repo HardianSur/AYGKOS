@@ -108,7 +108,7 @@ Halaman pencarian SHALL menyediakan filter ketersediaan yang menyaring kost berd
 
 ### Requirement: Filter fasilitas dan aturan dibagi empat grup terpisah
 
-Halaman pencarian SHALL menyediakan fasilitas umum, fasilitas kamar, aturan kost, dan aturan kamar sebagai empat grup filter terpisah. Fasilitas umum dan aturan kost SHALL dicocokkan pada tingkat kost; fasilitas kamar dan aturan kamar SHALL dicocokkan pada tingkat tipe kamar aktif. Di dalam satu grup, setiap pilihan yang dicentang SHALL terpenuhi seluruhnya, dan grup yang tidak dicentang SHALL tidak membatasi hasil.
+Halaman pencarian SHALL menyediakan fasilitas umum, fasilitas kamar, aturan kost, dan aturan kamar sebagai empat grup filter terpisah. Fasilitas umum dan aturan kost SHALL dicocokkan pada tingkat kost; fasilitas kamar dan aturan kamar SHALL dicocokkan pada tingkat tipe kamar aktif, dengan setiap pilihan mendapat tipe kamar aktif tersendiri sehingga pilihan berbeda boleh terpenuhi oleh tipe kamar yang berbeda. Di dalam satu grup, setiap pilihan yang dicentang SHALL terpenuhi seluruhnya, dan grup yang tidak dicentang SHALL tidak membatasi hasil.
 
 #### Scenario: Dua fasilitas umum dipilih
 

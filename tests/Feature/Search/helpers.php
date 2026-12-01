@@ -22,9 +22,10 @@ const SEARCH_BASE_LAT = -6.9333;
 const SEARCH_BASE_LNG = 107.7667;
 
 /**
- * Satu derajat lintang dalam kilometer, sama dengan yang dipakai kontroler.
+ * Satu derajat lintang dalam kilometer, diturunkan dari radius bumi yang
+ * dipakai Haversine.
  */
-const SEARCH_KM_PER_DEGREE = 111.32;
+const SEARCH_KM_PER_DEGREE = 6371 * M_PI / 180;
 
 function searchOwner(bool $active = true): User
 {

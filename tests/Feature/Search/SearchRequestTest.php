@@ -118,3 +118,17 @@ test('facility and rule masters are exposed per scope', function () {
             ->where('rules.kost.0.name', 'Jam malam')
             ->where('rules.kamar.0.name', 'Tanpa rokok'));
 });
+
+test('filter groups are capped and deduplicated', function () {
+    $tooMany = array_map(fn () => (string) Str::uuid(), range(1, 21));
+
+    $this->get(route('kosts.index', ['fasilitas_umum' => $tooMany]))
+        ->assertStatus(422)
+        ->assertJsonValidationErrors('fasilitas_umum');
+
+    $id = (string) Str::uuid();
+
+    $this->get(route('kosts.index', ['fasilitas_kamar' => [$id, $id]]))
+        ->assertStatus(422)
+        ->assertJsonValidationErrors('fasilitas_kamar.0');
+});

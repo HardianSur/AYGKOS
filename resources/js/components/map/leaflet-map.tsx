@@ -191,8 +191,11 @@ export default function LeafletMap({
             overlays.clearLayers();
 
             for (const marker of markers) {
+                const popup = document.createElement('span');
+                popup.textContent = marker.label;
+
                 const pin = L.marker([marker.latitude, marker.longitude])
-                    .bindPopup(marker.label)
+                    .bindPopup(popup)
                     .addTo(overlays);
 
                 pin.on('click', () => onMarkerClickRef.current?.(marker.id));

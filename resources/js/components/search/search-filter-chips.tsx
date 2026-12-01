@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import { FacilityIcon } from '@/components/facility-icon';
 import { cn } from '@/lib/utils';
 
@@ -21,11 +20,9 @@ const focusRing =
 export function SearchFilterChips({
     title,
     chips,
-    action,
 }: {
     title: string;
     chips: FilterChip[];
-    action?: ReactNode;
 }) {
     if (chips.length === 0) {
         return null;
@@ -33,12 +30,9 @@ export function SearchFilterChips({
 
     return (
         <fieldset className="flex flex-col gap-2">
-            <div className="flex items-center justify-between gap-2">
-                <legend className="text-sm leading-5 font-bold text-ink">
-                    {title}
-                </legend>
-                {action}
-            </div>
+            <legend className="text-sm leading-5 font-bold text-ink">
+                {title}
+            </legend>
 
             <div className="flex flex-wrap gap-2">
                 {chips.map((chip) => (

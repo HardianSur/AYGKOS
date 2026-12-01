@@ -19,9 +19,16 @@ use Inertia\Response;
 class KostSearchController extends Controller
 {
     /**
-     * Satu derajat lintang dalam kilometer, dipakai untuk bounding box kasar.
+     * Radius bumi dalam kilometer; satu-satunya sumber untuk Haversine dan
+     * konversi derajat pada bounding box.
      */
-    private const KM_PER_LATITUDE_DEGREE = 111.32;
+    private const EARTH_RADIUS_KM = 6371;
+
+    /**
+     * Satu derajat lintang dalam kilometer, diturunkan dari radius yang sama
+     * dengan Haversine agar bounding box tidak memotong hasil di tepi radius.
+     */
+    private const KM_PER_LATITUDE_DEGREE = self::EARTH_RADIUS_KM * M_PI / 180;
 
     /**
      * Batas atas titik yang dikirim ke peta.
@@ -40,7 +47,7 @@ class KostSearchController extends Controller
      * pusat, bujur pusat, lalu lintang pusat lagi. Basis data hanya
      * PostgreSQL, jadi fungsi trigonometri SQL boleh dipakai langsung.
      */
-    private const DISTANCE_SQL = '(6371 * acos(least(1, cos(radians(?))'
+    private const DISTANCE_SQL = '('.self::EARTH_RADIUS_KM.' * acos(least(1, cos(radians(?))'
         .' * cos(radians(kosts.latitude))'
         .' * cos(radians(kosts.longitude) - radians(?))'
         .' + sin(radians(?)) * sin(radians(kosts.latitude)))))';
@@ -290,7 +297,7 @@ class KostSearchController extends Controller
         $centerLatitude = deg2rad($coordinates['latitude']);
         $centerLongitude = deg2rad($coordinates['longitude']);
 
-        $kilometers = 6371 * acos(min(1.0, cos($centerLatitude)
+        $kilometers = self::EARTH_RADIUS_KM * acos(min(1.0, cos($centerLatitude)
             * cos($latitude)
             * cos($longitude - $centerLongitude)
             + sin($centerLatitude) * sin($latitude)));

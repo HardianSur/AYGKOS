@@ -46,6 +46,8 @@ export function SearchToolbar({
               }
             : null,
     );
+    // Teks yang diketik setelah memilih saran; koordinat lama tidak boleh ikut.
+    const [typedLocation, setTypedLocation] = useState<string | null>(null);
 
     useEffect(() => {
         setPending(
@@ -59,6 +61,7 @@ export function SearchToolbar({
                   }
                 : null,
         );
+        setTypedLocation(null);
     }, [filters.lat, filters.lng, filters.lokasi]);
 
     const go = (next: SearchFilters) => {
@@ -69,16 +72,19 @@ export function SearchToolbar({
     };
 
     const submit = () => {
+        const edited = typedLocation !== null;
+
         go({
             ...filters,
-            lokasi: pending?.label ?? filters.lokasi,
-            lat: pending?.latitude ?? filters.lat,
-            lng: pending?.longitude ?? filters.lng,
+            lokasi: pending?.label ?? (edited ? typedLocation : filters.lokasi),
+            lat: pending?.latitude ?? (edited ? null : filters.lat),
+            lng: pending?.longitude ?? (edited ? null : filters.lng),
         });
     };
 
     const clearLocation = () => {
         setPending(null);
+        setTypedLocation(null);
         go({ ...filters, lokasi: null, lat: null, lng: null });
     };
 
@@ -108,7 +114,14 @@ export function SearchToolbar({
                             id="lokasi-kost"
                             apiKey={geoapifyKey}
                             selectedLabel={filters.lokasi}
-                            onSelect={setPending}
+                            onSelect={(next) => {
+                                setPending(next);
+                                setTypedLocation(null);
+                            }}
+                            onInputChange={(value) => {
+                                setPending(null);
+                                setTypedLocation(value);
+                            }}
                             placeholder="Cari lokasi, nama kost, atau kampus (mis. ITB, Unpad)"
                             className={locationInputClass}
                         />

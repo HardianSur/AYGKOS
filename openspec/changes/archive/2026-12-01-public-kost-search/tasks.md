@@ -24,7 +24,7 @@
 ## 4. Filter harga, tipe, ketersediaan, dan empat grup
 
 - [x] 4.1 Terapkan filter rentang harga pada agregat `min_price`, tipe kost pada kolom `type`, dan ketersediaan pada keberadaan tipe aktif dengan `available_rooms > 0`. Verifikasi: tes 4.4 hijau.
-- [x] 4.2 Terapkan empat grup filter: fasilitas umum dan aturan kost lewat `whereHas` per ID pada relasi tingkat kost; fasilitas kamar dan aturan kamar lewat satu `whereHas('roomTypes', aktif)` yang memuat `whereHas` relasi kamar per ID. Grup kosong tidak menambah klausa. Verifikasi: tes 4.4 hijau.
+- [x] 4.2 Terapkan empat grup filter: fasilitas umum dan aturan kost lewat `whereHas` per ID pada relasi tingkat kost; fasilitas kamar dan aturan kamar lewat satu `whereHas('roomTypes', aktif)` per ID terpilih, masing-masing memuat `whereHas` relasi kamar untuk pilihan itu sehingga pilihan berbeda boleh terpenuhi tipe kamar berbeda. Grup kosong tidak menambah klausa. Verifikasi: tes 4.4 hijau.
 - [x] 4.3 Pastikan filter tidak menimbulkan N+1: eager-load foto utama dan fasilitas kartu, dan agregat dihitung di SQL. Verifikasi: jumlah query pada tes 4.4 stabil ketika jumlah hasil bertambah dua kali lipat.
 - [x] 4.4 Tulis `tests/Feature/Search/SearchFilterTest.php`: harga mulai 700000 lolos rentang 500000–1000000 sementara kost dengan harga mulai 450000 tidak; dua fasilitas umum tercentang hanya memuat kost yang punya keduanya; fasilitas kamar dicocokkan pada tipe aktif dan tipe nonaktif tidak dihitung; aturan kost dan aturan kamar cocok pada tingkatnya masing-masing; grup kosong tidak menyaring; kombinasi dua grup memakai AND. Jalankan `./vendor/bin/pest tests/Feature/Search/SearchFilterTest.php` dan pastikan hijau.
 

@@ -69,14 +69,18 @@ export function SearchFilterPanel({ filters, facilities, rules }: Props) {
     );
 
     // Ikuti perubahan dari luar (mis. kembali ke tautan yang dibagikan).
+    // Dipisah agar perubahan satu batas tidak menimpa draf batas lainnya.
     useEffect(() => {
         setHargaMin(
             filters.harga_min === null ? '' : String(filters.harga_min),
         );
+    }, [filters.harga_min]);
+
+    useEffect(() => {
         setHargaMax(
             filters.harga_max === null ? '' : String(filters.harga_max),
         );
-    }, [filters.harga_min, filters.harga_max]);
+    }, [filters.harga_max]);
 
     const submit = (next: SearchFilters) => {
         router.get(index.url(), toQuery(next), {

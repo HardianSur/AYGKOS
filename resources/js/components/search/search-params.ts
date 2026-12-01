@@ -44,7 +44,9 @@ export function toQuery(
         query.tipe = filters.tipe;
     }
 
-    if (filters.urut !== 'terbaru') {
+    const hasLocation = filters.lat !== null && filters.lng !== null;
+
+    if (filters.urut !== (hasLocation ? 'terdekat' : 'terbaru')) {
         query.urut = filters.urut;
     }
 

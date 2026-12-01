@@ -48,7 +48,7 @@ export function SearchResultCard({
         // sampai halaman detail dibuat, lalu ganti ke `kosts.show`.
         <Link
             href={home()}
-            aria-label={`Lihat detail ${kost.name} di ${kost.city}`}
+            aria-label={`${kost.name} di ${kost.city}`}
             className="group block rounded-xl focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none"
         >
             <article className="flex h-full flex-col overflow-hidden rounded-xl border border-hairline bg-surface transition-colors group-hover:border-ember-ink">
