@@ -19,11 +19,6 @@ use Inertia\Response;
 class KostSearchController extends Controller
 {
     /**
-     * Radius pencarian dalam kilometer.
-     */
-    private const RADIUS_KM = 10.0;
-
-    /**
      * Satu derajat lintang dalam kilometer, dipakai untuk bounding box kasar.
      */
     private const KM_PER_LATITUDE_DEGREE = 111.32;
@@ -148,7 +143,12 @@ class KostSearchController extends Controller
         $coordinates = $request->coordinates();
 
         if ($coordinates !== null) {
-            $this->applyRadius($query, $coordinates['latitude'], $coordinates['longitude']);
+            $this->applyRadius(
+                $query,
+                $coordinates['latitude'],
+                $coordinates['longitude'],
+                $request->radius(),
+            );
         }
 
         $this->applySort($query, $request->sort(), $minPrice, $coordinates);
@@ -162,9 +162,13 @@ class KostSearchController extends Controller
      *
      * @param  Builder<Kost>  $query
      */
-    private function applyRadius(Builder $query, float $latitude, float $longitude): void
-    {
-        $latitudeDelta = self::RADIUS_KM / self::KM_PER_LATITUDE_DEGREE;
+    private function applyRadius(
+        Builder $query,
+        float $latitude,
+        float $longitude,
+        float $radiusKm,
+    ): void {
+        $latitudeDelta = $radiusKm / self::KM_PER_LATITUDE_DEGREE;
         $longitudeDelta = $latitudeDelta / max(cos(deg2rad($latitude)), 0.01);
 
         $query
@@ -172,7 +176,7 @@ class KostSearchController extends Controller
             ->whereBetween('kosts.longitude', [$longitude - $longitudeDelta, $longitude + $longitudeDelta])
             ->whereRaw(
                 self::DISTANCE_SQL.' <= ?',
-                [$latitude, $longitude, $latitude, self::RADIUS_KM],
+                [$latitude, $longitude, $latitude, $radiusKm],
             );
     }
 

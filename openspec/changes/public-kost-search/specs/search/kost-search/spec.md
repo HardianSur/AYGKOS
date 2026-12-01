@@ -20,19 +20,29 @@ Rute `GET /kosts` SHALL merender halaman pencarian bagi pengunjung yang belum ma
 - **WHEN** pengguna dengan peran mana pun membuka `/kosts`
 - **THEN** halaman pencarian dirender tanpa pengalihan ke dashboard
 
-### Requirement: Pencarian berdasarkan lokasi dalam radius 10 km
+### Requirement: Pencarian berdasarkan lokasi dalam radius maksimum terpilih
 
-Halaman pencarian SHALL menerima lokasi terpilih berupa koordinat dan SHALL hanya menampilkan kost yang jaraknya tidak lebih dari 10 km dari koordinat tersebut. Jarak SHALL dihitung tanpa ekstensi basis data spasial.
+Halaman pencarian SHALL menerima lokasi terpilih berupa koordinat dan radius maksimum pilihan sebesar 1, 2, 3, 5, atau 10 km, dengan radius bawaan 1 km, lalu SHALL hanya menampilkan kost yang jaraknya tidak lebih dari radius tersebut dari koordinat tersebut. Jarak SHALL dihitung tanpa ekstensi basis data spasial.
 
-#### Scenario: Lokasi dipilih
+#### Scenario: Lokasi dipilih tanpa radius
 
-- **WHEN** pengguna memilih salah satu saran lokasi lalu menjalankan pencarian
-- **THEN** hasil hanya memuat kost dalam jarak tidak lebih dari 10 km dari koordinat lokasi terpilih dan peta menggambar lingkaran radius 10 km
+- **WHEN** pengguna memilih salah satu saran lokasi lalu menjalankan pencarian tanpa memilih radius
+- **THEN** hasil hanya memuat kost dalam jarak tidak lebih dari 1 km dari koordinat lokasi terpilih dan peta menggambar lingkaran radius 1 km
+
+#### Scenario: Radius pilihan diterapkan
+
+- **WHEN** pengguna memilih radius 5 km lalu menjalankan pencarian
+- **THEN** hasil hanya memuat kost dalam jarak tidak lebih dari 5 km dari koordinat lokasi terpilih, peta menggambar lingkaran radius 5 km, dan tautan paginasi mempertahankan pilihan radius
 
 #### Scenario: Hasil di tepi radius
 
-- **WHEN** sebuah kost berjarak tepat 10 km dari koordinat lokasi terpilih
+- **WHEN** sebuah kost berjarak tepat sama dengan radius terpilih dari koordinat lokasi terpilih
 - **THEN** kost tersebut tetap muncul pada hasil
+
+#### Scenario: Radius di luar pilihan ditolak
+
+- **WHEN** permintaan membawa radius selain 1, 2, 3, 5, atau 10 km
+- **THEN** sistem menolak permintaan itu sebagai parameter tidak valid
 
 #### Scenario: Tanpa lokasi
 

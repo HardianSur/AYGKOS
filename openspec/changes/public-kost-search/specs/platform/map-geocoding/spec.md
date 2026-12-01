@@ -11,6 +11,11 @@ Sistem SHALL menampilkan kost hasil pencarian sebagai titik pada peta, dan SHALL
 - **WHEN** pencarian menghasilkan satu atau lebih kost
 - **THEN** peta menampilkan titik untuk setiap kost hasil filter beserta cakupan wilayah radius lokasi pencarian bila lokasi dipilih
 
+#### Scenario: Lokasi pencarian ditandai berbeda
+
+- **WHEN** peta menampilkan hasil pencarian dengan lokasi dipilih
+- **THEN** lokasi pencarian ditandai penanda berbentuk cincin yang berbeda dari pin kost, beserta legenda yang menjelaskan kedua penanda
+
 #### Scenario: Peta dan daftar berbeda cakupan
 
 - **WHEN** pencarian menghasilkan 30 kost dan daftar kartu menampilkan 12 kost pada halaman pertama

@@ -201,7 +201,7 @@ Seluruh route berada di `routes/web.php` (domain) dan `routes/settings.php` (aku
 | No. | Nama Halaman      | Tujuan                                                                             | Route                  | Akses |
 | --- | ----------------- | ---------------------------------------------------------------------------------- | ---------------------- | ----- |
 | 1   | Beranda           | Titik masuk aplikasi, ringkasan nilai, dan pintu ke pencarian kost.                | `/`                    | Guest |
-| 2   | Pencarian Kost    | Penelusuran, pencarian lokasi radius 10 km, filter harga/tipe/ketersediaan/fasilitas, pengurutan, hasil per halaman dan pada peta. | `/kosts` | Guest, Customer |
+| 2   | Pencarian Kost    | Penelusuran, pencarian lokasi dengan radius maksimum pilihan (bawaan 1 km), filter harga/tipe/ketersediaan/fasilitas, pengurutan, hasil per halaman dan pada peta. | `/kosts` | Guest, Customer |
 | 3   | Detail Kost       | Nama, alamat, lokasi pada peta, tipe, deskripsi, tipe kamar aktif berurutan (spesifikasi, fasilitas kamar, peraturan khusus, catatan), fasilitas umum, peraturan kost, galeri foto berkategori, dan nama Pemilik Kost. | `/kosts/{kost}` | Guest, Customer |
 | 4   | Login             | Autentikasi email dan password untuk ketiga peran.                                  | `/login`               | Guest |
 | 5   | Registrasi        | Pendaftaran Customer atau Pemilik Kost; peran Admin tidak tersedia.                 | `/register`            | Guest |
@@ -326,7 +326,7 @@ Rincian langkah:
 Input lokasi  -->  Geoapify Autocomplete (klien)  -->  { lat, lng }
                                                           |
                                                           v
-                             GET /kosts?lat=..&lng=..&radius=10&filters...
+                             GET /kosts?lat=..&lng=..&radius=1&filters...
                                                           |
                                                           v
                           Bounding box pada indeks (latitude, longitude)

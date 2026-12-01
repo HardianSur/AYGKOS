@@ -32,6 +32,8 @@ const sortOptions: { value: SearchSort; label: string }[] = [
     { value: 'terbaru', label: 'Terbaru' },
 ];
 
+const radiusOptions = [1, 2, 3, 5, 10];
+
 const focusRing =
     'focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-surface focus-visible:outline-none';
 
@@ -202,6 +204,43 @@ export function SearchFilterPanel({ filters, facilities, rules }: Props) {
                         </button>
                     ))}
                 </div>
+            </fieldset>
+
+            <fieldset className="flex flex-col gap-2">
+                <legend className="text-sm leading-5 font-bold text-ink">
+                    Jarak maksimum
+                </legend>
+                <div
+                    role="group"
+                    aria-label="Radius pencarian"
+                    className="grid grid-cols-5 gap-2"
+                >
+                    {radiusOptions.map((radius) => {
+                        const selected = filters.radius === radius;
+
+                        return (
+                            <button
+                                key={radius}
+                                type="button"
+                                aria-pressed={selected}
+                                disabled={!hasLocation}
+                                onClick={() => submit({ ...filters, radius })}
+                                className={cn(
+                                    chipClass(selected),
+                                    !hasLocation &&
+                                        'cursor-not-allowed opacity-50 hover:border-hairline hover:text-ink-soft',
+                                )}
+                            >
+                                {radius} km
+                            </button>
+                        );
+                    })}
+                </div>
+                {!hasLocation && (
+                    <p className="text-sm leading-[22px] text-ink-soft">
+                        Pilih lokasi dulu untuk memakai radius.
+                    </p>
+                )}
             </fieldset>
 
             <SearchFilterChips

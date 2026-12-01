@@ -16,6 +16,7 @@ export type SearchFilters = {
     harga_max: number | null;
     tipe: KostType | null;
     urut: SearchSort;
+    radius: number;
     tersedia: boolean;
     fasilitas_umum: string[];
     fasilitas_kamar: string[];

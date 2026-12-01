@@ -18,8 +18,8 @@ export function SearchEmptyState() {
                 </h2>
                 <p className="mx-auto max-w-[46ch] text-sm leading-[22px] text-ink-soft">
                     Coba longgarkan kriteria: hapus beberapa centang fasilitas
-                    atau aturan, perlebar rentang harga, atau pilih lokasi lain
-                    agar radius 10 km mencakup lebih banyak kost.
+                    atau aturan, perlebar rentang harga, atau perbesar radius
+                    dan pilih lokasi lain agar lebih banyak kost tercakup.
                 </p>
             </div>
         </div>

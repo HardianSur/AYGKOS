@@ -7,6 +7,9 @@ const GROUP_KEYS = [
     'aturan_kamar',
 ] as const;
 
+/** Radius bawaan halaman pencarian; tidak ditulis ke query saat dipakai. */
+export const DEFAULT_RADIUS_KM = 1;
+
 /**
  * Ubah keadaan filter menjadi query string yang bersih: nilai kosong
  * dibuang agar tautan pencarian tetap pendek dan dapat dibagikan.
@@ -23,6 +26,10 @@ export function toQuery(
     if (filters.lat !== null && filters.lng !== null) {
         query.lat = filters.lat;
         query.lng = filters.lng;
+
+        if (filters.radius !== DEFAULT_RADIUS_KM) {
+            query.radius = filters.radius;
+        }
     }
 
     if (filters.harga_min !== null) {
@@ -71,11 +78,14 @@ export function toggleId(
 
 /** Jumlah filter aktif di luar lokasi dan urutan, untuk label tombol mobile. */
 export function activeFilterCount(filters: SearchFilters): number {
+    const hasLocation = filters.lat !== null && filters.lng !== null;
+
     return (
         GROUP_KEYS.reduce((count, key) => count + filters[key].length, 0) +
         (filters.harga_min !== null ? 1 : 0) +
         (filters.harga_max !== null ? 1 : 0) +
         (filters.tipe !== null ? 1 : 0) +
-        (filters.tersedia ? 1 : 0)
+        (filters.tersedia ? 1 : 0) +
+        (hasLocation && filters.radius !== DEFAULT_RADIUS_KM ? 1 : 0)
     );
 }

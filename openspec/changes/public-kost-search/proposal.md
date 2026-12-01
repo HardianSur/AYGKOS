@@ -7,7 +7,7 @@ Landing page publik sudah live, tetapi panel pencariannya sengaja dinonaktifkan 
 ## What Changes
 
 - Rute publik `GET /kosts` yang menampilkan daftar hasil dan peta, dapat dibuka tanpa login.
-- Lokasi dicari lewat autocomplete Geoapify, dikonversi ke koordinat, lalu hasil dibatasi radius 10 km memakai bounding box pada indeks `(latitude, longitude)` dilanjutkan Haversine di SQL, tanpa PostGIS.
+- Lokasi dicari lewat autocomplete Geoapify, dikonversi ke koordinat, lalu hasil dibatasi radius maksimum pilihan (1/2/3/5/10 km, bawaan 1 km) memakai bounding box pada indeks `(latitude, longitude)` dilanjutkan Haversine di SQL, tanpa PostGIS.
 - Filter: rentang harga bulanan, tipe kost (putra/putri/campur), ketersediaan tipe kamar aktif dengan `available_rooms` lebih dari nol, fasilitas umum, fasilitas kamar, aturan kost, dan aturan kamar sebagai empat grup terpisah dengan semantik AND di dalam grup.
 - Rentang harga dihitung terhadap harga mulai kost (harga tipe kamar aktif termurah), sehingga angka "harga mulai" pada kartu selalu berada di dalam rentang yang dipilih.
 - Urutan: terdekat (hanya bila lokasi dipilih), termurah, termahal, terbaru. Tanpa pilihan pengguna, urutan default terbaru, atau terdekat bila lokasi dipilih.

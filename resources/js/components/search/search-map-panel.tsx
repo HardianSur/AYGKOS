@@ -61,7 +61,7 @@ export function SearchMapPanel({
                     <LeafletMap
                         apiKey={geoapifyKey}
                         center={center}
-                        radiusKm={center ? 10 : undefined}
+                        radiusKm={center ? filters.radius : undefined}
                         markers={mapMarkers}
                         onMarkerClick={(id) => setSelectedId(String(id))}
                         zoomControlPosition="topright"
@@ -74,7 +74,20 @@ export function SearchMapPanel({
                             aria-hidden="true"
                         />
                         {markers.length} titik kost
+                        {center ? ` · radius ${filters.radius} km` : ''}
                     </p>
+
+                    {center && (
+                        <p className="pointer-events-none absolute top-14 left-4 z-[1000] inline-flex items-center gap-2 rounded-full border border-hairline bg-surface px-3 py-1.5 text-xs leading-4 font-bold text-ink">
+                            <span
+                                className="relative grid size-3 place-items-center rounded-full border-2 border-ember"
+                                aria-hidden="true"
+                            >
+                                <span className="size-1 rounded-full bg-ember" />
+                            </span>
+                            Lokasi pencarian
+                        </p>
+                    )}
 
                     {selected !== null && (
                         <div className="absolute inset-x-3 bottom-7 z-[1000] flex items-start justify-between gap-3 rounded-xl border border-hairline bg-surface-raised p-3 shadow-floating dark:shadow-none">

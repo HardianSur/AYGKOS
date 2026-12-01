@@ -45,6 +45,24 @@ test('unknown urut is rejected', function () {
         ->assertJsonValidationErrors('urut');
 });
 
+test('radius outside the allowed options is rejected', function (int $radius) {
+    $this->get(route('kosts.index', ['lat' => -6.93, 'lng' => 107.76, 'radius' => $radius]))
+        ->assertStatus(422)
+        ->assertJsonValidationErrors('radius');
+})->with([0, 4, 6, 11]);
+
+test('an allowed radius is accepted and echoed back', function () {
+    $this->get(route('kosts.index', ['lat' => -6.93, 'lng' => 107.76, 'radius' => 2]))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->where('filters.radius', 2));
+});
+
+test('the default radius is one kilometer', function () {
+    $this->get(route('kosts.index', ['lat' => -6.93, 'lng' => 107.76]))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->where('filters.radius', 1));
+});
+
 test('group ids must exist in the master with a matching scope', function () {
     $umum = searchFacility('umum', 'Wifi');
     $kamar = searchFacility('kamar', 'AC');

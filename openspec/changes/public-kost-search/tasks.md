@@ -16,7 +16,7 @@
 ## 3. Kontroler pencarian, radius, dan urutan
 
 - [x] 3.1 Buat `App\Http\Controllers\Search\KostSearchController@index` yang mengembalikan `Inertia::render('search', ...)` dengan props: halaman paginasi `kosts`, `markers`, `filters` (nilai filter aktif untuk mengisi form), `facilities`/`rules` per scope, `geoapifyKey`, dan `markerLimit`. Verifikasi: tes 3.5 dan 4.4 hijau.
-- [x] 3.2 Terapkan radius 10 km pada query dasar: bounding box kasar pada `latitude` dan `longitude` (1 derajat lintang ≈ 111,32 km; selisih bujur dibagi `cos(lintang)`), lalu syarat Haversine `<= 10` sebagai penentu akhir. Verifikasi: tes 3.5 hijau.
+- [x] 3.2 Terapkan radius maksimum terpilih pada query dasar: bounding box kasar pada `latitude` dan `longitude` (1 derajat lintang ≈ 111,32 km; selisih bujur dibagi `cos(lintang)`), lalu syarat Haversine `<= radius` sebagai penentu akhir. Verifikasi: tes 3.5 dan 9.1 hijau.
 - [x] 3.3 Terapkan urutan: `terdekat` memakai ekspresi Haversine menaik, `termurah`/`termahal` memakai agregat `min_price`, `terbaru` memakai `created_at` menurun; default `terdekat` bila lokasi ada, selain itu `terbaru`. Verifikasi: tes 3.5 hijau.
 - [x] 3.4 Bangun `markers` dari klon query dasar yang dipangkas kolomnya dengan `limit(200)`, berisi `id`, `latitude`, `longitude`, `name`, `price_from`, dan `url`; kirim juga penanda ketika hasil terpotong. Pagina daftar memakai `paginate(12)->withQueryString()`. Verifikasi: tes 3.5 hijau.
 - [x] 3.5 Tulis `tests/Feature/Search/SearchRadiusAndSortTest.php`: kost tepat 10 km tetap muncul, kost 10,5 km tidak muncul, urutan default terbaru tanpa lokasi, urutan default terdekat dengan lokasi, `termurah`/`termahal` mengikuti harga mulai, dan `terdekat` diabaikan tanpa lokasi. Jalankan `./vendor/bin/pest tests/Feature/Search/SearchRadiusAndSortTest.php` dan pastikan hijau.
@@ -40,7 +40,7 @@
 
 - [x] 6.1 Tambahkan prop opsional `onMarkerClick?: (id: string | number) => void` ke `resources/js/components/map/leaflet-map.tsx`, dipasang lewat `marker.on('click', ...)`; perilaku lama tetap ketika prop tidak diberikan. Verifikasi: `npm run types:check` lolos dan peta pemilihan titik pada form Pemilik Kost tetap berfungsi.
 - [x] 6.2 Pasang `LeafletMap` di halaman pencarian dengan `markers` dari props, `center`/`radiusKm` saat lokasi dipilih, dan ringkasan kost (nama, harga mulai, tautan detail) di panel samping saat marker diklik. Tampilkan keterangan ketika jumlah titik dibatasi 200. Verifikasi: 30 hasil memunculkan 30 titik walau daftar 12 kartu; hasil lebih dari 200 memunculkan keterangan batas.
-- [x] 6.3 Pakai ulang `LocationAutocomplete` pada panel filter untuk memilih lokasi; pilihan menulis `lokasi`, `lat`, `lng` ke query string. Verifikasi: memilih saran lokasi lalu menjalankan pencarian menyaring hasil ke radius 10 km dan menggambar lingkaran radius.
+- [x] 6.3 Pakai ulang `LocationAutocomplete` pada panel filter untuk memilih lokasi; pilihan menulis `lokasi`, `lat`, `lng` ke query string. Verifikasi: memilih saran lokasi lalu menjalankan pencarian menyaring hasil ke radius maksimum terpilih dan menggambar lingkaran radius.
 
 ## 7. Panel hero landing
 
@@ -54,6 +54,18 @@
 - [x] 8.2 Jalankan `composer test` dan pastikan hijau (Pint, PHPStan level 7, seluruh tes Pest, termasuk `tests/Feature/Search/`).
 - [x] 8.3 Jalankan `npm run check`, `npm run types:check`, dan `npm run build`, lalu perbaiki setiap kegagalan.
 - [x] 8.4 Buka `/kosts` di browser: tanpa filter, dengan lokasi, dengan filter empat grup, urutan ganti, halaman kedua, dan hasil kosong; jalankan `diag` `browser_events` dan `request` `lenses` untuk memastikan tidak ada galat JavaScript maupun N+1 pada permintaan yang diuji.
+
+## 9. Radius terpilih dan penanda lokasi
+
+- [x] 9.1 `SearchKostsRequest`: konstanta `RADIUS_OPTIONS = [1, 2, 3, 5, 10]` dan `DEFAULT_RADIUS_KM = 1`, aturan `radius` (`nullable`, `integer`, `in`), helper `radius()`, dan `filters.radius`. Verifikasi: tes 9.3 hijau.
+- [x] 9.2 `KostSearchController`: `applyRadius` menerima `$radiusKm` dan memakainya pada bounding box serta Haversine; radius datang dari request, bukan konstanta. Verifikasi: tes 9.3 hijau.
+- [x] 9.3 `SearchRequestTest`: radius 0/4/6/11 ditolak 422, radius 2 diterima dan masuk `filters.radius`, serta tanpa radius bernilai 1. `SearchRadiusAndSortTest`: tes lama memakai `radius=10` eksplisit, ditambah tes bawaan 1 km, pilihan 2/5/10 km, dan radius terbawa pada tautan halaman 2.
+- [x] 9.4 Frontend: `SearchFilters.radius`, `search-params` menulis `radius` hanya bila lokasi ada dan bukan bawaan, `activeFilterCount` menghitungnya; grup chip "Jarak maksimum" 1/2/3/5/10 km di panel filter, nonaktif tanpa lokasi.
+- [x] 9.5 Copy dinamis: toolbar "Hasil dalam radius {radius} km", empty state menyarankan memperbesar radius, badge peta "{n} titik kost · radius {r} km" beserta legenda origin.
+- [x] 9.6 `LeafletMap`: penanda origin berbentuk cincin ember yang tidak interaktif dan berbeda dari pin kost, `fitBounds` memakai radius terpilih dengan `maxZoom` 16, dan `radiusKm` tidak lagi memicu pemasangan ulang instance peta. Verifikasi: peta browser 9.9.
+- [x] 9.7 Dokumen: spec delta `search/kost-search` dan `platform/map-geocoding`, design/proposal, FR V003, `logs/V002-functional_requirment.md`, `release.md`, `ARCHITECTURE.md`, dan `ROADMAP.md`.
+- [x] 9.8 Jalankan `composer test`, `npm run check`, `npm run types:check`, dan `npm run build`.
+- [x] 9.9 Verifikasi browser 1440 dan 390: bawaan 1 km, ganti radius 2/5/10 mengubah jumlah hasil dan lingkaran, origin marker terpisah dari pin kost, hapus lokasi menghilangkan lingkaran/origin, tanpa galat konsol dan tanpa N+1 baru.
 
 ## Workflow follow-up
 

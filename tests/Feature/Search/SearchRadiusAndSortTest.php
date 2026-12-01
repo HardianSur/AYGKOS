@@ -30,15 +30,36 @@ function searchQuery(array $extra = []): array
 test('a kost inside the radius is listed', function () {
     searchListedKost(['name' => 'Kost Dekat', 'latitude' => searchNorth(9.9)]);
 
-    expect(searchResultNames(searchQuery()))->toBe(['Kost Dekat']);
+    expect(searchResultNames(searchQuery(['radius' => 10])))->toBe(['Kost Dekat']);
 });
 
 test('a kost beyond the radius is excluded', function () {
     searchListedKost(['name' => 'Kost Dekat', 'latitude' => searchNorth(2)]);
     searchListedKost(['name' => 'Kost Jauh', 'latitude' => searchNorth(10.5)]);
 
+    expect(searchResultNames(searchQuery(['radius' => 10])))->toBe(['Kost Dekat']);
+});
+
+test('the default radius is one kilometer', function () {
+    searchListedKost(['name' => 'Kost Dekat', 'latitude' => searchNorth(0.8)]);
+    searchListedKost(['name' => 'Kost Jauh', 'latitude' => searchNorth(1.2)]);
+
     expect(searchResultNames(searchQuery()))->toBe(['Kost Dekat']);
 });
+
+test('a wider radius option includes farther kosts', function (int $radius, array $expected) {
+    searchListedKost(['name' => 'Kost 800 m', 'latitude' => searchNorth(0.8)]);
+    searchListedKost(['name' => 'Kost 1,5 km', 'latitude' => searchNorth(1.5)]);
+    searchListedKost(['name' => 'Kost 4 km', 'latitude' => searchNorth(4)]);
+    searchListedKost(['name' => 'Kost 8 km', 'latitude' => searchNorth(8)]);
+
+    expect(searchResultNames(searchQuery(['radius' => $radius, 'urut' => 'terdekat'])))
+        ->toBe($expected);
+})->with([
+    'dua kilometer' => [2, ['Kost 800 m', 'Kost 1,5 km']],
+    'lima kilometer' => [5, ['Kost 800 m', 'Kost 1,5 km', 'Kost 4 km']],
+    'sepuluh kilometer' => [10, ['Kost 800 m', 'Kost 1,5 km', 'Kost 4 km', 'Kost 8 km']],
+]);
 
 test('a kost on the bounding box corner is excluded by the haversine distance', function () {
     // Sudut bounding box berada di dalam batas kasar tetapi jarak sebenarnya
@@ -50,7 +71,7 @@ test('a kost on the bounding box corner is excluded by the haversine distance', 
     ]);
     searchRoomType($corner);
 
-    expect(searchResultNames(searchQuery()))->toBe([]);
+    expect(searchResultNames(searchQuery(['radius' => 10])))->toBe([]);
 });
 
 test('no location means no radius filtering', function () {
@@ -71,7 +92,7 @@ test('the default order with a location is nearest first', function () {
     searchListedKost(['name' => 'Kost Jauh', 'latitude' => searchNorth(8)]);
     searchListedKost(['name' => 'Kost Dekat', 'latitude' => searchNorth(1)]);
 
-    expect(searchResultNames(searchQuery()))->toBe(['Kost Dekat', 'Kost Jauh']);
+    expect(searchResultNames(searchQuery(['radius' => 10])))->toBe(['Kost Dekat', 'Kost Jauh']);
 });
 
 test('termurah and termahal follow the starting price', function (string $sort, array $expected) {
@@ -92,7 +113,7 @@ test('termurah respects the radius when a location is given', function () {
         ['price_per_month' => 400000],
     );
 
-    expect(searchResultNames(searchQuery(['urut' => 'termurah'])))->toBe(['Kost Dekat']);
+    expect(searchResultNames(searchQuery(['urut' => 'termurah', 'radius' => 10])))->toBe(['Kost Dekat']);
 });
 
 test('terdekat is ignored without a location', function () {
@@ -155,7 +176,7 @@ test('each card carries rules and distance for the result card', function () {
         $kost->facilities()->attach(searchFacility('umum', "Fasilitas {$index}")->id);
     }
 
-    $this->get(route('kosts.index', searchQuery()))
+    $this->get(route('kosts.index', searchQuery(['radius' => 10])))
         ->assertOk()
         ->assertInertia(fn ($page) => $page
             ->where('kosts.data.0.distance_label', '1,2 km dari lokasi')
@@ -176,4 +197,17 @@ test('the second page keeps the filters in its links', function () {
             ->has('kosts.data', 1)
             ->where('kosts.current_page', 2)
             ->where('filters.harga_min', 700000));
+});
+
+test('the radius is kept in the pagination links', function () {
+    foreach (range(1, 13) as $index) {
+        searchListedKost(['name' => "Kost {$index}"], ['price_per_month' => 800000]);
+    }
+
+    $this->get(route('kosts.index', searchQuery(['radius' => 10, 'page' => 2])))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->where('kosts.current_page', 2)
+            ->where('filters.radius', 10)
+            ->where('kosts.prev_page_url', fn (string $url): bool => str_contains($url, 'radius=10')));
 });

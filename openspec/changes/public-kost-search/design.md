@@ -32,10 +32,10 @@ Alternatif yang ditolak: dua query terpisah yang masing-masing menyusun filter s
 
 ### Radius: bounding box lalu Haversine
 
-Radius 10 km dihitung dua tahap:
+Radius terpilih (1, 2, 3, 5, atau 10 km; bawaan 1 km) dihitung dua tahap:
 
 1. Bounding box kasar pada `latitude`/`longitude` memakai selisih derajat (1 derajat lintang ≈ 111,32 km; bujur dibagi `cos(lintang)`), sehingga indeks `(latitude, longitude)` masih terpakai.
-2. Haversine SQL sebagai syarat akhir `jarak <= 10` dan sekaligus ekspresi pengurutan `terdekat`.
+2. Haversine SQL sebagai syarat akhir `jarak <= radius` dan sekaligus ekspresi pengurutan `terdekat`.
 
 Bounding box hanya menyaring kandidat, bukan hasil akhir; Haversine tetap penentu. Tanpa bounding box, Haversine pada seluruh baris memaksa pemindaian penuh tabel.
 

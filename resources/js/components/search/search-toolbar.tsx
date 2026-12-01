@@ -144,7 +144,7 @@ export function SearchToolbar({
             {filters.lat !== null && filters.lng !== null && (
                 <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-hairline pt-3">
                     <p className="min-w-0 truncate text-sm leading-[22px] text-ink-soft">
-                        Hasil dalam radius 10 km dari{' '}
+                        Hasil dalam radius {filters.radius} km dari{' '}
                         <span className="font-medium text-ink">
                             {filters.lokasi ?? 'lokasi terpilih'}
                         </span>

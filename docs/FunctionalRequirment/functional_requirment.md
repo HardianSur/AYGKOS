@@ -1,8 +1,8 @@
 # Functional Requirement AYGKOS
 
-## Versi V002
+## Versi V003
 
-Dibuat: 25-11-2026:09:28 WIB
+Dibuat: 01-12-2026:08:20 WIB
 Dipensiunkan: -
 
 | Kode | Aktor | Fitur | Requirement | Prioritas |
@@ -37,7 +37,7 @@ Dipensiunkan: -
 | FR-KOS-09 | Pemilik Kost | Status Verifikasi Kost | Sistem harus menampilkan daftar kost milik Pemilik beserta status verifikasi dan alasan penolakan atau penangguhan apabila ada. | Tinggi |
 | FR-KOS-10 | Pemilik Kost | Pengajuan Kost | Sistem harus memungkinkan Pemilik Kost memperbaiki dan mengajukan ulang kost yang ditolak. | Sedang |
 | FR-SRC-01 | Guest, Customer | Pencarian Kost | Sistem harus mengizinkan penelusuran daftar kost dan pencarian tanpa login. | Tinggi |
-| FR-SRC-02 | Guest, Customer | Pencarian Kost | Sistem harus memungkinkan pengguna memasukkan lokasi atau tempat sebagai dasar pencarian, mengonversinya menjadi koordinat, dan menampilkan kost yang berada dalam radius 10 km dari lokasi tersebut. | Tinggi |
+| FR-SRC-02 | Guest, Customer | Pencarian Kost | Sistem harus memungkinkan pengguna memasukkan lokasi atau tempat sebagai dasar pencarian, mengonversinya menjadi koordinat, dan menampilkan kost yang berada dalam radius maksimum yang dipilih (1/2/3/5/10 km, bawaan 1 km) dari lokasi tersebut, serta menandai lokasi pencarian pada peta dengan penanda berbeda dari penanda kost. | Tinggi |
 | FR-SRC-03 | Guest, Customer | Filter Kost | Sistem harus memungkinkan filter berdasarkan rentang harga, tipe kost, dan ketersediaan kamar, yaitu keberadaan tipe kamar aktif dengan kamar tersedia lebih dari nol. | Tinggi |
 | FR-SRC-04 | Guest, Customer | Filter Kost | Sistem harus memungkinkan filter berdasarkan fasilitas. | Rendah |
 | FR-SRC-05 | Guest, Customer | Urutan Hasil | Sistem harus memungkinkan pengurutan hasil berdasarkan jarak terdekat (apabila pencarian lokasi digunakan), harga terendah, harga tertinggi, dan terbaru. | Rendah |

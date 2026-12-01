@@ -21,6 +21,18 @@ class SearchKostsRequest extends FormRequest
     private const SORTS = ['terdekat', 'termurah', 'termahal', 'terbaru'];
 
     /**
+     * Pilihan radius maksimum pencarian dalam kilometer.
+     *
+     * @var array<int, int>
+     */
+    private const RADIUS_OPTIONS = [1, 2, 3, 5, 10];
+
+    /**
+     * Radius bawaan ketika pengguna tidak memilih jarak.
+     */
+    private const DEFAULT_RADIUS_KM = 1;
+
+    /**
      * Determine if the user is authorized to make this request.
      */
     public function authorize(): bool
@@ -63,6 +75,7 @@ class SearchKostsRequest extends FormRequest
             'harga_max' => ['nullable', 'integer', 'min:0'],
             'tipe' => ['nullable', Rule::in(['putra', 'putri', 'campur'])],
             'urut' => ['nullable', Rule::in(self::SORTS)],
+            'radius' => ['nullable', 'integer', Rule::in(self::RADIUS_OPTIONS)],
             'tersedia' => ['nullable', 'boolean'],
             'fasilitas_umum' => ['nullable', 'array'],
             'fasilitas_umum.*' => ['uuid'],
@@ -152,6 +165,18 @@ class SearchKostsRequest extends FormRequest
     }
 
     /**
+     * Radius maksimum pencarian dalam kilometer.
+     */
+    public function radius(): float
+    {
+        $radius = $this->validated('radius');
+
+        return is_numeric($radius)
+            ? (float) $radius
+            : (float) self::DEFAULT_RADIUS_KM;
+    }
+
+    /**
      * Urutan hasil yang berlaku. `terdekat` tanpa lokasi turun ke `terbaru`
      * karena tautan lama bisa membawanya tanpa koordinat.
      */
@@ -202,6 +227,7 @@ class SearchKostsRequest extends FormRequest
             'harga_max' => $hargaMax === null ? null : (int) $hargaMax,
             'tipe' => $this->validated('tipe'),
             'urut' => $this->sort(),
+            'radius' => $this->radius(),
             'tersedia' => (bool) $this->validated('tersedia'),
             'fasilitas_umum' => $this->group('fasilitas_umum'),
             'fasilitas_kamar' => $this->group('fasilitas_kamar'),

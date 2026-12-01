@@ -7,6 +7,7 @@ export type FilterChip = {
     label: string;
     icon?: string | null;
     selected: boolean;
+    disabled?: boolean;
     onToggle: () => void;
 };
 
