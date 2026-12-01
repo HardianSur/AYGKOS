@@ -223,7 +223,7 @@ Setiap baris `kost_documents` SHALL menyimpan `kost_id`, `type`, dan `file_path`
 
 ### Requirement: Hasil pencarian menampilkan satu kartu per kost
 
-Setiap hasil pencarian SHALL berupa satu kartu per kost, bukan per tipe kamar. Kartu SHALL memuat foto utama, nama, kota, tipe kost, harga mulai dari tipe kamar aktif termurah, dan jumlah kamar tersedia sebagai penjumlahan `available_rooms` seluruh tipe kamar aktif.
+Setiap hasil pencarian SHALL berupa satu kartu per kost, bukan per tipe kamar. Kartu SHALL memuat foto utama, nama, kota, tipe kost, harga mulai dari tipe kamar aktif termurah, dan jumlah kamar tersedia sebagai penjumlahan `available_rooms` seluruh tipe kamar aktif. Filter rentang harga SHALL menyaring berdasarkan harga mulai kost, bukan keberadaan salah satu tipe kamar di dalam rentang.
 
 #### Scenario: Harga mulai diambil dari tipe termurah yang aktif
 
@@ -247,8 +247,13 @@ Setiap hasil pencarian SHALL berupa satu kartu per kost, bukan per tipe kamar. K
 
 #### Scenario: Filter harga memakai harga tipe kamar terkait
 
-- **WHEN** pengguna memfilter rentang harga 500000 sampai 1000000
-- **THEN** hasil memuat kost yang memiliki minimal satu tipe kamar aktif dengan harga dalam rentang tersebut
+- **WHEN** pengguna memfilter rentang harga 500000 sampai 1000000 dan sebuah kost memiliki tipe aktif berharga 450000 dan 1200000
+- **THEN** kost tersebut tidak muncul pada hasil karena harga mulai dari tipe kamar aktif termurahnya, 450000, berada di bawah rentang
+
+#### Scenario: Filter harga mencakup harga mulai di batas rentang
+
+- **WHEN** pengguna memfilter rentang harga 500000 sampai 1000000 dan sebuah kost memiliki tipe aktif berharga 500000 dan 1200000
+- **THEN** kost tersebut muncul pada hasil dengan harga mulai 500000
 
 ### Requirement: Halaman detail kost menampilkan tipe kamar berurutan
 

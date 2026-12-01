@@ -50,24 +50,24 @@ Navbar landing SHALL menampilkan tautan masuk dan daftar bagi pengunjung yang be
 - **WHEN** halaman landing dirender
 - **THEN** setiap tautan dan tombol menuju rute yang ada atau bagian halaman yang ada, dan tidak ada kendali yang mengabaikan tekanannya
 
-### Requirement: Panel pencarian tampil dalam keadaan belum aktif
+### Requirement: Panel pencarian mengarah ke halaman pencarian
 
-Halaman landing SHALL menampilkan panel pencarian berisi isian lokasi dan pilihan tipe kost pada hero, dan SHALL menyatakan secara tertulis bahwa pencarian belum tersedia. Kendali pengirim panel SHALL berstatus nonaktif sehingga tidak ada masukan pengguna yang diterima lalu diabaikan.
+Halaman landing SHALL menampilkan panel pencarian aktif pada hero berisi isian lokasi dengan saran lokasi dan pilihan tipe kost. Kendali pengirim panel SHALL mengirim pengguna ke `/kosts` dengan lokasi terpilih dan tipe yang dipilih sebagai parameter, dan panel SHALL NOT menyatakan bahwa pencarian belum tersedia.
 
 #### Scenario: Panel pencarian tampil
 
 - **WHEN** halaman landing dirender
-- **THEN** hero memuat isian lokasi dan pilihan tipe kost beserta keterangan tertulis bahwa pencarian segera hadir
+- **THEN** hero memuat isian lokasi yang menerima masukan dan pilihan tipe kost yang dapat dipilih, tanpa keterangan bahwa pencarian segera hadir
 
 #### Scenario: Pengirim tidak dapat ditekan
 
-- **WHEN** pengguna mencoba menekan kendali pengirim panel pencarian
-- **THEN** kendali berstatus nonaktif dan tidak ada permintaan pencarian yang dikirim
+- **WHEN** pengguna menekan kendali pengirim panel pencarian tanpa memilih lokasi maupun tipe
+- **THEN** kendali berstatus aktif dan pengguna dibawa ke `/kosts` yang menampilkan hasil tanpa penyaringan lokasi dan tipe
 
 #### Scenario: Masukan tidak menghilang tanpa penjelasan
 
-- **WHEN** pengguna mengetik pada isian lokasi
-- **THEN** keterangan bahwa pencarian belum tersedia tetap terlihat bersama isian tersebut
+- **WHEN** pengguna memilih saran lokasi dan tipe kost lalu menekan kendali pengirim
+- **THEN** pengguna dibawa ke `/kosts` dengan parameter lokasi dan tipe tersebut, dan halaman itu menampilkan hasil yang sudah tersaring
 
 ### Requirement: Daftar kost terbaru hanya memuat kost yang tampil publik
 

@@ -1,8 +1,8 @@
 # ERD AYGKOS
 
-## Versi V005
+## Versi V006
 
-Dibuat: 25-11-2026:09:28 WIB
+Dibuat: 01-12-2026:08:31 WIB
 Dipensiunkan: -
 
 ## Daftar Entitas
@@ -289,7 +289,7 @@ Dipensiunkan: -
 | users | Customer dan Admin terverifikasi apabila email_verified_at terisi; Pemilik Kost terverifikasi apabila whatsapp_verified_at terisi | FR-AUT-05, FR-AUT-06, FR-AUT-09 |
 | users.role_id | Wajib terisi; tiga peran (customer, pemilik_kost, admin) dibuat oleh RoleSeeder sebelum akun apa pun dibuat | Registrasi dan seeder tidak dapat berjalan tanpa peran |
 | whatsapp_verifications | Indeks (user_id, consumed_at) | Pencarian kode aktif |
-| kosts | Indeks (latitude, longitude) dan indeks status | Pencarian radius 10 km dan penyaringan kost tampil |
+| kosts | Indeks (latitude, longitude) dan indeks status | Pencarian radius 1–10 km dan penyaringan kost tampil |
 | kosts | Check latitude antara -90 dan 90, longitude antara -180 dan 180 | Validitas koordinat |
 | kosts | Hanya kost berstatus disetujui milik pengguna dengan is_active true yang tampil kepada publik | FR-SRC-09 |
 | room_types | Unique (kost_id, name); indeks (kost_id, status); check price_per_month lebih dari 0, total_rooms lebih dari 0, available_rooms antara 0 dan total_rooms | Nama tipe tidak ganda dalam satu kost dan angka valid |
@@ -303,7 +303,7 @@ Dipensiunkan: -
 | complaints | Indeks (status, category) | Penyaringan oleh Admin |
 | notifications | Indeks (user_id, read_at) | Daftar notifikasi belum dibaca |
 | Kolom berkas | photo_path, file_path, dan avatar_path menyimpan path atau key objek, bukan URL; dokumen izin dan lampiran aduan bersifat privat, sedangkan foto kost dan foto profil publik | Tidak bergantung pada penyedia penyimpanan |
-| Konfigurasi | Template pesan WhatsApp, radius pencarian 10 km, batas lampiran aduan, batas unggah, daftar dokumen wajib, dan parameter OTP disimpan pada konfigurasi aplikasi, bukan tabel | Tidak memerlukan tabel pengaturan |
+| Konfigurasi | Template pesan WhatsApp, radius pencarian bawaan 1 km (pilihan 1/2/3/5/10 km), batas lampiran aduan, batas unggah, daftar dokumen wajib, dan parameter OTP disimpan pada konfigurasi aplikasi, bukan tabel | Tidak memerlukan tabel pengaturan |
 | kosts, room_types | Penghapusan lunak melalui deleted_at | Menjaga integritas data terkait |
 | tables master | facilities, rules, specifications, photos, dan kost_documents tidak memiliki kolom timestamp | Data master tanpa riwayat perubahan |
 | Di luar cakupan | Tabel milik framework (sessions, cache, cache_locks, jobs, job_batches, failed_jobs, password_reset_tokens) tidak termasuk ERD ini sehingga tidak terikat aturan uuid dan created_at | Aturan identitas hanya berlaku pada tabel domain |
