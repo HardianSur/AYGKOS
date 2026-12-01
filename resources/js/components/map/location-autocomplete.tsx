@@ -13,8 +13,13 @@ type LocationAutocompleteProps = {
     id?: string;
     apiKey: string;
     onSelect: (location: LocationSuggestion) => void;
+    /** Dipanggil saat pengguna menyunting isian, bukan saat memilih saran. */
+    onInputChange?: (value: string) => void;
     placeholder?: string;
     minLength?: number;
+    /** Label pilihan yang sedang aktif; mengosongkannya membersihkan input. */
+    selectedLabel?: string | null;
+    className?: string;
 };
 
 /**
@@ -44,8 +49,11 @@ export default function LocationAutocomplete({
     id,
     apiKey,
     onSelect,
+    onInputChange,
     placeholder = 'Cari nama tempat atau alamat...',
     minLength = DEFAULT_MIN_LENGTH,
+    selectedLabel,
+    className,
 }: LocationAutocompleteProps) {
     const [query, setQuery] = useState('');
     const [suggestions, setSuggestions] = useState<LocationSuggestion[]>([]);
@@ -57,6 +65,25 @@ export default function LocationAutocomplete({
     const selectedLabelRef = useRef<string | null>(null);
     const debouncedQuery = useDebouncedValue(query, DEBOUNCE_MS);
     const listId = useId();
+
+    // Input mengikuti filter yang tersimpan di URL: memilih lokasi lain,
+    // menekan Hapus, atau membuka tautan hasil pencarian berbagi.
+    useEffect(() => {
+        if (selectedLabel === undefined) {
+            return;
+        }
+
+        // Label dari URL menggantikan pilihan sebelumnya: hentikan permintaan
+        // saran yang masih berjalan agar hasil lama tidak menimpa isian.
+        abortRef.current?.abort();
+        abortRef.current = null;
+        selectedLabelRef.current = selectedLabel;
+        setQuery(selectedLabel ?? '');
+        setSuggestions([]);
+        setLoading(false);
+        setOpen(false);
+        setActiveIndex(-1);
+    }, [selectedLabel]);
 
     useEffect(() => {
         abortRef.current?.abort();
@@ -209,6 +236,7 @@ export default function LocationAutocomplete({
                 }
                 onChange={(event) => {
                     selectedLabelRef.current = null;
+                    onInputChange?.(event.target.value);
                     setQuery(event.target.value);
                 }}
                 onFocus={() => {
@@ -218,7 +246,10 @@ export default function LocationAutocomplete({
                 }}
                 onBlur={() => window.setTimeout(() => setOpen(false), 150)}
                 onKeyDown={handleKeyDown}
-                className="h-10 w-full rounded-lg border border-field bg-surface px-3 text-sm text-ink placeholder:text-ink-soft focus-visible:border-field focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none"
+                className={
+                    className ??
+                    'h-10 w-full rounded-lg border border-field bg-surface px-3 text-sm text-ink placeholder:text-ink-soft focus-visible:border-field focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none'
+                }
             />
 
             {loading && (

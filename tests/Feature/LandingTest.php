@@ -51,6 +51,23 @@ function facilityId(string $name, string $icon): string
     return Facility::firstOrCreate(['name' => $name], ['scope' => 'kamar', 'icon' => $icon])->id;
 }
 
+test('the landing page hands the search panel a geocoding key so it can suggest locations', function () {
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('landing')
+            ->where('geoapifyKey', config('services.geoapify.key')));
+});
+
+test('the landing search panel no longer announces that search is unavailable', function () {
+    // Panel dirakit di klien, jadi teksnya tidak muncul pada HTML server;
+    // sumbernya yang diperiksa agar teks "segera hadir" tidak kembali.
+    $panel = file_get_contents(resource_path('js/components/landing/landing-search-panel.tsx'));
+
+    expect($panel)->not->toContain('segera hadir')
+        ->and($panel)->toContain("from '@/routes/kosts'");
+});
+
 test('guests can view the landing page', function () {
     $this->get(route('home'))
         ->assertOk()

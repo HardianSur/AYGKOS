@@ -66,6 +66,7 @@ class LandingController extends Controller
         return Inertia::render('landing', [
             'kosts' => $kosts,
             'cityCount' => $kosts->pluck('city')->unique()->count(),
+            'geoapifyKey' => config('services.geoapify.key'),
         ]);
     }
 

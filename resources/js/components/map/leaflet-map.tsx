@@ -23,13 +23,14 @@ type LeafletMapProps = {
     interactiveMarkers?: boolean;
     radiusKm?: number;
     onPick?: (center: MapCenter) => void;
+    onMarkerClick?: (id: string | number) => void;
+    zoomControlPosition?: 'topleft' | 'topright';
     className?: string;
 };
 
 const DEFAULT_CENTER: MapCenter = { latitude: -2.5, longitude: 118 };
 const EMPTY_MARKERS: MapMarker[] = [];
 const OVERVIEW_ZOOM = 5;
-const RADIUS_ZOOM = 11;
 const PICK_ZOOM = 16;
 
 /**
@@ -48,6 +49,8 @@ export default function LeafletMap({
     interactiveMarkers = true,
     radiusKm,
     onPick,
+    onMarkerClick,
+    zoomControlPosition = 'topleft',
     className,
 }: LeafletMapProps) {
     const containerRef = useRef<HTMLDivElement>(null);
@@ -55,16 +58,22 @@ export default function LeafletMap({
     const overlaysRef = useRef<LeafletLayerGroup | null>(null);
     const initialCenterRef = useRef(center ?? DEFAULT_CENTER);
     const onPickRef = useRef(onPick);
+    const onMarkerClickRef = useRef(onMarkerClick);
     const [ready, setReady] = useState(false);
+    // Peta sering dipasang tersembunyi (tab peta di mobile). Ukuran berubah
+    // saat ditampilkan, jadi `fitBounds` perlu dijalankan ulang.
+    const [resizeTick, setResizeTick] = useState(0);
 
     const pickable = onPick !== undefined;
     const latitude = center?.latitude;
     const longitude = center?.longitude;
 
     onPickRef.current = onPick;
+    onMarkerClickRef.current = onMarkerClick;
 
     useEffect(() => {
         let cancelled = false;
+        let resizeObserver: ResizeObserver | null = null;
 
         void (async () => {
             const L = await import('leaflet');
@@ -77,8 +86,10 @@ export default function LeafletMap({
             const initialCenter = initialCenterRef.current;
             const map = L.map(containerRef.current, {
                 center: [initialCenter.latitude, initialCenter.longitude],
-                zoom: radiusKm === undefined ? OVERVIEW_ZOOM : RADIUS_ZOOM,
+                zoom: OVERVIEW_ZOOM,
+                zoomControl: false,
             });
+            L.control.zoom({ position: zoomControlPosition }).addTo(map);
             mapRef.current = map;
             overlaysRef.current = L.layerGroup().addTo(map);
 
@@ -98,17 +109,24 @@ export default function LeafletMap({
                 },
             ).addTo(map);
 
+            resizeObserver = new ResizeObserver(() => {
+                map.invalidateSize();
+                setResizeTick((tick) => tick + 1);
+            });
+            resizeObserver.observe(containerRef.current);
+
             setReady(true);
         })();
 
         return () => {
             cancelled = true;
+            resizeObserver?.disconnect();
             setReady(false);
             mapRef.current?.remove();
             mapRef.current = null;
             overlaysRef.current = null;
         };
-    }, [apiKey, radiusKm]);
+    }, [apiKey, zoomControlPosition]);
 
     useEffect(() => {
         const map = mapRef.current;
@@ -121,14 +139,35 @@ export default function LeafletMap({
             return;
         }
 
+        // Peta hasil pencarian memusatkan lingkaran radius, bukan kota:
+        // fitBounds menjadikan lingkaran radius batas pandang peta.
+        if (radiusKm !== undefined) {
+            let cancelled = false;
+
+            void (async () => {
+                const L = await import('leaflet');
+
+                if (cancelled) {
+                    return;
+                }
+
+                map.fitBounds(
+                    L.latLng(latitude, longitude).toBounds(radiusKm * 2000),
+                    { padding: [32, 32], maxZoom: 16 },
+                );
+            })();
+
+            return () => {
+                cancelled = true;
+            };
+        }
+
         const isDefaultCenter =
             latitude === DEFAULT_CENTER.latitude &&
             longitude === DEFAULT_CENTER.longitude;
 
         const zoom = isDefaultCenter
-            ? radiusKm === undefined
-                ? OVERVIEW_ZOOM
-                : RADIUS_ZOOM
+            ? OVERVIEW_ZOOM
             : pickable
               ? PICK_ZOOM
               : map.getZoom();
@@ -136,7 +175,7 @@ export default function LeafletMap({
         map.flyTo([latitude, longitude], zoom, {
             duration: 0.6,
         });
-    }, [latitude, longitude, pickable, radiusKm, ready]);
+    }, [latitude, longitude, pickable, radiusKm, ready, resizeTick]);
 
     useEffect(() => {
         let cancelled = false;
@@ -152,16 +191,14 @@ export default function LeafletMap({
             overlays.clearLayers();
 
             for (const marker of markers) {
-                const leafletMarker = L.marker(
-                    [marker.latitude, marker.longitude],
-                    { interactive: interactiveMarkers },
-                );
+                const popup = document.createElement('span');
+                popup.textContent = marker.label;
 
-                if (interactiveMarkers) {
-                    leafletMarker.bindPopup(marker.label);
-                }
+                const pin = L.marker([marker.latitude, marker.longitude])
+                    .bindPopup(popup)
+                    .addTo(overlays);
 
-                leafletMarker.addTo(overlays);
+                pin.on('click', () => onMarkerClickRef.current?.(marker.id));
             }
 
             if (latitude === undefined || longitude === undefined) {
@@ -169,6 +206,21 @@ export default function LeafletMap({
             }
 
             if (radiusKm !== undefined) {
+                // Penanda lokasi pencarian: cincin, bukan pin kost, agar
+                // titik pusat radius tidak tertukar dengan hasil.
+                L.marker([latitude, longitude], {
+                    icon: L.divIcon({
+                        className: '',
+                        html: '<span style="box-sizing:border-box;display:block;width:22px;height:22px;border-radius:9999px;border:3px solid var(--color-ember);background:var(--color-surface);box-shadow:0 0 0 2px var(--color-surface),0 1px 4px rgba(0,0,0,0.35)"></span>',
+                        iconSize: [22, 22],
+                        iconAnchor: [11, 11],
+                    }),
+                    interactive: false,
+                    keyboard: false,
+                    zIndexOffset: 1000,
+                    title: 'Lokasi pencarian',
+                }).addTo(overlays);
+
                 L.circle([latitude, longitude], {
                     radius: radiusKm * 1000,
                     color: '#4B5563',

@@ -13,7 +13,7 @@ Sistem SHALL mengonversi masukan lokasi berupa nama tempat atau alamat menjadi p
 #### Scenario: Lokasi ditemukan
 
 - **WHEN** pengguna memasukkan nama tempat yang dapat dikenali penyedia geocoding
-- **THEN** sistem memperoleh koordinat dan menjalankan pencarian kost dalam radius 10 km dari koordinat tersebut
+- **THEN** sistem memperoleh koordinat dan menjalankan pencarian kost dalam radius maksimum terpilih dari koordinat tersebut
 
 #### Scenario: Lokasi tidak ditemukan
 
@@ -46,12 +46,12 @@ Sistem SHALL menyediakan saran lokasi saat pengguna mengetik, dengan jeda minimu
 
 ### Requirement: Penyaringan radius
 
-Sistem SHALL menampilkan hanya kost yang jaraknya tidak melebihi 10 km dari koordinat lokasi terpilih, dan SHALL menghitung jarak tanpa memerlukan ekstensi basis data spasial.
+Sistem SHALL menampilkan hanya kost yang jaraknya tidak melebihi radius maksimum pilihan sebesar 1, 2, 3, 5, atau 10 km dengan radius bawaan 1 km dari koordinat lokasi terpilih, dan SHALL menghitung jarak tanpa memerlukan ekstensi basis data spasial.
 
 #### Scenario: Hasil berada di dalam radius
 
-- **WHEN** pencarian dijalankan untuk suatu lokasi
-- **THEN** setiap kost yang tampil memiliki jarak terhitung tidak lebih dari 10 km dari koordinat lokasi
+- **WHEN** pencarian dijalankan untuk suatu lokasi dengan radius terpilih
+- **THEN** setiap kost yang tampil memiliki jarak terhitung tidak lebih dari radius tersebut dari koordinat lokasi
 
 #### Scenario: Tidak ada hasil dalam radius
 
@@ -70,12 +70,27 @@ Sistem SHALL menampilkan hanya kost yang jaraknya tidak melebihi 10 km dari koor
 
 ### Requirement: Penandaan titik pada peta
 
-Sistem SHALL menampilkan kost hasil pencarian sebagai titik pada peta, dan SHALL menampilkan ringkasan kost beserta tautan ke halaman detail ketika suatu titik dipilih.
+Sistem SHALL menampilkan kost hasil pencarian sebagai titik pada peta, dan SHALL menampilkan ringkasan kost beserta tautan ke halaman detail ketika suatu titik dipilih. Peta SHALL memuat seluruh kost hasil filter, bukan hanya halaman daftar yang sedang tampil, dengan batas atas 200 titik.
 
 #### Scenario: Peta menampilkan hasil
 
 - **WHEN** pencarian menghasilkan satu atau lebih kost
-- **THEN** peta menampilkan titik untuk setiap kost hasil beserta cakupan wilayah radius lokasi pencarian
+- **THEN** peta menampilkan titik untuk setiap kost hasil filter beserta cakupan wilayah radius lokasi pencarian bila lokasi dipilih
+
+#### Scenario: Lokasi pencarian ditandai berbeda
+
+- **WHEN** peta menampilkan hasil pencarian dengan lokasi dipilih
+- **THEN** lokasi pencarian ditandai penanda berbentuk cincin yang berbeda dari pin kost, beserta legenda yang menjelaskan kedua penanda
+
+#### Scenario: Peta dan daftar berbeda cakupan
+
+- **WHEN** pencarian menghasilkan 30 kost dan daftar kartu menampilkan 12 kost pada halaman pertama
+- **THEN** peta tetap menampilkan 30 titik untuk seluruh hasil filter
+
+#### Scenario: Jumlah titik melebihi batas
+
+- **WHEN** pencarian menghasilkan lebih dari 200 kost
+- **THEN** peta menampilkan 200 titik pertama menurut urutan yang berlaku dan memberi tahu pengguna bahwa jumlah titik dibatasi
 
 #### Scenario: Titik dipilih
 

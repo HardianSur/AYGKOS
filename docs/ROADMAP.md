@@ -237,7 +237,7 @@ Kode FR merujuk `docs/FunctionalRequirment/functional_requirment.md` (57 FR, 12 
 
 **Exit criteria**
 
-- [ ] Kost di luar radius 10 km tidak muncul pada hasil pencarian radius.
+- [ ] Kost di luar radius terpilih (bawaan 1 km) tidak muncul pada hasil pencarian radius.
 - [ ] Hasil terurut menaik berdasarkan jarak ketika pencarian lokasi dipakai.
 - [ ] Filter harga, tipe, ketersediaan, dan fasilitas diterapkan bersamaan tanpa mengabaikan salah satunya.
 - [ ] Paginasi konsisten: jumlah hasil dan halaman sesuai pada peta maupun daftar.

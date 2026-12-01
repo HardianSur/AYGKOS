@@ -7,11 +7,16 @@ use App\Http\Controllers\Admin\RuleController;
 use App\Http\Controllers\Auth\WhatsappVerificationController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\Owner\KostController;
+use App\Http\Controllers\Search\KostSearchController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
 Route::get('/', LandingController::class)->name('home');
+
+Route::get('kosts', [KostSearchController::class, 'index'])
+    ->middleware('throttle:60,1')
+    ->name('kosts.index');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', function (Request $request) {

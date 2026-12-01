@@ -2,13 +2,16 @@
 
 namespace App\Models;
 
+use Closure;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Carbon;
 
 /**
@@ -46,6 +49,49 @@ class Kost extends Model
     {
         return [
             'reviewed_at' => 'datetime',
+        ];
+    }
+
+    /**
+     * Batasi ke kost yang boleh tampil di hasil pencarian publik.
+     *
+     * Landing sengaja tidak memakai scope ini: landing masih menampilkan kost
+     * tanpa kamar tersedia.
+     *
+     * @param  Builder<Kost>  $query
+     */
+    public function scopeTampilPublik(Builder $query): void
+    {
+        $query
+            ->where('status', 'disetujui')
+            ->whereHas('owner', fn ($owner) => $owner->where('is_active', true))
+            ->whereHas('roomTypes', fn ($roomType) => $roomType
+                ->where('status', 'aktif')
+                ->where('available_rooms', '>', 0));
+    }
+
+    /**
+     * Subquery agregat tipe kamar aktif, dipakai bersama sebagai kolom,
+     * syarat filter, dan kunci urutan supaya angka yang tampil dan angka yang
+     * disaring tidak mungkin berbeda. Query builder menerima closure ini
+     * sebagai subquery (`where`, `orderBy`, `addSelect`), jadi satu definisi
+     * cukup.
+     *
+     * @return array{min_price: Closure(QueryBuilder): QueryBuilder, available_rooms: Closure(QueryBuilder): QueryBuilder}
+     */
+    public static function activeRoomTypeAggregates(): array
+    {
+        $aktif = fn (QueryBuilder $query): QueryBuilder => $query
+            ->from('room_types')
+            ->whereColumn('room_types.kost_id', 'kosts.id')
+            ->where('room_types.status', 'aktif')
+            ->whereNull('room_types.deleted_at');
+
+        return [
+            'min_price' => fn (QueryBuilder $query): QueryBuilder => $aktif($query)
+                ->selectRaw('min(room_types.price_per_month)'),
+            'available_rooms' => fn (QueryBuilder $query): QueryBuilder => $aktif($query)
+                ->selectRaw('coalesce(sum(room_types.available_rooms), 0)'),
         ];
     }
 

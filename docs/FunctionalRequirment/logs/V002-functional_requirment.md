@@ -3,7 +3,7 @@
 ## Versi V002
 
 Dibuat: 25-11-2026:09:28 WIB
-Dipensiunkan: -
+Dipensiunkan: 01-12-2026:08:20 WIB
 
 | Kode | Aktor | Fitur | Requirement | Prioritas |
 |---|---|---|---|---|

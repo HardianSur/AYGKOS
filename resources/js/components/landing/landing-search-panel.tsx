@@ -1,9 +1,47 @@
-import { MapPin, Search } from 'lucide-react';
+import { router } from '@inertiajs/react';
+import { Search } from 'lucide-react';
+import { useState } from 'react';
+import LocationAutocomplete, {
+    type LocationSuggestion,
+} from '@/components/map/location-autocomplete';
 import { cn } from '@/lib/utils';
+import { index } from '@/routes/kosts';
 
-const kostTypes = ['Putra', 'Putri', 'Campur'] as const;
+const kostTypes = [
+    { value: 'putra', label: 'Putra' },
+    { value: 'putri', label: 'Putri' },
+    { value: 'campur', label: 'Campur' },
+] as const;
 
-export function LandingSearchPanel() {
+type KostType = (typeof kostTypes)[number]['value'];
+
+const focusRing =
+    'focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-surface focus-visible:outline-none';
+
+export function LandingSearchPanel({
+    geoapifyKey,
+}: {
+    geoapifyKey: string | null;
+}) {
+    const [location, setLocation] = useState<LocationSuggestion | null>(null);
+    const [type, setType] = useState<KostType | null>(null);
+
+    const submit = () => {
+        const query: Record<string, string | number> = {};
+
+        if (location !== null) {
+            query.lokasi = location.label;
+            query.lat = location.latitude;
+            query.lng = location.longitude;
+        }
+
+        if (type !== null) {
+            query.tipe = type;
+        }
+
+        router.get(index.url(), query);
+    };
+
     return (
         <div
             role="group"
@@ -11,29 +49,26 @@ export function LandingSearchPanel() {
             className="flex flex-col gap-3 rounded-xl border border-hairline bg-surface p-4"
         >
             <div className="flex flex-col gap-1.5">
-                <label
-                    htmlFor="lokasi-kost"
-                    className="text-sm leading-5 font-medium text-ink"
-                >
+                <span className="text-sm leading-5 font-medium text-ink">
                     Lokasi atau kampus
-                </label>
-                <div className="relative">
-                    <MapPin
-                        className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-soft"
-                        aria-hidden="true"
+                </span>
+                {geoapifyKey ? (
+                    <LocationAutocomplete
+                        id="lokasi-kost"
+                        apiKey={geoapifyKey}
+                        onSelect={setLocation}
+                        onInputChange={() => setLocation(null)}
+                        placeholder="Contoh: Jatinangor"
                     />
+                ) : (
                     <input
                         id="lokasi-kost"
                         type="text"
                         disabled
-                        placeholder="Contoh: Jatinangor"
-                        aria-describedby="pencarian-segera"
-                        className={cn(
-                            'h-11 w-full rounded-md border border-field bg-canvas pr-3 pl-9 text-base text-ink placeholder:text-ink-soft md:text-sm',
-                            'disabled:cursor-not-allowed disabled:text-ink-soft',
-                        )}
+                        placeholder="Pencarian lokasi sedang tidak tersedia"
+                        className="h-11 w-full rounded-md border border-field bg-canvas px-3 text-base text-ink-soft md:text-sm"
                     />
-                </div>
+                )}
             </div>
 
             <div className="flex flex-col gap-1.5">
@@ -45,23 +80,26 @@ export function LandingSearchPanel() {
                     aria-label="Tipe kost"
                     className="flex flex-wrap gap-2"
                 >
-                    {kostTypes.map((type) => {
-                        const selected = type === 'Putri';
+                    {kostTypes.map((option) => {
+                        const selected = type === option.value;
 
                         return (
                             <button
-                                key={type}
+                                key={option.value}
                                 type="button"
-                                disabled
                                 aria-pressed={selected}
+                                onClick={() =>
+                                    setType(selected ? null : option.value)
+                                }
                                 className={cn(
-                                    'inline-flex h-11 items-center rounded-full border border-hairline px-4 text-sm font-medium disabled:cursor-not-allowed',
+                                    'inline-flex h-11 items-center rounded-full border px-4 text-sm font-medium',
                                     selected
-                                        ? 'bg-canvas text-ink'
-                                        : 'bg-surface text-ink-soft',
+                                        ? 'border-ink bg-canvas text-ink'
+                                        : 'border-hairline bg-surface text-ink-soft hover:bg-canvas',
+                                    focusRing,
                                 )}
                             >
-                                {type}
+                                {option.label}
                             </button>
                         );
                     })}
@@ -70,20 +108,15 @@ export function LandingSearchPanel() {
 
             <button
                 type="button"
-                disabled
-                aria-describedby="pencarian-segera"
-                className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-ember text-sm font-medium text-ink disabled:cursor-not-allowed disabled:opacity-60 dark:text-canvas"
+                onClick={submit}
+                className={cn(
+                    'inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-ember text-sm font-medium text-ink hover:bg-ember/90 dark:text-canvas',
+                    focusRing,
+                )}
             >
                 <Search className="size-4" aria-hidden="true" />
                 Cari Kost
             </button>
-
-            <p
-                id="pencarian-segera"
-                className="text-sm leading-[22px] text-ink-soft"
-            >
-                Pencarian kost segera hadir.
-            </p>
         </div>
     );
 }
