@@ -1,5 +1,6 @@
 import type { InertiaFormProps } from '@inertiajs/react';
 import InputError from '@/components/input-error';
+import { RuleIcon } from '@/components/rule-icon';
 import { Checkbox } from '@/components/ui/checkbox';
 import { FormSection } from './form-section';
 import type { KostForm, Rule } from './types';
@@ -47,7 +48,11 @@ export function RulesSection({
                                         toggle(rule.id, value === true)
                                     }
                                 />
-                                <span className="text-sm text-ink">
+                                <span className="flex items-center gap-2 text-sm font-medium text-ink">
+                                    <RuleIcon
+                                        name={rule.icon}
+                                        className="size-4 text-ember-ink"
+                                    />
                                     {rule.name}
                                 </span>
                             </label>

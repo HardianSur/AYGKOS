@@ -2,8 +2,10 @@ import { Link, usePage } from '@inertiajs/react';
 import {
     BookOpen,
     Building2,
+    ClipboardCheck,
     FolderGit2,
     LayoutGrid,
+    ScrollText,
     ShieldCheck,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
@@ -22,6 +24,8 @@ import {
 import { dashboard } from '@/routes';
 import { dashboard as adminDashboard } from '@/routes/admin';
 import { index as facilities } from '@/routes/admin/facilities';
+import { index as adminKosts } from '@/routes/admin/kosts';
+import { index as rules } from '@/routes/admin/rules';
 import { index as ownerKosts } from '@/routes/owner/kosts';
 import type { NavItem } from '@/types';
 
@@ -65,9 +69,19 @@ export function AppSidebar() {
                       icon: ShieldCheck,
                   },
                   {
+                      title: 'Verifikasi Kost',
+                      href: adminKosts(),
+                      icon: ClipboardCheck,
+                  },
+                  {
                       title: 'Fasilitas',
                       href: facilities(),
                       icon: Building2,
+                  },
+                  {
+                      title: 'Peraturan',
+                      href: rules(),
+                      icon: ScrollText,
                   },
               ]
             : []),

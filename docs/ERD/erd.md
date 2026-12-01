@@ -150,8 +150,9 @@ Dipensiunkan: -
 | Kolom | Tipe Data | Key | Null | Keterangan |
 |---|---|---|---|---|
 | id | uuid | PK | Tidak | |
-| name | varchar(100) | Unique | Tidak | |
+| name | varchar(100) | Unique (lower(name)) | Tidak | Unik tanpa membedakan huruf besar/kecil |
 | scope | varchar(10) | | Tidak | kost, kamar |
+| icon | varchar(64) | | Tidak | Nama ikon lucide dalam bentuk slug, default circle-alert |
 
 ### kost_rules
 
@@ -297,7 +298,8 @@ Dipensiunkan: -
 | photos | Indeks unik parsial (kost_id) where is_primary and room_type_id is null; indeks unik parsial (room_type_id) where is_primary and room_type_id is not null | Paling banyak satu foto utama per kost dan per tipe kamar |
 | kost_documents | Unique (kost_id, type); check lima jenis dokumen | Satu berkas per jenis pada satu kost |
 | facilities | Unique name; check scope umum atau kamar; icon wajib nama ikon dari daftar aplikasi | Master fasilitas terkurasi |
-| rules | Unique name; check scope kost atau kamar | Master peraturan terkurasi |
+| rules | Unique index lower(name) tanpa membedakan kapitalisasi; icon wajib nama ikon dari daftar aplikasi; check scope kost atau kamar | Master peraturan terkurasi |
+| kost_rules, room_type_rules | Trigger menolak aturan yang scope-nya tidak sesuai tabel pivot (kost pada kost_rules, kamar pada room_type_rules) | Ruang lingkup aturan konsisten dengan tempat pemakaiannya |
 | specifications | Unique name; check input_type boolean, number, atau text | Master spesifikasi terkurasi |
 | kost_facilities, kost_rules, room_type_facilities, room_type_rules, room_type_specifications | Primary key komposit pasangan; foreign key master memakai restrict | Mencegah pasangan ganda dan menahan penghapusan master yang dipakai |
 | complaints | Indeks (status, category) | Penyaringan oleh Admin |

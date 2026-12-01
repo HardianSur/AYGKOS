@@ -11,8 +11,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  * @property string $id
  * @property string $name
  * @property string $scope
+ * @property string $icon
  */
-#[Fillable(['name', 'scope'])]
+#[Fillable(['name', 'scope', 'icon'])]
 class Rule extends Model
 {
     use HasUuids;
@@ -25,5 +26,13 @@ class Rule extends Model
     public function kosts(): BelongsToMany
     {
         return $this->belongsToMany(Kost::class, 'kost_rules');
+    }
+
+    /**
+     * @return BelongsToMany<RoomType, $this>
+     */
+    public function roomTypes(): BelongsToMany
+    {
+        return $this->belongsToMany(RoomType::class, 'room_type_rules');
     }
 }

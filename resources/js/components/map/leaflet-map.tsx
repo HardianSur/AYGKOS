@@ -20,6 +20,7 @@ type LeafletMapProps = {
     apiKey: string;
     center?: MapCenter;
     markers?: MapMarker[];
+    interactiveMarkers?: boolean;
     radiusKm?: number;
     onPick?: (center: MapCenter) => void;
     onMarkerClick?: (id: string | number) => void;
@@ -45,6 +46,7 @@ export default function LeafletMap({
     apiKey,
     center,
     markers = EMPTY_MARKERS,
+    interactiveMarkers = true,
     radiusKm,
     onPick,
     onMarkerClick,
@@ -242,7 +244,15 @@ export default function LeafletMap({
         return () => {
             cancelled = true;
         };
-    }, [latitude, longitude, markers, radiusKm, ready, pickable]);
+    }, [
+        latitude,
+        longitude,
+        markers,
+        interactiveMarkers,
+        radiusKm,
+        ready,
+        pickable,
+    ]);
 
     return (
         <div
