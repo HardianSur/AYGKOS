@@ -28,8 +28,8 @@ Keadaan kode yang membentuk pendekatan ini:
 - Tidak menambah kolom, tabel, migrasi, atau model.
 - Tidak membuat Action, Form Request, atau route mutasi apa pun.
 - Tidak mengubah `KostPolicy` milik Pemilik Kost; ability Admin ditambahkan terpisah.
-- Tidak menyentuh halaman publik, katalog, atau dashboard hitungan.
-- Tidak menangani tipe kamar sebagai bagian yang dapat dikelola (M2.2 belum ada); detail hanya menampilkan namanya bila baris `room_types` sudah ada.
+- Tidak menyentuh halaman publik, katalog, atau dashboard hitungan. Satu-satunya perubahan di sisi Pemilik adalah refactor tipe pagination bersama, tanpa perubahan perilaku atau tampilan.
+- Tidak memuat atau menampilkan data tipe kamar. Relasi `roomTypes` sengaja tidak dimuat karena M2.2 belum dibangun; panel tipe kamar akan ditambahkan di change tipe kamar kelak.
 
 ## Decisions
 
@@ -52,25 +52,22 @@ Alternatif: `AdminKostPolicy` terpisah. Ditolak karena satu model dengan satu na
 
 `viewAsAdmin` sengaja tidak memeriksa `hasVerifiedIdentity()` sendiri karena middleware `verified` sudah menanganinya di route; pemeriksaan ganda membuat perilaku 403 dan redirect bercampur.
 
-### 3. Query master memakai subquery filter, bukan `when()` berlapis
+### 3. Query master memakai filter yang dibersihkan, bukan validasi yang melempar galat
+
+Nilai `status`, `dari`, dan `sampai` dibaca langsung dari query string lalu dibersihkan di controller. Ini `GET` baca-saja, jadi nilai tak sah diabaikan, bukan dijawab dengan 422. Status harus salah satu dari lima nilai yang sah, jika tidak maka dianggap kosong. Tanggal diurai dengan `Carbon::createFromFormat('Y-m-d', $nilai)` dan hanya dipakai bila hasilnya bukan `false`, sehingga nilai seperti `bukan-tanggal` diperlakukan seperti tidak diisi. Prop `filters` yang dikirim ke halaman memakai nilai yang sudah dibersihkan supaya kolom input tidak menampilkan teks rusak.
 
 ```php
-$filters = $request->validate([
-    'status' => ['nullable', Rule::in(['menunggu_verifikasi', 'disetujui', 'ditolak', 'ditangguhkan', 'nonaktif'])],
-    'dari' => ['nullable', 'date'],
-    'sampai' => ['nullable', 'date'],
-]);
+$status = in_array($request->input('status'), self::STATUSES, true)
+    ? $request->input('status')
+    : null;
+
+$dari = $this->parseDate($request->input('dari'));
+$sampai = $this->parseDate($request->input('sampai'));
 ```
 
-Validasi memakai `$request->validate()`, bukan Form Request, karena ini `GET` tanpa mutasi dan nilai tak sah cukup diabaikan (spec: "nilai status tidak dikenal diabaikan"). Laravel `validate` akan melempar galat pada nilai tak sah, sehingga dipakai `Rule::in` dengan `nullable` dan nilai yang gagal validasi diabaikan lewat `$request->input()` terpisah:
+Rentang tanggal memakai `whereDate('created_at', '>=', $dari)` dan `whereDate('created_at', '<=', $sampai)`. Bila `dari > sampai`, keduanya tetap diterapkan; hasilnya kosong dan halaman menampilkan keadaan kosong tanpa galat. Tidak ada penukaran otomatis karena itu menyembunyikan salah isi Admin.
 
-```php
-$status = in_array($request->input('status'), self::STATUSES, true) ? $request->input('status') : null;
-```
-
-Rentang tanggal memakai `whereDate('created_at', '>=', $dari)` dan `whereDate('created_at', '<=', $sampai)`. Bila `dari > sampai`, keduanya tetap diterapkan; hasilnya kosong dan halaman tetap tampil tanpa galat — sesuai spec yang meminta "tanpa galat dan tanpa hasil yang menyesatkan" (hasil kosong adalah jawaban jujur, bukan data salah). Tidak ada penukaran otomatis karena itu menyembunyikan salah isi Admin.
-
-Alternatif: `when($status, ...)` berlapis. Ditolak karena rantai `when` dengan lima filter lebih sulit dibaca daripada satu blok penentuan nilai.
+Alternatif: `$request->validate([...])` dengan aturan `date`. Ditolak karena galat 422 tidak membantu pada filter URL yang bisa diketik atau dibagikan manual. Alternatif lain: `when($status, ...)` berlapis. Ditolak karena rantai `when` lebih sulit dibaca daripada satu blok penentuan nilai.
 
 ### 4. Pagination `paginate(10)->withQueryString()`
 
@@ -87,12 +84,11 @@ $kost->load([
     'photos',
     'documents',
     'facilities:id,name,icon',
-    'kostRules:id,name,icon',
-    'roomTypes:id,name,status,price_per_month',
+    'kostRules:id,name',
 ]);
 ```
 
-Kolom yang dibutuhkan dipilih eksplisit agar payload Inertia tidak membawa `password` atau kolom tak terpakai. `owner` hanya mengambil empat kolom.
+Kolom yang dibutuhkan dipilih eksplisit agar payload Inertia tidak membawa `password` atau kolom tak terpakai. `owner` hanya mengambil empat kolom. `rules` tidak memiliki kolom `icon` pada skema V003, jadi hanya `id` dan `name` yang dimuat.
 
 `documents` diubah menjadi lima slot di controller, bukan di frontend:
 
@@ -110,11 +106,15 @@ Alasan: penanda wajib berasal dari config yang hanya dibaca PHP, dan pembentukan
 
 Alternatif: kirim `documents` mentah lalu hitung slot di React. Ditolak karena itu menaruh `config('uploads')` di dua bahasa dan membuat masa berlaku tanda tangan bergantung pada jam klien.
 
-### 6. Peta detail memakai `LeafletMap` yang sudah ada, tanpa kunci API
+### 6. Peta detail memakai `LeafletMap` dengan kunci Geoapify dari config
 
-Komponen `resources/js/components/map/leaflet-map.tsx` sudah menerima `MapMarker`/`MapCenter`. Detail mengirim `latitude`/`longitude` sebagai angka dan merender satu marker non-interaktif.
+Komponen `resources/js/components/map/leaflet-map.tsx` menerima `MapMarker`, `MapCenter`, dan `apiKey: string` wajib untuk tile Geoapify. Controller `show()` mengirim `geoapifyKey` dari `config('services.geoapify.key')`, mengikuti pola halaman `owner/kosts/create.tsx`. Kunci tile Geoapify memang dikirim ke klien dan bukan rahasia baru, jadi tidak ada perubahan postur keamanan.
 
-Alternatif: peta statis Geoapify. Ditolak karena menambah permintaan jaringan pada halaman Admin dan `LeafletMap` sudah menjadi pola proyek.
+Bila kunci kosong atau koordinat kost null, bagian peta disembunyikan dan halaman tetap tampil. Ini mengikuti perlakuan koordinat null dan mencegah halaman jatuh saat konfigurasi belum diisi.
+
+Marker tinjauan Admin tidak perlu popup atau geseran. `LeafletMap` mendapat prop opsional `interactiveMarkers` dengan nilai bawaan `true`; `detail-location.tsx` mengirim `false` agar marker hanya menjadi penanda. Pemakaian komponen di halaman Pemilik tetap memakai nilai bawaan dan tidak berubah.
+
+Alternatif: peta statis Geoapify atau mengubah `LeafletMap` supaya tidak butuh kunci. Ditolak karena menambah jaringan atau berisiko merusak halaman Pemilik yang memakai komponen yang sama.
 
 ### 7. Slicing komponen frontend
 
@@ -124,6 +124,8 @@ Halaman admin di proyek ini berisi tabel besar di satu berkas (485 baris untuk f
 resources/js/pages/admin/kosts/
   index.tsx                  halaman tipis: props + susun filter/tabel/pagination
   show.tsx                   halaman tipis: props + susun panel detail
+
+resources/js/types/pagination.ts  tipe Paginated<T> bersama, dipakai Pemilik dan Admin
 
 resources/js/components/admin/kost/
   status-badge.tsx           peta status -> label + kelas token (dipakai index & show)
@@ -139,7 +141,7 @@ resources/js/components/admin/kost/
   detail-review.tsx          peninjau, waktu, alasan (null-safe)
 ```
 
-Aturan pemisahan: satu komponen tidak pernah melakukan permintaan sendiri; seluruh data masuk lewat prop dari halaman. `status-badge.tsx` sengaja dipakai bersama karena label dan warna status harus identik di master dan detail.
+Aturan pemisahan: satu komponen tidak pernah melakukan permintaan sendiri; seluruh data masuk lewat prop dari halaman. `status-badge.tsx` sengaja dipakai bersama karena label dan warna status harus identik di master dan detail. `Paginated<T>` diekstrak ke `resources/js/types/pagination.ts` supaya dua halaman tidak menduplikasi tipe. `KostRow` tetap lokal per halaman karena bentuk baris Admin berbeda dengan Pemilik. task 2.5 mencatat refactor kecil pada halaman Pemilik.
 
 `index-filter-bar` mengirim nilai filter dengan `router.get(index.url(), values, { preserveState: true, replace: true })`, mereset `page` ke 1 setiap filter berubah agar tidak mendarat di halaman di luar jangkauan hasil saringan.
 
@@ -157,7 +159,7 @@ Alternatif: mengekstrak peta ke `resources/js/lib/kost-status.ts` lalu mengubah 
 - **[Jumlah pengajuan besar]** Tabel tanpa pencarian teks akan lambat ditelusuri saat ribuan kost. → Mitigasi: filter status dan tanggal sudah memadai untuk alur verifikasi harian; pencarian nama/pemilik ditunda ke change terpisah bila dibutuhkan.
 - **[Tautan dokumen kedaluwarsa saat halaman terbuka lama]** Admin yang membiarkan tab terbuka lebih dari 10 menit akan mendapati tautan dokumen ditolak. → Mitigasi: halaman detail menyebut masa berlaku tautan pada daftar dokumen ("Tautan berlaku 10 menit; muat ulang halaman bila kedaluwarsa"); perilaku penolakan sendiri sudah ada dan diuji di `platform/file-storage`.
 - **[Policy dobel peran]** `KostPolicy` kini melayani dua jalur peran. → Mitigasi: method Admin dinamai eksplisit (`viewAnyAsAdmin`, `viewAsAdmin`) dengan docblock yang menyebut jalurnya, dan tes memastikan Customer/Pemilik Kost tetap 403 pada route Admin sekaligus tetap bisa membuka halaman miliknya.
-- **[Tabel `room_types` kosong]** Data tipe kamar hampir selalu kosong karena M2.2 belum dibangun. → Mitigasi: detail menampilkan bagian tipe kamar hanya bila ada baris, tanpa keadaan kosong yang membingungkan; bagian ini tidak dijanjikan di spec.
+- **[Tipe kamar ditunda]** M2.2 belum dibangun, jadi tabel `room_types` tidak dimuat dan tidak ditampilkan di detail. → Mitigasi: tidak ada prop mati atau query sia-sia; panel tipe kamar masuk change tipe kamar kelak.
 
 ## Migration Plan
 

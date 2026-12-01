@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\FacilityController;
+use App\Http\Controllers\Admin\KostController as AdminKostController;
 use App\Http\Controllers\Admin\RuleController;
 use App\Http\Controllers\Auth\WhatsappVerificationController;
 use App\Http\Controllers\LandingController;
@@ -25,6 +26,9 @@ Route::middleware(['auth', 'verified', 'role:admin'])
     ->name('admin.')
     ->group(function () {
         Route::get('dashboard', DashboardController::class)->name('dashboard');
+
+        Route::get('kosts', [AdminKostController::class, 'index'])->name('kosts.index');
+        Route::get('kosts/{kost}', [AdminKostController::class, 'show'])->name('kosts.show');
 
         Route::get('facilities', [FacilityController::class, 'index'])->name('facilities.index');
         Route::post('facilities', [FacilityController::class, 'store'])->name('facilities.store');
