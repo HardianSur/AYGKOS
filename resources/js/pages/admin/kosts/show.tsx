@@ -1,5 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
 import { ArrowLeft } from 'lucide-react';
+import { DetailActions } from '@/components/admin/kost/detail-actions';
 import { DetailDocuments } from '@/components/admin/kost/detail-documents';
 import { DetailFacilities } from '@/components/admin/kost/detail-facilities';
 import { DetailIdentity } from '@/components/admin/kost/detail-identity';
@@ -74,6 +75,8 @@ export default function AdminKostShow({
                         {kost.owner.name ?? 'Pemilik tidak diketahui'}.
                     </p>
                 </header>
+
+                <DetailActions kost={kost} />
 
                 <div className="grid gap-6 lg:grid-cols-2">
                     <DetailIdentity kost={kost} />
