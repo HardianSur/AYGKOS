@@ -14,7 +14,7 @@
 - Setiap Action menolak perubahan atas kost yang statusnya sudah tidak sesuai, sehingga dua Admin yang memutuskan kost yang sama tidak saling menimpa.
 - Dua Form Request baru `RejectKostRequest` dan `SuspendKostRequest` dengan alasan wajib 10–500 karakter.
 - Ability `reviewAsAdmin` pada `KostPolicy` dan tiga route `POST` di grup `role:admin`.
-- Kendali aksi pada halaman detail: tombol Setujui langsung, dialog beralasan untuk Tolak dan Tangguhkan. Tabel master tetap baca-saja.
+- Kendali aksi pada halaman detail: dialog konfirmasi untuk Setujui, dialog beralasan untuk Tolak dan Tangguhkan. Tabel master tetap baca-saja.
 - Requirement `Halaman verifikasi bersifat baca-saja` pada capability `admin/kost-verification` diganti dengan requirement halaman master baca-saja plus requirement keputusan verifikasi.
 
 ## Capabilities
@@ -30,7 +30,7 @@
 
 ## Impact
 
-- **Dokumen**: tidak ada perubahan skema maupun FR, sehingga `docs/ERD/erd.md` tetap V005 dan `docs/FunctionalRequirment/functional_requirment.md` tetap V002. Change ini merealisasikan FR-ADM-VER-02, FR-ADM-VER-03, FR-ADM-KOS-01, dan bagian kost pada FR-NTF-02.
+- **Dokumen**: tidak ada perubahan skema maupun FR, sehingga tidak ada versi dokumen baru yang perlu dipensiunkan ke `logs/` atau dicatat di `release.md`. Change ini merealisasikan FR-ADM-VER-02, FR-ADM-VER-03, FR-ADM-KOS-01, dan bagian kost pada FR-NTF-02.
 - **Urutan arsip**: delta ini menghapus requirement yang lahir di `admin-kost-verification-list` dan menambah method pada controller yang dibangun change itu. `admin-kost-verification-list` harus diarsipkan lebih dulu.
 - **Backend baru**: `app/Http/Controllers/Admin/KostReviewController.php` (tiga action), `app/Http/Requests/Admin/RejectKostRequest.php`, `app/Http/Requests/Admin/SuspendKostRequest.php`, dan Action `ApproveKost`, `RejectKost`, `SuspendKost` di `app/Actions/Kost/`.
 - **Backend berubah**: `app/Policies/KostPolicy.php` (ability `reviewAsAdmin`), `routes/web.php` (tiga route `POST` di grup `role:admin`).

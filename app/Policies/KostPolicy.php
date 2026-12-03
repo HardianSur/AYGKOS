@@ -35,6 +35,17 @@ class KostPolicy
     }
 
     /**
+     * Determine whether the user may decide a kost verification.
+     *
+     * The route middleware already checks the role, but the ability is the
+     * last gate that keeps a non-admin away from a decision.
+     */
+    public function reviewAsAdmin(User $user): bool
+    {
+        return $this->canReviewKosts($user);
+    }
+
+    /**
      * Determine whether the user may submit a new kost.
      */
     public function create(User $user): bool

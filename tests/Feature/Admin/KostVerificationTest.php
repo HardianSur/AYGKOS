@@ -329,7 +329,7 @@ test('detail omits review history and map key when they are unavailable', functi
             ->where('geoapifyKey', null));
 });
 
-test('verification pages have no mutation routes', function () {
+test('verification pages expose no generic crud routes', function () {
     expect(Route::has('admin.kosts.index'))->toBeTrue()
         ->and(Route::has('admin.kosts.show'))->toBeTrue()
         ->and(Route::has('admin.kosts.store'))->toBeFalse()
