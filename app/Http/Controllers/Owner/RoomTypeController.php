@@ -238,7 +238,7 @@ class RoomTypeController extends Controller
     }
 
     /**
-     * @return array<int, array{id: string, name: string, input_type: string, unit: string|null}>
+     * @return array<int, array{id: string, name: string, input_type: string, unit: string|null, options: array<int, string>|null}>
      */
     private function specifications(): array
     {
@@ -250,6 +250,7 @@ class RoomTypeController extends Controller
                 'name' => $specification->name,
                 'input_type' => $specification->input_type,
                 'unit' => $specification->unit,
+                'options' => $specification->options,
             ])
             ->values()
             ->all();

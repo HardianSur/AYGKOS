@@ -1,8 +1,8 @@
 # ERD AYGKOS
 
-## Versi V007
+## Versi V008
 
-Dibuat: 03-12-2026:14:47 WIB
+Dibuat: 03-12-2026:22:33 WIB
 Dipensiunkan: -
 
 ## Daftar Entitas
@@ -169,6 +169,7 @@ Dipensiunkan: -
 | name | varchar(100) | Unique | Tidak | |
 | input_type | varchar(20) | | Tidak | boolean, number, text |
 | unit | varchar(20) | | Ya | Satuan tampil bersama nilai, misalnya m2 |
+| options | json | | Ya | Daftar nilai yang diizinkan; kosong berarti masukan bebas sesuai `input_type` |
 
 ### room_type_specifications
 
@@ -300,7 +301,7 @@ Dipensiunkan: -
 | facilities | Unique name; check scope umum atau kamar; icon wajib nama ikon dari daftar aplikasi | Master fasilitas terkurasi |
 | rules | Unique index lower(name) tanpa membedakan kapitalisasi; icon wajib nama ikon dari daftar aplikasi; check scope kost atau kamar | Master peraturan terkurasi |
 | kost_rules, room_type_rules | Trigger menolak aturan yang scope-nya tidak sesuai tabel pivot (kost pada kost_rules, kamar pada room_type_rules) | Ruang lingkup aturan konsisten dengan tempat pemakaiannya |
-| specifications | Unique name; check input_type boolean, number, atau text | Master spesifikasi terkurasi |
+| specifications | Unique name; check input_type boolean, number, atau text; `options` berisi daftar nilai terbatas bila diisi | Master spesifikasi terkurasi, nilai tertentu dapat dibatasi pilihan bakunya |
 | kost_facilities, kost_rules, room_type_facilities, room_type_rules, room_type_specifications | Primary key komposit pasangan; foreign key master memakai restrict | Mencegah pasangan ganda dan menahan penghapusan master yang dipakai |
 | complaints | Indeks (status, category) | Penyaringan oleh Admin |
 | notifications | Indeks (user_id, read_at) | Daftar notifikasi belum dibaca |

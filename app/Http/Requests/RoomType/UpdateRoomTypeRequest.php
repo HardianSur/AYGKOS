@@ -64,16 +64,6 @@ class UpdateRoomTypeRequest extends FormRequest
             $rules['primary_photo_id'][] = Rule::notIn(array_values($removeIds));
         }
 
-        $rules['photos'][] = function (string $attribute, mixed $value, callable $fail) use ($roomType, $removeIds): void {
-            $current = $roomType->photos()->count();
-            $removed = is_array($removeIds) ? count($removeIds) : 0;
-            $new = is_array($value) ? count($value) : 0;
-
-            if ($current - $removed + $new > 10) {
-                $fail('Foto tipe kamar maksimal 10 berkas.');
-            }
-        };
-
         return $rules;
     }
 }

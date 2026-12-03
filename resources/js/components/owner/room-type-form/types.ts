@@ -15,6 +15,7 @@ export type Specification = {
     name: string;
     input_type: 'number' | 'boolean' | 'text';
     unit: string | null;
+    options: string[] | null;
 };
 
 export type RoomTypePhotoCategory = 'kamar' | 'kamar_mandi';

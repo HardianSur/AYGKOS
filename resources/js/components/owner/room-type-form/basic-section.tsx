@@ -4,7 +4,16 @@ import { FormSection } from '@/components/owner/kost-form/form-section';
 import { fieldClass, textareaClass } from '@/components/owner/kost-form/styles';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { cn } from '@/lib/utils';
 import type { RoomTypeFormData } from './types';
+
+function formatThousands(value: string): string {
+    if (value === '') {
+        return '';
+    }
+
+    return value.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+}
 
 export function BasicSection({
     form,
@@ -44,25 +53,37 @@ export function BasicSection({
                     <Label htmlFor="type-price" className="text-ink">
                         Harga sewa per bulan
                     </Label>
-                    <Input
-                        id="type-price"
-                        type="number"
-                        min="1"
-                        step="1"
-                        inputMode="numeric"
-                        value={form.data.price_per_month}
-                        onChange={(event) =>
-                            setData('price_per_month', event.target.value)
-                        }
-                        required
-                        aria-invalid={Boolean(form.errors.price_per_month)}
-                        aria-describedby={
-                            form.errors.price_per_month
-                                ? 'type-price-error'
-                                : undefined
-                        }
-                        className={fieldClass}
-                    />
+                    <div className="relative">
+                        <span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-ink-soft"
+                        >
+                            Rp
+                        </span>
+                        <Input
+                            id="type-price"
+                            type="text"
+                            inputMode="numeric"
+                            autoComplete="off"
+                            value={formatThousands(form.data.price_per_month)}
+                            onChange={(event) =>
+                                setData(
+                                    'price_per_month',
+                                    event.target.value
+                                        .replace(/\D/g, '')
+                                        .replace(/^0+(?=\d)/, ''),
+                                )
+                            }
+                            required
+                            aria-invalid={Boolean(form.errors.price_per_month)}
+                            aria-describedby={
+                                form.errors.price_per_month
+                                    ? 'type-price-error'
+                                    : undefined
+                            }
+                            className={cn(fieldClass, 'pl-10')}
+                        />
+                    </div>
                     <InputError
                         id="type-price-error"
                         message={form.errors.price_per_month}

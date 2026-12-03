@@ -73,12 +73,16 @@ function roomTypeTestRule(string $name = 'Hanya untuk satu orang'): Rule
     return Rule::create(['name' => $name, 'scope' => 'kamar', 'icon' => 'user']);
 }
 
-function roomTypeTestSpecification(string $inputType = 'number'): Specification
+/**
+ * @param  array<int, string>|null  $options
+ */
+function roomTypeTestSpecification(string $inputType = 'number', ?array $options = null): Specification
 {
     return Specification::create([
         'name' => fake()->unique()->word(),
         'input_type' => $inputType,
         'unit' => $inputType === 'number' ? 'm2' : null,
+        'options' => $options,
     ]);
 }
 
@@ -205,6 +209,90 @@ it('creates an inactive room type with its first photo as primary', function () 
         ->and($photos)->toHaveCount(1)
         ->and($photos->first()->is_primary)->toBeTrue()
         ->and(Storage::disk('public')->exists($photos->first()->photo_path))->toBeTrue();
+});
+
+it('accepts a specification value from its allowed options', function () {
+    $owner = roomTypeTestOwner();
+    $kost = roomTypeTestKost($owner);
+    $facility = roomTypeTestFacility();
+    $specification = roomTypeTestSpecification('number', ['450', '900', '1300', '2200']);
+
+    $this->actingAs($owner)
+        ->post(
+            route('owner.kosts.types.store', $kost->id),
+            roomTypeTestPayload($facility, $specification, [
+                'specifications' => [$specification->id => '1300'],
+            ]),
+        )
+        ->assertRedirect(route('owner.kosts.types.index', $kost->id));
+
+    expect(RoomType::firstOrFail()->specifications()->first()->pivot->value)->toBe('1300');
+});
+
+it('rejects a specification value outside its allowed options without exposing its id', function () {
+    $owner = roomTypeTestOwner();
+    $kost = roomTypeTestKost($owner);
+    $facility = roomTypeTestFacility();
+    $specification = roomTypeTestSpecification('number', ['450', '900']);
+    $field = 'specifications.'.$specification->id;
+
+    $response = $this->actingAs($owner)->post(
+        route('owner.kosts.types.store', $kost->id),
+        roomTypeTestPayload($facility, $specification, [
+            'specifications' => [$specification->id => '1300'],
+        ]),
+    );
+
+    $response->assertSessionHasErrors([$field]);
+
+    $message = session('errors')->get($field)[0];
+
+    expect($message)->toBe('Pilihan '.$specification->name.' tidak valid.')
+        ->and($message)->not->toContain($specification->id)
+        ->and(RoomType::count())->toBe(0);
+});
+
+it('accepts ten photos per category and counts retained photos on update', function () {
+    $owner = roomTypeTestOwner();
+    $kost = roomTypeTestKost($owner);
+    $facility = roomTypeTestFacility();
+    $specification = roomTypeTestSpecification();
+
+    $kamarPhotos = array_map(
+        fn (int $index) => UploadedFile::fake()->image("kamar-{$index}.jpg", 400, 300),
+        range(1, 10),
+    );
+
+    $this->actingAs($owner)->post(
+        route('owner.kosts.types.store', $kost->id),
+        roomTypeTestPayload($facility, $specification, [
+            'photos' => [...$kamarPhotos, UploadedFile::fake()->image('mandi.jpg', 400, 300)],
+            'photo_categories' => [...array_fill(0, 10, 'kamar'), 'kamar_mandi'],
+        ]),
+    )->assertRedirect(route('owner.kosts.types.index', $kost->id));
+
+    $roomType = RoomType::firstOrFail();
+
+    expect($roomType->photos()->count())->toBe(11)
+        ->and($roomType->photos()->where('category', 'kamar')->count())->toBe(10);
+
+    $this->actingAs($owner)->put(
+        route('owner.kosts.types.update', [$kost->id, $roomType->id]),
+        roomTypeTestPayload($facility, $specification, [
+            'photos' => [UploadedFile::fake()->image('kamar-baru.jpg', 400, 300)],
+            'photo_categories' => ['kamar'],
+        ]),
+    )->assertSessionHasErrors(['photos']);
+
+    $this->actingAs($owner)->put(
+        route('owner.kosts.types.update', [$kost->id, $roomType->id]),
+        roomTypeTestPayload($facility, $specification, [
+            'photos' => [UploadedFile::fake()->image('mandi-baru.jpg', 400, 300)],
+            'photo_categories' => ['kamar_mandi'],
+        ]),
+    )->assertRedirect(route('owner.kosts.types.index', $kost->id));
+
+    expect($roomType->photos()->count())->toBe(12);
 });
 
 it('replaces pivots and removes the file of a deleted photo on update', function () {

@@ -46,9 +46,11 @@ export function RoomTypeForm({
 
         form.transform((data) => {
             const { primary_photo_id, ...rest } = data;
+            const price = Number.parseInt(data.price_per_month, 10);
 
             return {
                 ...rest,
+                price_per_month: Number.isNaN(price) ? 0 : price,
                 specifications: Object.fromEntries(
                     Object.entries(data.specifications).filter(
                         ([, value]) => value !== '',

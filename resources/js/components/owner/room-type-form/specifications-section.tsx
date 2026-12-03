@@ -6,6 +6,16 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import type { RoomTypeFormData, Specification } from './types';
 
+const numberFormat = new Intl.NumberFormat('id-ID');
+
+function optionLabel(value: string, unit: string | null): string {
+    if (unit === 'VA' && /^\d+$/.test(value)) {
+        return `${numberFormat.format(Number(value))} VA`;
+    }
+
+    return unit === null ? value : `${value} ${unit}`;
+}
+
 export function SpecificationsSection({
     form,
     specifications,
@@ -32,6 +42,15 @@ export function SpecificationsSection({
                             errors[`specifications.${specification.id}`];
                         const value =
                             form.data.specifications[specification.id] ?? '';
+                        const options = specification.options ?? [];
+                        const hasOptions = options.length > 0;
+
+                        function setValue(next: string): void {
+                            form.setData('specifications', {
+                                ...form.data.specifications,
+                                [specification.id]: next,
+                            });
+                        }
 
                         return (
                             <div className="grid gap-2" key={specification.id}>
@@ -50,11 +69,7 @@ export function SpecificationsSection({
                                         id={id}
                                         value={value}
                                         onChange={(event) =>
-                                            form.setData('specifications', {
-                                                ...form.data.specifications,
-                                                [specification.id]:
-                                                    event.target.value,
-                                            })
+                                            setValue(event.target.value)
                                         }
                                         aria-invalid={Boolean(error)}
                                         aria-describedby={
@@ -65,6 +80,29 @@ export function SpecificationsSection({
                                         <option value="">Pilih</option>
                                         <option value="1">Ya</option>
                                         <option value="0">Tidak</option>
+                                    </select>
+                                ) : hasOptions ? (
+                                    <select
+                                        id={id}
+                                        value={value}
+                                        onChange={(event) =>
+                                            setValue(event.target.value)
+                                        }
+                                        aria-invalid={Boolean(error)}
+                                        aria-describedby={
+                                            error ? `${id}-error` : undefined
+                                        }
+                                        className={fieldClass}
+                                    >
+                                        <option value="">Pilih</option>
+                                        {options.map((option) => (
+                                            <option key={option} value={option}>
+                                                {optionLabel(
+                                                    option,
+                                                    specification.unit,
+                                                )}
+                                            </option>
+                                        ))}
                                     </select>
                                 ) : (
                                     <Input
@@ -84,11 +122,7 @@ export function SpecificationsSection({
                                         maxLength={100}
                                         value={value}
                                         onChange={(event) =>
-                                            form.setData('specifications', {
-                                                ...form.data.specifications,
-                                                [specification.id]:
-                                                    event.target.value,
-                                            })
+                                            setValue(event.target.value)
                                         }
                                         aria-invalid={Boolean(error)}
                                         aria-describedby={

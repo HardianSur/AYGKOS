@@ -70,7 +70,7 @@ Nama SHALL wajib diisi dan unik di antara tipe kamar yang belum dihapus pada kos
 
 ### Requirement: Fasilitas, peraturan, dan spesifikasi tipe kamar dipilih dari master
 
-Fasilitas SHALL dipilih dari master ber-`scope` `kamar` dan peraturan khusus dari master ber-`scope` `kamar`; nilai di luar master yang ada SHALL ditolak. Nilai spesifikasi SHALL mengikuti `input_type` masternya: `number` menerima angka, `boolean` menerima benar atau salah, dan `text` menerima teks paling panjang 100 karakter.
+Fasilitas SHALL dipilih dari master ber-`scope` `kamar` dan peraturan khusus dari master ber-`scope` `kamar`; nilai di luar master yang ada SHALL ditolak. Nilai spesifikasi SHALL mengikuti `input_type` masternya: `number` menerima angka, `boolean` menerima benar atau salah, dan `text` menerima teks paling panjang 100 karakter. Bila master mengisi `options`, nilai SHALL salah satu dari daftar itu, formulir menampilkannya sebagai pilihan, dan pesan galat SHALL memakai nama spesifikasi, bukan ID.
 
 #### Scenario: Fasilitas di luar lingkup kamar ditolak
 
@@ -82,6 +82,11 @@ Fasilitas SHALL dipilih dari master ber-`scope` `kamar` dan peraturan khusus dar
 - **WHEN** nilai spesifikasi ber-`input_type` `number` diisi teks yang bukan angka
 - **THEN** permintaan ditolak dengan pesan galat pada spesifikasi tersebut
 
+#### Scenario: Nilai di luar pilihan baku ditolak
+
+- **WHEN** nilai spesifikasi yang memiliki `options` diisi di luar daftar pilihan
+- **THEN** permintaan ditolak dengan pesan galat yang menyebut nama spesifikasi, bukan ID-nya
+
 #### Scenario: Peraturan khusus boleh kosong
 
 - **WHEN** formulir dikirim tanpa memilih peraturan khusus
@@ -89,7 +94,7 @@ Fasilitas SHALL dipilih dari master ber-`scope` `kamar` dan peraturan khusus dar
 
 ### Requirement: Foto tipe kamar disimpan berkategori dengan satu foto utama
 
-Formulir tipe kamar SHALL menerima paling banyak sepuluh foto berformat JPG, PNG, atau WebP berukuran paling besar 3 MB per berkas, masing-masing berkategori `kamar` atau `kamar_mandi`. Foto pertama yang diunggah SHALL ditandai utama, dan Pemilik Kost SHALL dapat memilih foto utama lain di antara foto yang sudah tersimpan. Path berkas SHALL tersimpan pada `photos` dengan `room_type_id` menunjuk tipe kamar tersebut.
+Formulir tipe kamar SHALL menerima paling banyak sepuluh foto per kategori berformat JPG, PNG, atau WebP berukuran paling besar 3 MB per berkas, dengan kategori `kamar` atau `kamar_mandi`. Foto pertama yang diunggah SHALL ditandai utama, dan Pemilik Kost SHALL dapat memilih foto utama lain di antara foto yang sudah tersimpan. Path berkas SHALL tersimpan pada `photos` dengan `room_type_id` menunjuk tipe kamar tersebut.
 
 #### Scenario: Foto pertama menjadi utama
 
@@ -106,9 +111,14 @@ Formulir tipe kamar SHALL menerima paling banyak sepuluh foto berformat JPG, PNG
 - **WHEN** Pemilik Kost mengunggah foto berukuran 4 MB pada formulir tipe kamar
 - **THEN** permintaan ditolak dan tidak ada baris tipe kamar maupun foto tersimpan
 
-#### Scenario: Melebihi sepuluh foto ditolak
+#### Scenario: Sepuluh foto tiap kategori diterima
 
-- **WHEN** Pemilik Kost mengirim sebelas foto sekaligus pada satu tipe kamar
+- **WHEN** Pemilik Kost mengunggah sepuluh foto kamar dan sepuluh foto kamar mandi pada satu tipe kamar
+- **THEN** kedua puluh foto tersimpan dengan kategori masing-masing
+
+#### Scenario: Melebihi sepuluh foto pada satu kategori ditolak
+
+- **WHEN** Pemilik Kost mengirim sebelas foto berkategori `kamar` sekaligus, termasuk foto yang sudah tersimpan
 - **THEN** permintaan ditolak dengan pesan galat pada kolom foto
 
 #### Scenario: Hapus foto menghapus berkasnya

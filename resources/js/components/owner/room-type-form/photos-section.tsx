@@ -5,11 +5,14 @@ import InputError from '@/components/input-error';
 import { FormSection } from '@/components/owner/kost-form/form-section';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
+import { cn } from '@/lib/utils';
 import type {
     RoomTypeFormData,
     RoomTypePhoto,
     RoomTypePhotoCategory,
 } from './types';
+
+const MAX_PHOTOS_PER_CATEGORY = 10;
 
 const photoGroups: { value: RoomTypePhotoCategory; label: string }[] = [
     { value: 'kamar', label: 'Kamar' },
@@ -24,6 +27,7 @@ export function PhotosSection({
     existingPhotos?: RoomTypePhoto[];
 }) {
     const { setData } = form;
+    const [limitNotice, setLimitNotice] = useState<string | null>(null);
     const photoError =
         form.errors.photos ??
         Object.entries(form.errors).find(([key]) =>
@@ -58,14 +62,28 @@ export function PhotosSection({
     }
 
     function appendFiles(category: RoomTypePhotoCategory, files: File[]): void {
-        setData('photos', [...form.data.photos, ...files]);
+        const accepted = files.slice(0, remainingSlots(category));
+        const skipped = files.length - accepted.length;
+
+        setLimitNotice(
+            skipped > 0
+                ? `${skipped} foto tidak ditambahkan karena batas ${MAX_PHOTOS_PER_CATEGORY} foto per kategori.`
+                : null,
+        );
+
+        if (accepted.length === 0) {
+            return;
+        }
+
+        setData('photos', [...form.data.photos, ...accepted]);
         setData('photo_categories', [
             ...form.data.photo_categories,
-            ...files.map(() => category),
+            ...accepted.map(() => category),
         ]);
     }
 
     function removeFile(index: number): void {
+        setLimitNotice(null);
         setData(
             'photos',
             form.data.photos.filter((_, position) => position !== index),
@@ -87,10 +105,21 @@ export function PhotosSection({
             );
     }
 
+    function remainingSlots(category: RoomTypePhotoCategory): number {
+        const saved = retainedPhotos.filter(
+            (photo) => photo.category === category,
+        ).length;
+
+        return Math.max(
+            0,
+            MAX_PHOTOS_PER_CATEGORY - saved - newPhotosFor(category).length,
+        );
+    }
+
     return (
         <FormSection
             title="Foto tipe kamar"
-            description="Unggah foto kamar dan kamar mandi pada kolom masing-masing. Maksimal 10 foto JPG, PNG, atau WebP, masing-masing 3 MB, lalu pilih satu foto utama."
+            description="Unggah foto kamar dan kamar mandi pada kolom masing-masing. Maksimal 10 foto per kategori, berformat JPG, PNG, atau WebP dengan ukuran 3 MB per berkas, lalu pilih satu foto utama."
         >
             {existingPhotos.length > 0 && (
                 <div className="grid gap-5">
@@ -157,31 +186,52 @@ export function PhotosSection({
                 {photoGroups.map((group) => {
                     const inputId = `room-type-photos-${group.value}`;
                     const photos = newPhotosFor(group.value);
+                    const remaining = remainingSlots(group.value);
+                    const full = remaining === 0;
+                    const used = Math.min(
+                        MAX_PHOTOS_PER_CATEGORY - remaining,
+                        MAX_PHOTOS_PER_CATEGORY,
+                    );
 
                     return (
                         <div key={group.value} className="grid gap-2">
-                            <Label htmlFor={inputId} className="text-ink">
-                                Tambah foto {group.label.toLowerCase()}
-                            </Label>
+                            <div className="flex items-baseline justify-between gap-2">
+                                <Label htmlFor={inputId} className="text-ink">
+                                    Tambah foto {group.label.toLowerCase()}
+                                </Label>
+                                <span className="text-xs leading-4 text-ink-soft tabular-nums">
+                                    {used}/{MAX_PHOTOS_PER_CATEGORY} foto
+                                </span>
+                            </div>
                             <label
                                 htmlFor={inputId}
-                                className="flex min-h-24 cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-field bg-canvas px-4 py-5 text-center hover:bg-surface has-focus-visible:ring-2 has-focus-visible:ring-ink has-focus-visible:ring-offset-2 has-focus-visible:ring-offset-canvas"
+                                className={cn(
+                                    'flex min-h-24 flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-field bg-canvas px-4 py-5 text-center',
+                                    full
+                                        ? 'cursor-not-allowed opacity-70'
+                                        : 'cursor-pointer hover:bg-surface has-focus-visible:ring-2 has-focus-visible:ring-ink has-focus-visible:ring-offset-2 has-focus-visible:ring-offset-canvas',
+                                )}
                             >
                                 <ImagePlus
                                     className="size-7 text-ember-ink"
                                     aria-hidden="true"
                                 />
                                 <span className="text-sm font-medium text-ink">
-                                    Pilih foto {group.label.toLowerCase()}
+                                    {full
+                                        ? `Batas 10 foto ${group.label.toLowerCase()} tercapai`
+                                        : `Pilih foto ${group.label.toLowerCase()}`}
                                 </span>
                                 <span className="text-xs leading-4 text-ink-soft">
-                                    Boleh lebih dari satu file sekaligus.
+                                    {full
+                                        ? 'Hapus salah satu foto untuk menambah.'
+                                        : `Sisa ${remaining} foto. Boleh lebih dari satu file sekaligus.`}
                                 </span>
                                 <input
                                     id={inputId}
                                     type="file"
                                     accept="image/jpeg,image/png,image/webp"
                                     multiple
+                                    disabled={full}
                                     aria-invalid={Boolean(photoError)}
                                     aria-describedby={
                                         photoError
@@ -216,6 +266,12 @@ export function PhotosSection({
                         </div>
                     );
                 })}
+
+                {limitNotice !== null && (
+                    <p role="status" className="text-xs leading-4 text-ink">
+                        {limitNotice}
+                    </p>
+                )}
 
                 <InputError id="room-type-photos-error" message={photoError} />
             </div>

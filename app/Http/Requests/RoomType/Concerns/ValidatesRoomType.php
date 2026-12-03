@@ -5,6 +5,7 @@ namespace App\Http\Requests\RoomType\Concerns;
 use App\Models\Kost;
 use App\Models\RoomType;
 use App\Models\Specification;
+use Closure;
 use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -90,7 +91,7 @@ trait ValidatesRoomType
                 Rule::exists('rules', 'id')->where('scope', 'kamar'),
             ],
             'specifications' => ['nullable', 'array'],
-            'photos' => ['nullable', 'array', 'max:10'],
+            'photos' => ['nullable', 'array', $this->photoLimitRule($roomType)],
             'photos.*' => [
                 'required',
                 'file',
@@ -130,10 +131,43 @@ trait ValidatesRoomType
             'available_rooms.lte' => 'Kamar tersedia tidak boleh melebihi jumlah kamar.',
             'facilities.*.exists' => 'Fasilitas harus berasal dari master berlingkup kamar.',
             'rules.*.exists' => 'Peraturan harus berasal dari master berlingkup kamar.',
-            'photos.max' => 'Foto tipe kamar maksimal 10 berkas.',
             'photos.*.mimes' => 'Foto harus berformat JPG, PNG, atau WebP.',
             'photos.*.max' => 'Ukuran setiap foto maksimal 3 MB.',
+            'photo_categories.*.in' => 'Kategori foto harus kamar atau kamar mandi.',
+            'specifications.*.required' => ':attribute wajib diisi.',
+            'specifications.*.numeric' => ':attribute harus berupa angka.',
+            'specifications.*.string' => ':attribute harus berupa teks.',
+            'specifications.*.in' => 'Pilihan :attribute tidak valid.',
         ];
+    }
+
+    /**
+     * Show the specification name instead of its id in validation messages.
+     *
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        $attributes = [];
+        $specifications = $this->input('specifications');
+
+        if (! is_array($specifications)) {
+            return $attributes;
+        }
+
+        foreach (array_keys($specifications) as $id) {
+            if (! is_string($id) || ! Str::isUuid($id)) {
+                continue;
+            }
+
+            $name = Specification::query()->whereKey($id)->value('name');
+
+            if (is_string($name)) {
+                $attributes['specifications.'.$id] = $name;
+            }
+        }
+
+        return $attributes;
     }
 
     /**
@@ -141,25 +175,90 @@ trait ValidatesRoomType
      */
     private function specificationRules(string $id): array
     {
-        $inputType = Str::isUuid($id)
-            ? Specification::query()->whereKey($id)->value('input_type')
+        $specification = Str::isUuid($id)
+            ? Specification::query()->whereKey($id)->first()
             : null;
 
-        if ($inputType === 'number') {
-            return ['required', 'numeric', 'max:100'];
+        if ($specification === null) {
+            return [function (string $attribute, mixed $value, callable $fail): void {
+                $fail('Spesifikasi tidak dikenal.');
+            }];
         }
 
-        if ($inputType === 'boolean') {
+        $options = $specification->options ?? [];
+
+        if ($options !== []) {
+            return ['required', Rule::in($options)];
+        }
+
+        if ($specification->input_type === 'number') {
+            return ['required', 'numeric'];
+        }
+
+        if ($specification->input_type === 'boolean') {
             return ['required', Rule::in(['1', '0'])];
         }
 
-        if ($inputType === 'text') {
+        if ($specification->input_type === 'text') {
             return ['required', 'string', 'max:100'];
         }
 
         return [function (string $attribute, mixed $value, callable $fail): void {
             $fail('Spesifikasi tidak dikenal.');
         }];
+    }
+
+    /**
+     * Limit each photo category separately, including retained saved photos.
+     */
+    private function photoLimitRule(?RoomType $roomType): Closure
+    {
+        return function (string $attribute, mixed $value, Closure $fail) use ($roomType): void {
+            if (! is_array($value)) {
+                return;
+            }
+
+            $counts = ['kamar' => 0, 'kamar_mandi' => 0];
+
+            if ($roomType !== null) {
+                $removePhotos = $this->input('remove_photos');
+                $removedIds = is_array($removePhotos)
+                    ? array_values(array_filter($removePhotos, 'is_string'))
+                    : [];
+
+                $photos = $roomType->photos();
+
+                if ($removedIds !== []) {
+                    $photos->whereNotIn('id', $removedIds);
+                }
+
+                foreach ($photos->pluck('category') as $category) {
+                    if (is_string($category) && isset($counts[$category])) {
+                        $counts[$category]++;
+                    }
+                }
+            }
+
+            $categories = $this->input('photo_categories');
+            $categories = is_array($categories) ? $categories : [];
+
+            foreach (array_keys($value) as $index) {
+                $category = $categories[$index] ?? 'kamar';
+                $category = is_string($category) && isset($counts[$category])
+                    ? $category
+                    : 'kamar';
+
+                $counts[$category]++;
+            }
+
+            foreach ($counts as $count) {
+                if ($count > 10) {
+                    $fail('Maksimal 10 foto per kategori.');
+
+                    return;
+                }
+            }
+        };
     }
 
     private function booleanValue(mixed $value): mixed

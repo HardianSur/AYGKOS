@@ -114,9 +114,25 @@ Daftar tipe kamar menampilkan nama, harga, jumlah/tersedia, status, dan tombol u
 
 Mengikuti pola `DatabaseSeeder` sekarang: tidak idempoten. Menjalankan `db:seed` dua kali menggandakan baris; itu batas yang diterima untuk data pengembangan.
 
-### ERD naik ke V006
+### Spesifikasi dengan pilihan baku disimpan di master
 
-Indeks unik `room_types` berubah, jadi `docs/ERD/erd.md` naik versi: V006 dipindahkan ke `logs/V006-erd.md`, berkas utama menjadi V007 dengan baris constraint yang diperbarui, dan satu baris riwayat ditambahkan ke `docs/ERD/release.md`. FR tidak berubah.
+`specifications` mendapat kolom `options` (json, nullable). Bila `options` terisi, formulir menampilkan select dan validasi memakai `Rule::in($options)`; bila kosong, aturan tetap mengikuti `input_type`. Nilai tetap disimpan sebagai teks pada `room_type_specifications.value`, dan satuan ditampilkan dari `unit` (misalnya `1.300 VA`). Seeder mengisi Daya Listrik dengan `unit` `VA` dan `options` `450`, `900`, `1300`, `2200`.
+
+ID spesifikasi hanya dipakai sebagai kunci internal. Pesan galat memakai nama spesifikasi lewat `attributes()` pada trait validasi, sehingga UUID tidak pernah tampil ke pengguna.
+
+**Alternatif yang ditolak**: menulis opsi Daya Listrik di komponen frontend. Server tidak dapat menegakkan pilihan, dan master data Admin nanti tidak punya tempat menyimpan batasan nilai.
+
+### Batas foto dihitung per kategori
+
+Batas 10 foto berlaku untuk masing-masing kategori `kamar` dan `kamar_mandi`, bukan gabungan. Formulir menghitung sisa slot dari foto tersimpan yang tidak ditandai hapus ditambah unggahan baru, menolak menambahkan berkas melebihi sisa, dan menampilkan penghitung. Validasi server memakai aturan closure yang menghitung baris `photos` lama (dikurangi `remove_photos`) dan `photo_categories` kiriman, sehingga unggahan yang melewati batas ditolak walaupun UI dilewati.
+
+### Harga tampil berformat Rupiah
+
+Kolom harga memakai input teks dengan pemisah ribuan `id-ID` dan awalan `Rp`; state formulir menyimpan digit mentah. Saat dikirim, `price_per_month` diubah menjadi bilangan bulat sehingga validasi dan basis data tetap menerima integer.
+
+### ERD naik ke V008
+
+Dua perubahan skema tercatat berurutan. Indeks unik parsial `room_types` menjadi V007 (V006 dipensiunkan). Kolom `specifications.options` menjadi V008: V007 dipindahkan ke `logs/V007-erd.md`, berkas utama menjadi V008, dan satu baris riwayat ditambahkan ke `docs/ERD/release.md`. FR tidak berubah.
 
 ## Risks / Trade-offs
 

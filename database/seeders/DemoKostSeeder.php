@@ -82,12 +82,16 @@ class DemoKostSeeder extends Seeder
             $values = [];
 
             foreach ($specifications as $specification) {
+                $options = $specification->options ?? [];
+
                 $values[$specification->id] = [
-                    'value' => match ($specification->input_type) {
-                        'boolean' => '1',
-                        'number' => '12',
-                        default => 'Lengkap',
-                    },
+                    'value' => $options !== []
+                        ? $options[0]
+                        : match ($specification->input_type) {
+                            'boolean' => '1',
+                            'number' => '12',
+                            default => 'Lengkap',
+                        },
                 ];
             }
 
