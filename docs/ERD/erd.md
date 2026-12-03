@@ -1,8 +1,8 @@
 # ERD AYGKOS
 
-## Versi V006
+## Versi V007
 
-Dibuat: 01-12-2026:08:31 WIB
+Dibuat: 03-12-2026:14:47 WIB
 Dipensiunkan: -
 
 ## Daftar Entitas
@@ -98,7 +98,7 @@ Dipensiunkan: -
 |---|---|---|---|---|
 | id | uuid | PK | Tidak | |
 | kost_id | uuid | FK ke kosts.id | Tidak | |
-| name | varchar(100) | Unique per kost | Tidak | Nama tipe kamar yang diisi Pemilik Kost |
+| name | varchar(100) | Unique per kost pada baris belum dihapus | Tidak | Nama tipe kamar yang diisi Pemilik Kost; nama dari baris terhapus lunak bebas dipakai lagi |
 | price_per_month | int | | Tidak | Harga sewa per bulan (rupiah), lebih besar dari 0 |
 | total_rooms | int | | Tidak | Jumlah kamar pada tipe ini, lebih besar dari 0 |
 | available_rooms | int | | Tidak | Default 0; jumlah kamar tersedia, antara 0 dan total_rooms |
@@ -293,7 +293,7 @@ Dipensiunkan: -
 | kosts | Indeks (latitude, longitude) dan indeks status | Pencarian radius 1–10 km dan penyaringan kost tampil |
 | kosts | Check latitude antara -90 dan 90, longitude antara -180 dan 180 | Validitas koordinat |
 | kosts | Hanya kost berstatus disetujui milik pengguna dengan is_active true yang tampil kepada publik | FR-SRC-09 |
-| room_types | Unique (kost_id, name); indeks (kost_id, status); check price_per_month lebih dari 0, total_rooms lebih dari 0, available_rooms antara 0 dan total_rooms | Nama tipe tidak ganda dalam satu kost dan angka valid |
+| room_types | Indeks unik parsial (kost_id, name) where deleted_at is null; indeks (kost_id, status); check price_per_month lebih dari 0, total_rooms lebih dari 0, available_rooms antara 0 dan total_rooms | Nama tipe tidak ganda di antara baris belum dihapus pada satu kost, nama bekas tipe terhapus dapat dipakai lagi, dan angka valid |
 | photos | Check kategori bangunan/fasilitas_umum wajib room_type_id kosong, kategori kamar/kamar_mandi wajib room_type_id terisi | Keterkaitan kategori dan tipe kamar |
 | photos | Indeks unik parsial (kost_id) where is_primary and room_type_id is null; indeks unik parsial (room_type_id) where is_primary and room_type_id is not null | Paling banyak satu foto utama per kost dan per tipe kamar |
 | kost_documents | Unique (kost_id, type); check lima jenis dokumen | Satu berkas per jenis pada satu kost |

@@ -3,6 +3,7 @@ import { Building2, ImageOff, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { create, index } from '@/routes/owner/kosts';
+import { index as typeIndex } from '@/routes/owner/kosts/types';
 import type { Paginated } from '@/types/pagination';
 
 type KostStatus =
@@ -162,6 +163,14 @@ function KostCard({ kost }: { kost: Kost }) {
                         {kost.status_reason}
                     </p>
                 )}
+
+                <Link
+                    href={typeIndex.url(kost.id)}
+                    aria-label={`Kelola tipe kamar ${kost.name}`}
+                    className="mt-auto inline-flex min-h-11 items-center rounded-sm text-sm leading-[22px] font-medium text-ember-ink hover:underline focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none"
+                >
+                    Kelola tipe kamar
+                </Link>
             </div>
         </article>
     );

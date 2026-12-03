@@ -42,5 +42,7 @@ class DatabaseSeeder extends Seeder
             'email' => 'customer@example.com',
             'role_id' => Role::where('name', 'customer')->value('id'),
         ]);
+
+        $this->call(DemoKostSeeder::class);
     }
 }

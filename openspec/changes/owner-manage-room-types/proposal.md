@@ -28,10 +28,10 @@ Fitur verifikasi Admin juga belum selesai, sehingga tidak ada satu pun kost bers
 
 ## Impact
 
-- **Dokumen**: perubahan skema indeks unik menaikkan `docs/ERD/erd.md` ke **V006** (baris constraint `room_types`), disertai pemensiunan V005 ke `logs/V005-erd.md` dan satu baris riwayat di `docs/ERD/release.md`. FR tidak berubah — FR-KOS-06/07/08 sudah ada — sehingga `docs/FunctionalRequirment/functional_requirment.md` tetap **V002**.
+- **Dokumen**: perubahan skema indeks unik menaikkan `docs/ERD/erd.md` ke **V007** (baris constraint `room_types`), disertai pemensiunan V006 ke `logs/V006-erd.md` dan satu baris riwayat di `docs/ERD/release.md`. FR tidak berubah — FR-KOS-06/07/08 sudah ada — sehingga `docs/FunctionalRequirment/functional_requirment.md` tetap **V003**.
 - **Skema**: satu migrasi baru `replace_room_types_unique_name_with_partial_index`.
 - **Backend baru**: `app/Http/Controllers/Owner/RoomTypeController.php`; `app/Http/Requests/RoomType/StoreRoomTypeRequest.php` dan `UpdateRoomTypeRequest.php`; `app/Actions/RoomType/{CreateRoomType,UpdateRoomType,DeleteRoomType}.php`; `app/Policies/RoomTypePolicy.php`.
-- **Backend berubah**: `routes/web.php` (empat route di grup `role:pemilik_kost`) dan `database/seeders/DatabaseSeeder.php`. `RoomTypePolicy` ditemukan otomatis oleh konvensi nama Laravel seperti `KostPolicy`, jadi `AppServiceProvider` tidak disentuh.
+- **Backend berubah**: `routes/web.php` (tujuh route di grup `role:pemilik_kost`) dan `database/seeders/DatabaseSeeder.php`. `RoomTypePolicy` ditemukan otomatis oleh konvensi nama Laravel seperti `KostPolicy`, jadi `AppServiceProvider` tidak disentuh.
 - **Frontend baru**: `resources/js/pages/owner/kosts/types.tsx`, komponen `resources/js/components/owner/room-type-form/*`, dan tautan dari kartu kost di `resources/js/pages/owner/kosts/index.tsx`.
 - **Tes**: `tests/Feature/Owner/RoomTypeManagementTest.php` dan `tests/Feature/Schema/RoomTypeUniquenessTest.php`.
 - **Di luar cakupan**: FR-KOS-03/04/05 (ubah, nonaktifkan, hapus, ajukan ulang kost), halaman detail publik, verifikasi Admin, serta master spesifikasi Admin (FR-ADM-MST-03) yang masih memakai seeder.

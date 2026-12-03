@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\RuleController;
 use App\Http\Controllers\Auth\WhatsappVerificationController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\Owner\KostController;
+use App\Http\Controllers\Owner\RoomTypeController;
 use App\Http\Controllers\Search\KostSearchController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -53,6 +54,14 @@ Route::middleware(['auth', 'verified', 'role:pemilik_kost'])
         Route::get('kosts', [KostController::class, 'index'])->name('kosts.index');
         Route::get('kosts/create', [KostController::class, 'create'])->name('kosts.create');
         Route::post('kosts', [KostController::class, 'store'])->name('kosts.store');
+
+        Route::get('kosts/{kost}/types', [RoomTypeController::class, 'index'])->name('kosts.types.index');
+        Route::get('kosts/{kost}/types/create', [RoomTypeController::class, 'create'])->name('kosts.types.create');
+        Route::post('kosts/{kost}/types', [RoomTypeController::class, 'store'])->name('kosts.types.store');
+        Route::get('kosts/{kost}/types/{roomType}/edit', [RoomTypeController::class, 'edit'])->name('kosts.types.edit');
+        Route::put('kosts/{kost}/types/{roomType}', [RoomTypeController::class, 'update'])->name('kosts.types.update');
+        Route::patch('kosts/{kost}/types/{roomType}/status', [RoomTypeController::class, 'changeStatus'])->name('kosts.types.status');
+        Route::delete('kosts/{kost}/types/{roomType}', [RoomTypeController::class, 'destroy'])->name('kosts.types.destroy');
     });
 
 Route::middleware(['auth'])->group(function () {

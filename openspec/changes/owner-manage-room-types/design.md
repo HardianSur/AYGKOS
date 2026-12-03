@@ -116,7 +116,7 @@ Mengikuti pola `DatabaseSeeder` sekarang: tidak idempoten. Menjalankan `db:seed`
 
 ### ERD naik ke V006
 
-Indeks unik `room_types` berubah, jadi `docs/ERD/erd.md` naik versi: V005 dipindahkan ke `logs/V005-erd.md`, berkas utama menjadi V006 dengan baris constraint yang diperbarui, dan satu baris riwayat ditambahkan ke `docs/ERD/release.md`. FR tidak berubah.
+Indeks unik `room_types` berubah, jadi `docs/ERD/erd.md` naik versi: V006 dipindahkan ke `logs/V006-erd.md`, berkas utama menjadi V007 dengan baris constraint yang diperbarui, dan satu baris riwayat ditambahkan ke `docs/ERD/release.md`. FR tidak berubah.
 
 ## Risks / Trade-offs
 
