@@ -57,11 +57,11 @@ export function PhotosSection({
         }
     }
 
-    function appendFiles(files: File[]): void {
+    function appendFiles(category: RoomTypePhotoCategory, files: File[]): void {
         setData('photos', [...form.data.photos, ...files]);
         setData('photo_categories', [
             ...form.data.photo_categories,
-            ...files.map(() => 'kamar'),
+            ...files.map(() => category),
         ]);
     }
 
@@ -78,16 +78,19 @@ export function PhotosSection({
         );
     }
 
-    function categoryAt(index: number): RoomTypePhotoCategory {
-        return form.data.photo_categories[index] === 'kamar_mandi'
-            ? 'kamar_mandi'
-            : 'kamar';
+    function newPhotosFor(category: RoomTypePhotoCategory) {
+        return form.data.photos
+            .map((file, index) => ({ file, index }))
+            .filter(
+                ({ index }) =>
+                    (form.data.photo_categories[index] ?? 'kamar') === category,
+            );
     }
 
     return (
         <FormSection
             title="Foto tipe kamar"
-            description="Maksimal 10 foto JPG, PNG, atau WebP, masing-masing 3 MB. Kelompokkan foto kamar dan kamar mandi, lalu pilih satu foto utama."
+            description="Unggah foto kamar dan kamar mandi pada kolom masing-masing. Maksimal 10 foto JPG, PNG, atau WebP, masing-masing 3 MB, lalu pilih satu foto utama."
         >
             {existingPhotos.length > 0 && (
                 <div className="grid gap-5">
@@ -150,107 +153,69 @@ export function PhotosSection({
                 </div>
             )}
 
-            <div className="grid gap-2">
-                <Label htmlFor="room-type-photos" className="text-ink">
-                    Tambah foto
-                </Label>
-                <label
-                    htmlFor="room-type-photos"
-                    className="flex min-h-28 cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-field bg-canvas px-4 py-6 text-center hover:bg-surface has-focus-visible:ring-2 has-focus-visible:ring-ink has-focus-visible:ring-offset-2 has-focus-visible:ring-offset-canvas"
-                >
-                    <ImagePlus
-                        className="size-7 text-ember-ink"
-                        aria-hidden="true"
-                    />
-                    <span className="text-sm font-medium text-ink">
-                        Pilih foto
-                    </span>
-                    <span className="text-xs leading-4 text-ink-soft">
-                        Boleh lebih dari satu file sekaligus.
-                    </span>
-                    <input
-                        id="room-type-photos"
-                        type="file"
-                        accept="image/jpeg,image/png,image/webp"
-                        multiple
-                        aria-invalid={Boolean(photoError)}
-                        aria-describedby={
-                            photoError ? 'room-type-photos-error' : undefined
-                        }
-                        onChange={(event) => {
-                            appendFiles(Array.from(event.target.files ?? []));
-                            event.target.value = '';
-                        }}
-                        className="sr-only"
-                    />
-                </label>
+            <div className="grid gap-5">
+                {photoGroups.map((group) => {
+                    const inputId = `room-type-photos-${group.value}`;
+                    const photos = newPhotosFor(group.value);
 
-                {form.data.photos.length > 0 && (
-                    <div className="grid gap-4">
-                        {photoGroups.map((group) => {
-                            const photos = form.data.photos
-                                .map((file, index) => ({ file, index }))
-                                .filter(
-                                    ({ index }) =>
-                                        categoryAt(index) === group.value,
-                                );
+                    return (
+                        <div key={group.value} className="grid gap-2">
+                            <Label htmlFor={inputId} className="text-ink">
+                                Tambah foto {group.label.toLowerCase()}
+                            </Label>
+                            <label
+                                htmlFor={inputId}
+                                className="flex min-h-24 cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-field bg-canvas px-4 py-5 text-center hover:bg-surface has-focus-visible:ring-2 has-focus-visible:ring-ink has-focus-visible:ring-offset-2 has-focus-visible:ring-offset-canvas"
+                            >
+                                <ImagePlus
+                                    className="size-7 text-ember-ink"
+                                    aria-hidden="true"
+                                />
+                                <span className="text-sm font-medium text-ink">
+                                    Pilih foto {group.label.toLowerCase()}
+                                </span>
+                                <span className="text-xs leading-4 text-ink-soft">
+                                    Boleh lebih dari satu file sekaligus.
+                                </span>
+                                <input
+                                    id={inputId}
+                                    type="file"
+                                    accept="image/jpeg,image/png,image/webp"
+                                    multiple
+                                    aria-invalid={Boolean(photoError)}
+                                    aria-describedby={
+                                        photoError
+                                            ? 'room-type-photos-error'
+                                            : undefined
+                                    }
+                                    onChange={(event) => {
+                                        appendFiles(
+                                            group.value,
+                                            Array.from(
+                                                event.target.files ?? [],
+                                            ),
+                                        );
+                                        event.target.value = '';
+                                    }}
+                                    className="sr-only"
+                                />
+                            </label>
 
-                            if (photos.length === 0) {
-                                return null;
-                            }
-
-                            const headingId = `new-photos-${group.value}`;
-
-                            return (
-                                <section
-                                    key={group.value}
-                                    aria-labelledby={headingId}
-                                    className="grid gap-2"
-                                >
-                                    <h3
-                                        id={headingId}
-                                        className="text-sm font-medium text-ink"
-                                    >
-                                        Foto {group.label}{' '}
-                                        <span className="font-normal text-ink-soft">
-                                            ({photos.length})
-                                        </span>
-                                    </h3>
-                                    <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                                        {photos.map(({ file, index }) => (
-                                            <NewPhotoPreview
-                                                key={`${file.name}-${file.lastModified}`}
-                                                inputId={`category-${index}`}
-                                                file={file}
-                                                category={categoryAt(index)}
-                                                primary={
-                                                    index === fallbackNewIndex
-                                                }
-                                                onCategoryChange={(value) => {
-                                                    setData(
-                                                        'photo_categories',
-                                                        form.data.photos.map(
-                                                            (_, position) =>
-                                                                position ===
-                                                                index
-                                                                    ? value
-                                                                    : categoryAt(
-                                                                          position,
-                                                                      ),
-                                                        ),
-                                                    );
-                                                }}
-                                                onRemove={() =>
-                                                    removeFile(index)
-                                                }
-                                            />
-                                        ))}
-                                    </ul>
-                                </section>
-                            );
-                        })}
-                    </div>
-                )}
+                            {photos.length > 0 && (
+                                <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                                    {photos.map(({ file, index }) => (
+                                        <NewPhotoPreview
+                                            key={`${index}-${file.name}-${file.lastModified}`}
+                                            file={file}
+                                            primary={index === fallbackNewIndex}
+                                            onRemove={() => removeFile(index)}
+                                        />
+                                    ))}
+                                </ul>
+                            )}
+                        </div>
+                    );
+                })}
 
                 <InputError id="room-type-photos-error" message={photoError} />
             </div>
@@ -323,18 +288,12 @@ function SavedPhotoItem({
 }
 
 function NewPhotoPreview({
-    inputId,
     file,
-    category,
     primary,
-    onCategoryChange,
     onRemove,
 }: {
-    inputId: string;
     file: File;
-    category: RoomTypePhotoCategory;
     primary: boolean;
-    onCategoryChange: (value: RoomTypePhotoCategory) => void;
     onRemove: () => void;
 }) {
     const [url, setUrl] = useState<string | null>(null);
@@ -375,24 +334,6 @@ function NewPhotoPreview({
             <p className="truncate text-xs leading-4 text-ink-soft">
                 {file.name}
             </p>
-            <label htmlFor={inputId} className="text-xs font-medium text-ink">
-                Kategori
-                <select
-                    id={inputId}
-                    value={category}
-                    onChange={(event) =>
-                        onCategoryChange(
-                            event.target.value === 'kamar_mandi'
-                                ? 'kamar_mandi'
-                                : 'kamar',
-                        )
-                    }
-                    className="mt-1 h-10 w-full rounded-lg border border-field bg-surface px-2 text-sm text-ink focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
-                >
-                    <option value="kamar">Kamar</option>
-                    <option value="kamar_mandi">Kamar mandi</option>
-                </select>
-            </label>
         </li>
     );
 }
