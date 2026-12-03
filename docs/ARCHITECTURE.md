@@ -255,6 +255,7 @@ Seluruh route berada di `routes/web.php` (domain) dan `routes/settings.php` (aku
 | `POST /verify-whatsapp/resend`     | Kirim ulang kode OTP dengan pembatasan frekuensi.               |
 | `POST /kosts/{kost}/contact`       | Menyiapkan tautan WhatsApp (Tanya Kost / Ajukan Sewa) untuk Customer terautentikasi. |
 | `POST /notifications/read`         | Menandai notifikasi sudah dibaca.                               |
+| `POST /notifications/read-all`     | Menandai seluruh notifikasi milik pengguna sudah dibaca.        |
 | `GET /storage/local/{path}`        | Menyajikan berkas privat bertanda tangan (disediakan framework). |
 | `GET /up`                          | Health check.                                                   |
 
