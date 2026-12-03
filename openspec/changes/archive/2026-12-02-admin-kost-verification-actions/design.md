@@ -113,13 +113,13 @@ Alternatif: method `approve`/`reject`/`suspend` di `Admin/KostController`. Ditol
 
 | Status | Kendali |
 |---|---|
-| `menunggu_verifikasi` | tombol Setujui; tombol Tolak (membuka dialog alasan) |
+| `menunggu_verifikasi` | tombol Setujui (dialog konfirmasi); tombol Tolak (dialog alasan) |
 | `disetujui` | tombol Tangguhkan (membuka dialog alasan) |
 | lainnya | tidak ada |
 
 Alasan: spek menuntut tabel master tetap baca-saja, dan halaman detail sudah memuat seluruh konteks yang dibutuhkan Admin untuk memutuskan. Menaruh aksi di baris tabel berarti Admin dapat menolak tanpa membaca dokumen.
 
-Dialog memakai `resources/js/components/ui/dialog.tsx` yang sudah ada; tombol mengirim `router.post(route.url({ kost: id }), { reason })` dengan `onSuccess` menutup dialog. Galat validasi ditampilkan lewat `useForm().errors.reason` agar pesan dari `ValidationException` di Action (status sudah berubah) ikut tampil, karena keduanya memakai kunci `status`/`reason` pada props galat Inertia.
+Dialog memakai `resources/js/components/ui/dialog.tsx` yang sudah ada; form mengirim lewat `useForm().post(url, { reason })` dengan `onSuccess` menutup dialog. Galat validasi ditampilkan lewat `form.errors.reason` dan `form.errors.status` agar pesan dari Form Request maupun `ValidationException` di Action (status sudah berubah) ikut tampil.
 
 Ketiga aksi lewat dialog. Tolak dan Tangguhkan memakai dialog berisi kolom alasan; Setujui memakai dialog konfirmasi ringkas berisi nama kost. Alasan: persetujuan tidak dapat dibalik ke `menunggu_verifikasi`, jadi satu klik tak sengaja tidak boleh langsung menayangkan kost.
 
