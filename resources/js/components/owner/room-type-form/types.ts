@@ -17,10 +17,12 @@ export type Specification = {
     unit: string | null;
 };
 
+export type RoomTypePhotoCategory = 'kamar' | 'kamar_mandi';
+
 export type RoomTypePhoto = {
     id: string;
     url: string;
-    category: 'kamar' | 'kamar_mandi';
+    category: RoomTypePhotoCategory;
     is_primary: boolean;
 };
 

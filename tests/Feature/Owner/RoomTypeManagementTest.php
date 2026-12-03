@@ -352,7 +352,7 @@ it('does not leave a written file behind when the transaction fails', function (
         ->and(Storage::disk('public')->allFiles())->toBe([]);
 });
 
-it('rejects invalid room type payloads', function (callable $overrides, callable|string $errorField) {
+it('rejects invalid room type payloads', function (callable $overrides, string $errorField) {
     $owner = roomTypeTestOwner();
     $kost = roomTypeTestKost($owner);
     $facility = roomTypeTestFacility();
@@ -362,7 +362,7 @@ it('rejects invalid room type payloads', function (callable $overrides, callable
     roomTypeTestRoomType($kost);
     $before = RoomType::count();
     $payload = roomTypeTestPayload($facility, $specification, $overrides($facility, $specification, $unrelatedFacility));
-    $field = is_callable($errorField) ? $errorField($specification) : $errorField;
+    $field = str_replace('{specification}', $specification->id, $errorField);
 
     $this->actingAs($owner)
         ->post(route('owner.kosts.types.store', $kost->id), $payload)
@@ -388,7 +388,7 @@ it('rejects invalid room type payloads', function (callable $overrides, callable
     ],
     'text in a number specification' => [
         fn (Facility $facility, Specification $specification) => ['specifications' => [$specification->id => 'abc']],
-        fn (Specification $specification) => 'specifications.'.$specification->id,
+        'specifications.{specification}',
     ],
     'more than ten photos' => [
         fn () => ['photos' => array_map(
