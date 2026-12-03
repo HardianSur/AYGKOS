@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\FacilityController;
 use App\Http\Controllers\Admin\KostController as AdminKostController;
+use App\Http\Controllers\Admin\KostReviewController;
 use App\Http\Controllers\Admin\RuleController;
 use App\Http\Controllers\Auth\WhatsappVerificationController;
 use App\Http\Controllers\LandingController;
@@ -34,6 +35,9 @@ Route::middleware(['auth', 'verified', 'role:admin'])
 
         Route::get('kosts', [AdminKostController::class, 'index'])->name('kosts.index');
         Route::get('kosts/{kost}', [AdminKostController::class, 'show'])->name('kosts.show');
+        Route::post('kosts/{kost}/approve', [KostReviewController::class, 'approve'])->name('kosts.approve');
+        Route::post('kosts/{kost}/reject', [KostReviewController::class, 'reject'])->name('kosts.reject');
+        Route::post('kosts/{kost}/suspend', [KostReviewController::class, 'suspend'])->name('kosts.suspend');
 
         Route::get('facilities', [FacilityController::class, 'index'])->name('facilities.index');
         Route::post('facilities', [FacilityController::class, 'store'])->name('facilities.store');
