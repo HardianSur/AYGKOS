@@ -2,7 +2,7 @@
 
 ## 1. Skema
 
-- [ ] 1.1 Buat migrasi `replace_room_types_unique_name_with_partial_index` yang men-drop constraint `room_types_kost_id_name_unique` dan membuat unique index parsial `room_types (kost_id, name) where deleted_at is null`, lalu jalankan `php artisan migrate:fresh --seed` dan pastikan selesai tanpa galat
+- [x] 1.1 Buat migrasi `replace_room_types_unique_name_with_partial_index` yang men-drop constraint `room_types_kost_id_name_unique` dan membuat unique index parsial `room_types (kost_id, name) where deleted_at is null`, lalu jalankan `php artisan migrate:fresh --seed` dan pastikan selesai tanpa galat
 - [x] 1.2 Tulis `tests/Feature/Schema/RoomTypeUniquenessTest.php`: tipe kamar terhapus lunak membebaskan namanya untuk dipakai ulang, sementara nama duplikat pada baris hidup tetap ditolak basis data — jalankan `php artisan test --filter=RoomTypeUniqueness`
 - [x] 1.3 Perbarui dokumen ERD: pindahkan V006 ke `docs/ERD/logs/V006-erd.md`, naikkan `docs/ERD/erd.md` ke V007 dengan keterangan `name` tipe kamar unik per kost di antara baris belum dihapus, dan tambahkan satu baris riwayat di `docs/ERD/release.md`
 
@@ -36,7 +36,7 @@
 ## 6. Seeder
 
 - [x] 6.1 Buat `database/seeders/DemoKostSeeder.php`: satu kost `disetujui` milik `pemilik@example.com` dengan `reviewed_by` akun admin dan `reviewed_at` terisi, dua tipe kamar (satu `aktif`, satu `nonaktif`) lengkap dengan fasilitas `kamar`, peraturan `kamar`, dan nilai spesifikasi; panggil dari `DatabaseSeeder`
-- [ ] 6.2 Jalankan `php artisan migrate:fresh --seed` dan verifikasi lewat `php artisan tinker --execute` bahwa kost berstatus `disetujui` memiliki tepat dua tipe kamar dan hanya satu berstatus `aktif`
+- [x] 6.2 Jalankan `php artisan migrate:fresh --seed` dan verifikasi lewat `php artisan tinker --execute` bahwa kost berstatus `disetujui` memiliki tepat dua tipe kamar dan hanya satu berstatus `aktif`
 
 ## 7. Integrasi
 
