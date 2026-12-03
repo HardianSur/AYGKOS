@@ -2,11 +2,11 @@
 
 namespace App\Models;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Carbon;
 
 /**
  * @property string $id
@@ -15,8 +15,8 @@ use Illuminate\Support\Carbon;
  * @property string $message
  * @property string|null $reference_type
  * @property string|null $reference_id
- * @property Carbon|null $read_at
- * @property Carbon|null $created_at
+ * @property CarbonImmutable|null $read_at
+ * @property CarbonImmutable|null $created_at
  */
 #[Fillable(['user_id', 'type', 'message', 'reference_type', 'reference_id', 'read_at'])]
 class Notification extends Model
@@ -24,6 +24,18 @@ class Notification extends Model
     use HasUuids;
 
     public const UPDATED_AT = null;
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'read_at' => 'immutable_datetime',
+        ];
+    }
 
     /**
      * @return BelongsTo<User, $this>

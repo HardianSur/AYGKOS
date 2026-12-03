@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\KostReviewController;
 use App\Http\Controllers\Admin\RuleController;
 use App\Http\Controllers\Auth\WhatsappVerificationController;
 use App\Http\Controllers\LandingController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Owner\KostController;
 use App\Http\Controllers\Search\KostSearchController;
 use Illuminate\Http\Request;
@@ -25,6 +26,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
             ? to_route('home')
             : Inertia::render('dashboard');
     })->name('dashboard');
+
+    Route::get('notifications', [NotificationController::class, 'index'])
+        ->name('notifications.index');
+    Route::get('notifications/unread', [NotificationController::class, 'unread'])
+        ->name('notifications.unread');
+    Route::post('notifications/read', [NotificationController::class, 'read'])
+        ->name('notifications.read');
+    Route::post('notifications/read-all', [NotificationController::class, 'readAll'])
+        ->name('notifications.readAll');
 });
 
 Route::middleware(['auth', 'verified', 'role:admin'])

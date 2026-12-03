@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { LogOut, Settings } from 'lucide-react';
+import { Bell, LogOut, Settings } from 'lucide-react';
 import {
     DropdownMenuGroup,
     DropdownMenuItem,
@@ -8,6 +8,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { UserInfo } from '@/components/user-info';
 import { useMobileNavigation } from '@/hooks/use-mobile-navigation';
+import { index as notificationsIndex } from '@/routes/notifications';
 import { edit } from '@/routes/profile';
 import type { User } from '@/types';
 
@@ -28,6 +29,17 @@ export function UserMenuContent({ user, onRequestLogout }: Props) {
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
+                <DropdownMenuItem asChild>
+                    <Link
+                        className="block w-full cursor-pointer"
+                        href={notificationsIndex()}
+                        prefetch
+                        onClick={cleanup}
+                    >
+                        <Bell className="mr-2" />
+                        Notifikasi
+                    </Link>
+                </DropdownMenuItem>
                 <DropdownMenuItem asChild>
                     <Link
                         className="block w-full cursor-pointer"
