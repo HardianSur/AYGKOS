@@ -1,8 +1,8 @@
 # ERD AYGKOS
 
-## Versi V006
+## Versi V008
 
-Dibuat: 01-12-2026:08:31 WIB
+Dibuat: 03-12-2026:22:33 WIB
 Dipensiunkan: -
 
 ## Daftar Entitas
@@ -98,7 +98,7 @@ Dipensiunkan: -
 |---|---|---|---|---|
 | id | uuid | PK | Tidak | |
 | kost_id | uuid | FK ke kosts.id | Tidak | |
-| name | varchar(100) | Unique per kost | Tidak | Nama tipe kamar yang diisi Pemilik Kost |
+| name | varchar(100) | Unique per kost pada baris belum dihapus | Tidak | Nama tipe kamar yang diisi Pemilik Kost; nama dari baris terhapus lunak bebas dipakai lagi |
 | price_per_month | int | | Tidak | Harga sewa per bulan (rupiah), lebih besar dari 0 |
 | total_rooms | int | | Tidak | Jumlah kamar pada tipe ini, lebih besar dari 0 |
 | available_rooms | int | | Tidak | Default 0; jumlah kamar tersedia, antara 0 dan total_rooms |
@@ -169,6 +169,7 @@ Dipensiunkan: -
 | name | varchar(100) | Unique | Tidak | |
 | input_type | varchar(20) | | Tidak | boolean, number, text |
 | unit | varchar(20) | | Ya | Satuan tampil bersama nilai, misalnya m2 |
+| options | json | | Ya | Daftar nilai yang diizinkan; kosong berarti masukan bebas sesuai `input_type` |
 
 ### room_type_specifications
 
@@ -293,14 +294,14 @@ Dipensiunkan: -
 | kosts | Indeks (latitude, longitude) dan indeks status | Pencarian radius 1–10 km dan penyaringan kost tampil |
 | kosts | Check latitude antara -90 dan 90, longitude antara -180 dan 180 | Validitas koordinat |
 | kosts | Hanya kost berstatus disetujui milik pengguna dengan is_active true yang tampil kepada publik | FR-SRC-09 |
-| room_types | Unique (kost_id, name); indeks (kost_id, status); check price_per_month lebih dari 0, total_rooms lebih dari 0, available_rooms antara 0 dan total_rooms | Nama tipe tidak ganda dalam satu kost dan angka valid |
+| room_types | Indeks unik parsial (kost_id, name) where deleted_at is null; indeks (kost_id, status); check price_per_month lebih dari 0, total_rooms lebih dari 0, available_rooms antara 0 dan total_rooms | Nama tipe tidak ganda di antara baris belum dihapus pada satu kost, nama bekas tipe terhapus dapat dipakai lagi, dan angka valid |
 | photos | Check kategori bangunan/fasilitas_umum wajib room_type_id kosong, kategori kamar/kamar_mandi wajib room_type_id terisi | Keterkaitan kategori dan tipe kamar |
 | photos | Indeks unik parsial (kost_id) where is_primary and room_type_id is null; indeks unik parsial (room_type_id) where is_primary and room_type_id is not null | Paling banyak satu foto utama per kost dan per tipe kamar |
 | kost_documents | Unique (kost_id, type); check lima jenis dokumen | Satu berkas per jenis pada satu kost |
 | facilities | Unique name; check scope umum atau kamar; icon wajib nama ikon dari daftar aplikasi | Master fasilitas terkurasi |
 | rules | Unique index lower(name) tanpa membedakan kapitalisasi; icon wajib nama ikon dari daftar aplikasi; check scope kost atau kamar | Master peraturan terkurasi |
 | kost_rules, room_type_rules | Trigger menolak aturan yang scope-nya tidak sesuai tabel pivot (kost pada kost_rules, kamar pada room_type_rules) | Ruang lingkup aturan konsisten dengan tempat pemakaiannya |
-| specifications | Unique name; check input_type boolean, number, atau text | Master spesifikasi terkurasi |
+| specifications | Unique name; check input_type boolean, number, atau text; `options` berisi daftar nilai terbatas bila diisi | Master spesifikasi terkurasi, nilai tertentu dapat dibatasi pilihan bakunya |
 | kost_facilities, kost_rules, room_type_facilities, room_type_rules, room_type_specifications | Primary key komposit pasangan; foreign key master memakai restrict | Mencegah pasangan ganda dan menahan penghapusan master yang dipakai |
 | complaints | Indeks (status, category) | Penyaringan oleh Admin |
 | notifications | Indeks (user_id, read_at) | Daftar notifikasi belum dibaca |
