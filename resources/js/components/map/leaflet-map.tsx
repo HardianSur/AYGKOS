@@ -19,7 +19,9 @@ export type MapCenter = {
 type LeafletMapProps = {
     apiKey: string;
     center?: MapCenter;
+    centerMarker?: 'ring' | 'none';
     markers?: MapMarker[];
+    fitMarkers?: boolean;
     interactiveMarkers?: boolean;
     radiusKm?: number;
     onPick?: (center: MapCenter) => void;
@@ -31,6 +33,7 @@ type LeafletMapProps = {
 const DEFAULT_CENTER: MapCenter = { latitude: -2.5, longitude: 118 };
 const EMPTY_MARKERS: MapMarker[] = [];
 const OVERVIEW_ZOOM = 5;
+const DETAIL_ZOOM = 16;
 const PICK_ZOOM = 16;
 
 /**
@@ -45,7 +48,9 @@ const PICK_ZOOM = 16;
 export default function LeafletMap({
     apiKey,
     center,
+    centerMarker = 'none',
     markers = EMPTY_MARKERS,
+    fitMarkers = false,
     interactiveMarkers = true,
     radiusKm,
     onPick,
@@ -162,6 +167,12 @@ export default function LeafletMap({
             };
         }
 
+        // Peta dengan beberapa titik (mis. detail kost dan lokasi sekitarnya)
+        // dibingkai oleh effect penanda, bukan dipusatkan ke satu titik.
+        if (fitMarkers) {
+            return;
+        }
+
         const isDefaultCenter =
             latitude === DEFAULT_CENTER.latitude &&
             longitude === DEFAULT_CENTER.longitude;
@@ -170,12 +181,20 @@ export default function LeafletMap({
             ? OVERVIEW_ZOOM
             : pickable
               ? PICK_ZOOM
-              : map.getZoom();
+              : DETAIL_ZOOM;
 
         map.flyTo([latitude, longitude], zoom, {
             duration: 0.6,
         });
-    }, [latitude, longitude, pickable, radiusKm, ready, resizeTick]);
+    }, [
+        latitude,
+        longitude,
+        pickable,
+        fitMarkers,
+        radiusKm,
+        ready,
+        resizeTick,
+    ]);
 
     useEffect(() => {
         let cancelled = false;
@@ -183,8 +202,9 @@ export default function LeafletMap({
         void (async () => {
             const L = await import('leaflet');
             const overlays = overlaysRef.current;
+            const map = mapRef.current;
 
-            if (cancelled || !overlays) {
+            if (cancelled || !overlays || !map) {
                 return;
             }
 
@@ -201,13 +221,31 @@ export default function LeafletMap({
                 pin.on('click', () => onMarkerClickRef.current?.(marker.id));
             }
 
+            if (fitMarkers && radiusKm === undefined) {
+                const points: [number, number][] = markers.map((marker) => [
+                    marker.latitude,
+                    marker.longitude,
+                ]);
+
+                if (latitude !== undefined && longitude !== undefined) {
+                    points.push([latitude, longitude]);
+                }
+
+                if (points.length > 0) {
+                    map.fitBounds(L.latLngBounds(points), {
+                        padding: [40, 40],
+                        maxZoom: DETAIL_ZOOM,
+                    });
+                }
+            }
+
             if (latitude === undefined || longitude === undefined) {
                 return;
             }
 
-            if (radiusKm !== undefined) {
-                // Penanda lokasi pencarian: cincin, bukan pin kost, agar
-                // titik pusat radius tidak tertukar dengan hasil.
+            // Penanda titik utama: cincin, bukan pin, agar tidak tertukar
+            // dengan pin hasil pencarian atau tempat di sekitar.
+            if (radiusKm !== undefined || centerMarker === 'ring') {
                 L.marker([latitude, longitude], {
                     icon: L.divIcon({
                         className: '',
@@ -218,9 +256,14 @@ export default function LeafletMap({
                     interactive: false,
                     keyboard: false,
                     zIndexOffset: 1000,
-                    title: 'Lokasi pencarian',
+                    title:
+                        radiusKm === undefined
+                            ? 'Lokasi kost'
+                            : 'Lokasi pencarian',
                 }).addTo(overlays);
+            }
 
+            if (radiusKm !== undefined) {
                 L.circle([latitude, longitude], {
                     radius: radiusKm * 1000,
                     color: '#4B5563',
@@ -251,9 +294,12 @@ export default function LeafletMap({
         latitude,
         longitude,
         markers,
+        fitMarkers,
+        centerMarker,
         interactiveMarkers,
         radiusKm,
         ready,
+        resizeTick,
         pickable,
     ]);
 

@@ -12,6 +12,7 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Owner\KostController;
 use App\Http\Controllers\Owner\RoomTypeController;
 use App\Http\Controllers\Search\KostSearchController;
+use App\Http\Controllers\Search\RoomTypeDetailController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -21,6 +22,10 @@ Route::get('/', LandingController::class)->name('home');
 Route::get('kosts', [KostSearchController::class, 'index'])
     ->middleware('throttle:60,1')
     ->name('kosts.index');
+
+Route::get('kosts/{kost}/tipe/{roomType}', RoomTypeDetailController::class)
+    ->scopeBindings()
+    ->name('kosts.rooms.show');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', function (Request $request) {

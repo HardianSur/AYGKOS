@@ -22,11 +22,11 @@ Setiap tabel domain SHALL memakai kolom `id` bertipe `uuid` sebagai primary key 
 
 ### Requirement: Kebijakan timestamp ditentukan per tabel
 
-Tabel domain yang menyimpan riwayat perubahan SHALL memiliki `created_at` dan `updated_at`. Tabel yang hanya mencatat kejadian sekali tulis (`whatsapp_verifications`, `notifications`) SHALL hanya memiliki `created_at` dan SHALL NOT memiliki `updated_at`. Tabel data master tanpa riwayat (`facilities`, `rules`, `specifications`, `photos`, `kost_documents`) SHALL NOT memiliki kolom timestamp apa pun. Setiap tabel yang memiliki kolom timestamp SHALL mengisi `created_at` saat baris dibuat.
+Tabel domain yang menyimpan riwayat perubahan SHALL memiliki `created_at` dan `updated_at`. Tabel yang hanya mencatat kejadian sekali tulis (`whatsapp_verifications`, `notifications`, `favorites`) SHALL hanya memiliki `created_at` dan SHALL NOT memiliki `updated_at`. Tabel data master tanpa riwayat (`facilities`, `rules`, `specifications`, `photos`, `kost_documents`) SHALL NOT memiliki kolom timestamp apa pun. Setiap tabel yang memiliki kolom timestamp SHALL mengisi `created_at` saat baris dibuat.
 
 #### Scenario: Tabel sekali tulis tidak mengisi updated_at
 
-- **WHEN** sebuah baris `notifications` atau `whatsapp_verifications` dibuat
+- **WHEN** sebuah baris `notifications`, `whatsapp_verifications`, atau `favorites` dibuat
 - **THEN** `created_at` terisi dan tabel tersebut tidak memiliki kolom `updated_at`
 
 #### Scenario: Tabel data master tidak memiliki kolom waktu
@@ -69,8 +69,8 @@ Nama tabel domain SHALL berupa bentuk plural snake_case dari nama model, sehingg
 
 #### Scenario: Nama tabel sesuai bentuk plural model
 
-- **WHEN** model `Kost`, `RoomType`, `Facility`, `Rule`, `Specification`, `Photo`, `KostDocument`, `Complaint`, `Notification`, `WhatsappVerification`, dan `ComplaintAttachment` disimpan ke basis data
-- **THEN** masing-masing menulis ke tabel `kosts`, `room_types`, `facilities`, `rules`, `specifications`, `photos`, `kost_documents`, `complaints`, `notifications`, `whatsapp_verifications`, dan `complaint_attachments` tanpa penimpaan nama tabel
+- **WHEN** model `Kost`, `RoomType`, `Facility`, `Rule`, `Specification`, `Photo`, `KostDocument`, `Complaint`, `Notification`, `WhatsappVerification`, `ComplaintAttachment`, dan `Favorite` disimpan ke basis data
+- **THEN** masing-masing menulis ke tabel `kosts`, `room_types`, `facilities`, `rules`, `specifications`, `photos`, `kost_documents`, `complaints`, `notifications`, `whatsapp_verifications`, `complaint_attachments`, dan `favorites` tanpa penimpaan nama tabel
 
 ### Requirement: Validasi domain ditegakkan basis data melalui constraint check
 
@@ -140,7 +140,7 @@ Suite tes SHALL berjalan pada PostgreSQL, bukan SQLite. Nama basis data pengujia
 
 ### Requirement: Keunikan data domain ditegakkan basis data
 
-Basis data SHALL menolak email dan nomor WhatsApp pengguna yang sudah dipakai, nama peran, nama fasilitas, nama aturan, dan nama spesifikasi yang sudah ada, pasangan pivot yang sama, nama tipe kamar ganda dalam satu kost, serta lebih dari satu foto utama pada satu tingkat. Nomor WhatsApp kosong SHALL boleh berulang.
+Basis data SHALL menolak email dan nomor WhatsApp pengguna yang sudah dipakai, nama peran, nama fasilitas, nama aturan, dan nama spesifikasi yang sudah ada, pasangan pivot yang sama, nama tipe kamar ganda dalam satu kost, pasangan favorit Customer dan tipe kamar yang sama, serta lebih dari satu foto utama pada satu tingkat. Nomor WhatsApp kosong SHALL boleh berulang.
 
 #### Scenario: Nama tipe kamar ganda pada satu kost ditolak
 
@@ -161,6 +161,11 @@ Basis data SHALL menolak email dan nomor WhatsApp pengguna yang sudah dipakai, n
 
 - **WHEN** pasangan yang sama disimpan dua kali pada `kost_facilities`, `kost_rules`, `room_type_facilities`, `room_type_rules`, atau `room_type_specifications`
 - **THEN** basis data menolak pasangan kedua
+
+#### Scenario: Pasangan favorit ganda ditolak
+
+- **WHEN** pasangan `user_id` dan `room_type_id` yang sama disimpan dua kali pada `favorites`
+- **THEN** basis data menolak baris kedua
 
 #### Scenario: Dua foto utama pada satu kost ditolak
 

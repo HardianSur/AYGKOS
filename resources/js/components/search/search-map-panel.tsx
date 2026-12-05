@@ -1,6 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { MapPin, X } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import LeafletMap, {
     type MapCenter,
     type MapMarker,
@@ -40,12 +40,16 @@ export function SearchMapPanel({
             ? { latitude: filters.lat, longitude: filters.lng }
             : undefined;
 
-    const mapMarkers: MapMarker[] = markers.map((marker) => ({
-        id: marker.id,
-        latitude: marker.latitude,
-        longitude: marker.longitude,
-        label: `${marker.name} · ${rupiah.format(marker.price_from)}`,
-    }));
+    const mapMarkers: MapMarker[] = useMemo(
+        () =>
+            markers.map((marker) => ({
+                id: marker.id,
+                latitude: marker.latitude,
+                longitude: marker.longitude,
+                label: `${marker.name} · ${rupiah.format(marker.price_from)}`,
+            })),
+        [markers],
+    );
 
     return (
         <section
@@ -63,6 +67,9 @@ export function SearchMapPanel({
                         center={center}
                         radiusKm={center ? filters.radius : undefined}
                         markers={mapMarkers}
+                        fitMarkers={
+                            center === undefined && filters.kota !== null
+                        }
                         onMarkerClick={(id) => setSelectedId(String(id))}
                         zoomControlPosition="topright"
                         className="h-[420px] w-full rounded-xl border border-hairline lg:h-[calc(100vh-112px)] lg:max-h-[680px] lg:min-h-[520px]"
@@ -109,12 +116,18 @@ export function SearchMapPanel({
                                     </span>{' '}
                                     / bulan
                                 </p>
-                                <Link
-                                    href={selected.url}
-                                    className="w-fit rounded text-sm font-bold text-ember-ink underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-surface-raised focus-visible:outline-none"
-                                >
-                                    Lihat detail kost
-                                </Link>
+                                {selected.url === null ? (
+                                    <p className="text-sm leading-[22px] text-ink-soft">
+                                        Detail belum tersedia.
+                                    </p>
+                                ) : (
+                                    <Link
+                                        href={selected.url}
+                                        className="w-fit rounded text-sm font-bold text-ember-ink underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-surface-raised focus-visible:outline-none"
+                                    >
+                                        Lihat detail tipe kamar
+                                    </Link>
+                                )}
                             </div>
 
                             <button

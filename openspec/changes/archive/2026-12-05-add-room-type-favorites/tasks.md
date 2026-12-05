@@ -34,9 +34,9 @@ Prasyarat: M3.2 (halaman detail kost) belum ada. Grup 1-4 dan 6 dapat dikerjakan
 
 ## 5. Penanda favorit di detail kost (setelah M3.2)
 
-- [ ] 5.1 Kirim prop `is_favorited` untuk seluruh tipe kamar kost dengan satu query `pluck`; verifikasi tes jumlah query tetap satu untuk banyak tipe kamar.
-- [ ] 5.2 Pasang aksi favorit pada setiap tipe kamar di halaman detail, dengan guest diarahkan ke login dan kembali ke detail; verifikasi tes fitur redirect guest dan penanda aktif setelah favorit tersimpan.
-- [ ] 5.3 Verifikasi manual di browser: favorit dari detail muncul di daftar favorit, dan klik kedua tidak menggandakan baris.
+- [x] 5.1 Kirim `favorite_id` untuk tipe kamar yang tampil dan tipe kamar lain dengan satu query `pluck`; verifikasi tes jumlah query tetap satu untuk banyak tipe kamar.
+- [x] 5.2 Pasang aksi favorit pada setiap tipe kamar di halaman detail, dengan guest diarahkan ke login dan kembali ke detail; verifikasi tes fitur redirect guest dan penanda aktif setelah favorit tersimpan.
+- [x] 5.3 Verifikasi manual di browser: favorit dari detail muncul di daftar favorit, dan klik kedua tidak menggandakan baris.
 
 ## 6. Dokumentasi dan versi
 
@@ -50,7 +50,7 @@ Prasyarat: M3.2 (halaman detail kost) belum ada. Grup 1-4 dan 6 dapat dikerjakan
 
 - [x] 7.1 Jalankan `composer test` dan perbaiki kegagalan; verifikasi pint, phpstan level 7, dan seluruh tes lulus.
 - [x] 7.2 Jalankan `npm run check`, `npm run types:check`, dan `npm run build`; verifikasi ketiganya lulus tanpa warning.
-- [ ] 7.3 Uji manual alur end-to-end setelah M3.2: customer menambah favorit, menonaktifkan tipe lewat akun pemilik, memastikan status berubah, lalu menghapus favorit.
+- [x] 7.3 Uji manual alur end-to-end setelah M3.2: customer menambah favorit, menonaktifkan tipe lewat akun pemilik, memastikan status berubah, lalu menghapus favorit.
 
 ## Workflow follow-up
 

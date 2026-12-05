@@ -1,6 +1,8 @@
+import { Link } from '@inertiajs/react';
 import { ImageOff, MapPin } from 'lucide-react';
 import { FacilityIcon } from '@/components/facility-icon';
 import { FavoriteButton } from '@/components/favorite-button';
+import { show } from '@/routes/kosts/rooms';
 
 export type LandingKostFacility = {
     name: string;
@@ -36,8 +38,16 @@ const rupiah = new Intl.NumberFormat('id-ID', {
 export function LandingKostCard({ kost }: { kost: LandingKost }) {
     const isAvailable = kost.available_rooms > 0;
 
-    return (
-        <article className="flex h-full flex-col overflow-hidden rounded-xl border border-hairline bg-surface">
+    const detailUrl =
+        kost.favorite_room_type_id === null
+            ? null
+            : show({
+                  kost: kost.id,
+                  roomType: kost.favorite_room_type_id,
+              }).url;
+
+    const content = (
+        <article className="flex h-full flex-col overflow-hidden rounded-xl border border-hairline bg-surface transition-colors group-hover:border-ember-ink">
             <div className="relative border-b border-hairline">
                 {kost.photo_url === null ? (
                     <div className="flex aspect-[4/3] items-center justify-center bg-surface-raised text-ink-soft">
@@ -60,13 +70,6 @@ export function LandingKostCard({ kost }: { kost: LandingKost }) {
                         Baru
                     </span>
                 )}
-
-                <FavoriteButton
-                    roomTypeId={kost.favorite_room_type_id}
-                    favoriteId={kost.favorite_id}
-                    kostName={kost.name}
-                    className="absolute top-2 right-2"
-                />
             </div>
 
             <div className="flex flex-1 flex-col gap-2 p-4">
@@ -125,5 +128,28 @@ export function LandingKostCard({ kost }: { kost: LandingKost }) {
                 </span>
             </div>
         </article>
+    );
+
+    return (
+        <div className="relative h-full">
+            {detailUrl === null ? (
+                content
+            ) : (
+                <Link
+                    href={detailUrl}
+                    aria-label={`${kost.name} di ${kost.city}`}
+                    className="group block h-full rounded-xl focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none"
+                >
+                    {content}
+                </Link>
+            )}
+
+            <FavoriteButton
+                roomTypeId={kost.favorite_room_type_id}
+                favoriteId={kost.favorite_id}
+                kostName={kost.name}
+                className="absolute top-2 right-2 z-10"
+            />
+        </div>
     );
 }

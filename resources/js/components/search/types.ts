@@ -10,6 +10,7 @@ export type SearchSort = 'terdekat' | 'termurah' | 'termahal' | 'terbaru';
  */
 export type SearchFilters = {
     lokasi: string | null;
+    kota: string | null;
     lat: number | null;
     lng: number | null;
     harga_min: number | null;
@@ -45,7 +46,7 @@ export type SearchMarker = {
     latitude: number;
     longitude: number;
     price_from: number;
-    url: string;
+    url: string | null;
 };
 
 export type SearchRule = {

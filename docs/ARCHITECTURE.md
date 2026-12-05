@@ -201,8 +201,8 @@ Seluruh route berada di `routes/web.php` (domain) dan `routes/settings.php` (aku
 | No. | Nama Halaman      | Tujuan                                                                             | Route                  | Akses |
 | --- | ----------------- | ---------------------------------------------------------------------------------- | ---------------------- | ----- |
 | 1   | Beranda           | Titik masuk aplikasi, ringkasan nilai, dan pintu ke pencarian kost.                | `/`                    | Guest |
-| 2   | Pencarian Kost    | Penelusuran, pencarian lokasi dengan radius maksimum pilihan (bawaan 1 km), filter harga/tipe/ketersediaan/fasilitas, pengurutan, hasil per halaman dan pada peta. | `/kosts` | Guest, Customer |
-| 3   | Detail Kost       | Nama, alamat, lokasi pada peta, tipe, deskripsi, tipe kamar aktif berurutan (spesifikasi, fasilitas kamar, peraturan khusus, catatan), fasilitas umum, peraturan kost, galeri foto berkategori, dan nama Pemilik Kost. | `/kosts/{kost}` | Guest, Customer |
+| 2   | Pencarian Kost    | Penelusuran, pencarian lokasi dengan radius maksimum pilihan (bawaan 1 km), filter kata kunci kota/harga/tipe/ketersediaan/fasilitas, pengurutan, hasil per halaman dan pada peta. | `/kosts` | Guest, Customer |
+| 3   | Detail Tipe Kamar | Satu tipe kamar aktif pada kost publik: galeri foto berkategori, harga bulanan, kamar tersedia, spesifikasi, fasilitas kamar, aturan khusus, catatan, deskripsi dan fasilitas umum kost, aturan kost, peta, lokasi sekitar, tipe kamar lain, dan kontak WhatsApp pemilik. | `/kosts/{kost}/tipe/{roomType}` | Guest, Customer |
 | 4   | Login             | Autentikasi email dan password untuk ketiga peran.                                  | `/login`               | Guest |
 | 5   | Registrasi        | Pendaftaran Customer atau Pemilik Kost; peran Admin tidak tersedia.                 | `/register`            | Guest |
 | 6   | Lupa Password     | Permintaan tautan reset password melalui email.                                     | `/forgot-password`     | Guest |
@@ -253,7 +253,7 @@ Seluruh route berada di `routes/web.php` (domain) dan `routes/settings.php` (aku
 | `POST /logout`                     | Mengakhiri sesi lalu mengarahkan ke `/login`.                   |
 | `POST /verify-whatsapp`            | Memverifikasi kode OTP.                                         |
 | `POST /verify-whatsapp/resend`     | Kirim ulang kode OTP dengan pembatasan frekuensi.               |
-| `POST /kosts/{kost}/contact`       | Menyiapkan tautan WhatsApp (Tanya Kost / Ajukan Sewa) untuk Customer terautentikasi. |
+| `POST /kosts/{kost}/contact`       | Ditunda. Kontak WhatsApp dihitung di server pada halaman detail tipe kamar; endpoint ini belum dibuat. |
 | `POST /notifications/read`         | Menandai notifikasi sudah dibaca.                               |
 | `POST /notifications/read-all`     | Menandai seluruh notifikasi milik pengguna sudah dibaca.        |
 | `GET /storage/local/{path}`        | Menyajikan berkas privat bertanda tangan (disediakan framework). |
@@ -265,7 +265,7 @@ Seluruh route berada di `routes/web.php` (domain) dan `routes/settings.php` (aku
 | ------------------------- | -------------------------------------------------------------- |
 | `AppHeader`, `AppSidebar` | Identitas aplikasi dan navigasi sesuai peran.                   |
 | `KostCard`                | Kartu hasil pencarian: foto utama, nama, kota, tipe, harga mulai dari tipe kamar aktif termurah, jumlah kamar tersedia dari penjumlahan tipe kamar aktif. |
-| `LeafletMap`              | Peta titik hasil pencarian dan peta lokasi pada detail kost.    |
+| `LeafletMap`              | Peta titik hasil pencarian dan peta lokasi pada detail tipe kamar. |
 | `LocationAutocomplete`    | Input lokasi dengan autocomplete Geoapify.                      |
 | `KostStatusBadge`         | Label status verifikasi kost dan status tipe kamar.             |
 | `ConfirmDialog`           | Konfirmasi tindakan penting (hapus kost, nonaktifkan akun).     |
@@ -339,23 +339,26 @@ Input lokasi  -->  Geoapify Autocomplete (klien)  -->  { lat, lng }
 - Autocomplete hanya memanggil Geoapify setelah masukan diam 400 ms dan membatalkan permintaan lama (`use-debounced-value`).
 - Server menerima koordinat dan radius, menyaring kandidat dengan bounding box agar indeks komposit terpakai, lalu menghitung jarak sebenarnya dengan rumus Haversine di SQL. Tanpa PostGIS.
 - Filter harga, tipe, ketersediaan kamar, dan fasilitas diterapkan sebagai klausa tambahan pada query yang sama; pengurutan jarak hanya tersedia bila koordinat dikirim.
+- Filter `kota` mencocokkan `kosts.city` persis dan ditampilkan sebagai chip yang dapat dihapus di toolbar. Tautan kota berasal dari data kost pada halaman detail, sehingga minimal satu kost pasti cocok. Peta ikut membingkai titik hasil filter kota.
 - Ketersediaan dan harga memakai `EXISTS` pada `room_types` aktif, sehingga satu kost tetap satu baris hasil meski memiliki beberapa tipe kamar.
 - Hasil dipaginasi di server; peta menerima penanda dari seluruh hasil filter, dibatasi 200 titik pertama, dan menandai pemotongan lewat `markersTruncated`.
 
 ### 6.3 Kontak Pemilik melalui WhatsApp
 
-1. Guest yang memilih tombol Hubungi Pemilik diarahkan ke `/login` dengan URL detail kost disimpan sebagai tujuan kembali (FR-KTK-06).
-2. Customer terautentikasi mengirim `POST /kosts/{kost}/contact` dengan pilihan Tanya Kost atau Ajukan Sewa, plus tipe kamar bila Ajukan Sewa.
-3. Server memvalidasi tipe kamar berstatus `aktif` dengan `available_rooms` lebih dari nol untuk Ajukan Sewa (FR-KTK-04), menyusun teks pesan berisi nama kost, nama tipe kamar, harga sewa per bulan, dan nama Customer, lalu mengembalikan URL `https://wa.me/<nomor>?text=...`.
-4. Klien membuka URL tersebut; pesan tetap berupa draf yang dapat diubah sebelum dikirim (FR-KTK-05). Sistem tidak pernah mengirim pesan sendiri.
+1. Halaman detail tipe kamar menghitung `whatsapp_url` di server dari `kosts.owner.whatsapp_number`: karakter non-digit dibuang dan awalan `0` diubah menjadi `62`.
+2. Tautan `https://wa.me/<nomor>?text=...` berisi draf nama kost, nama tipe kamar, dan harga per bulan. Guest maupun Customer membukanya langsung di tab baru; tidak ada login, endpoint kontak, atau pencatatan di server.
+3. Bila nomor kosong, tombol diganti keterangan "Nomor belum tersedia" dan halaman tetap tampil.
+4. Pesan tetap berupa draf yang dapat diubah sebelum dikirim (FR-KTK-05). Sistem tidak pernah mengirim pesan sendiri.
+5. Ajukan Sewa dan endpoint `POST /kosts/{kost}/contact` ditunda; lihat §12.
 
 ### 6.4 Tipe Kamar, Fasilitas, dan Galeri
 
 - Tipe kamar disimpan pada `room_types` dengan status awal `nonaktif`; bagian `POST /owner/kosts/{kost}/types` mengaktifkannya setelah pemilik meninjau isinya.
 - Fasilitas dan peraturan dipilih dari master sesuai `scope`: fasilitas `umum` dan aturan `kost` pada kost, fasilitas `kamar` dan aturan `kamar` pada tipe kamar. Master yang masih dipakai ditahan oleh `restrict`, sehingga daftar pemakainya ditampilkan sebelum Admin menghapus.
 - Spesifikasi hanya melekat pada tipe kamar; nilai disimpan di `room_type_specifications.value`.
-- Galeri detail kost memakai satu tabel `photos`: kategori `bangunan` dan `fasilitas_umum` di level kost, kategori `kamar` dan `kamar_mandi` di level tipe kamar. Halaman detail hanya menampilkan foto utama; galeri penuh menampilkan sisa foto terkelompok per kategori.
+- Galeri detail tipe kamar memakai satu tabel `photos`: kategori `bangunan` dan `fasilitas_umum` di level kost, kategori `kamar` dan `kamar_mandi` di level tipe kamar. Halaman detail tipe kamar menggabungkan foto tipe kamar itu dengan foto level kost, mengurutkan foto utama lalu `sort_order`; lima foto pertama mengisi grid dan dialog menampilkan seluruh foto terkelompok per kategori.
 - Foto utama dijaga indeks unik parsial: satu per kost untuk foto level kost, satu per tipe kamar untuk foto level tipe kamar.
+- Lokasi sekitar dihitung `App\Services\NearbyPlaces` dari Geoapify Places (radius 1 km, cache 7 hari per koordinat, satu tempat terdekat per kategori, maksimal tiga). Kegagalan penyedia menghasilkan daftar kosong dan section disembunyikan. Titik kost dan lokasi sekitar ditampilkan bersama pada peta detail, dan peta membingkai semuanya.
 
 ---
 
@@ -389,7 +392,7 @@ Middleware `verified` bawaan framework hanya membaca `email_verified_at`, sehing
 
 ### 7.4 Pengarahan Setelah Login
 
-`config/fortify.php` `'home'` mengarahkan semua peran ke satu tujuan. Untuk memenuhi FR-AUT-10, implementasi `LoginResponse` (kontrak Fortify) di-override agar mengarahkan: Customer ke `/kosts`, Pemilik Kost ke `/owner/dashboard`, Admin ke `/admin/dashboard`. Guest yang teralihkan dari detail kost dikembalikan ke `redirect()->intended()`.
+`config/fortify.php` `'home'` mengarahkan semua peran ke satu tujuan. Untuk memenuhi FR-AUT-10, implementasi `LoginResponse` (kontrak Fortify) di-override agar mengarahkan: Customer ke `/kosts`, Pemilik Kost ke `/owner/dashboard`, Admin ke `/admin/dashboard`. Guest yang teralihkan dari detail tipe kamar dikembalikan ke `redirect()->intended()`.
 
 Batasan yang tidak berubah:
 
@@ -482,8 +485,11 @@ Dokumen ini menggambarkan target. Keadaan kode pada saat dokumen ditulis:
 | Peta, autocomplete, penyimpanan berkas, OTP | Primitif tersedia (komponen, `OtpSender`, `PrivateFileUrl`, `config/uploads.php`), belum tersambung ke fitur | `resources/js/components/map`, `app/Services/Otp`, `app/Support` |
 | Pengarahan login per peran (`LoginResponse`) | Belum ada                                                                                | §7.4                             |
 | Basis data pengujian PostgreSQL           | Belum; `phpunit.xml` masih SQLite `:memory:`                                                | `openspec/changes/erd-schema-and-models` |
+| Halaman detail tipe kamar, lokasi sekitar, filter kota | Selesai                                                                       | `openspec/changes/add-room-type-detail-page` |
 
 Halaman depan publik sudah terpisah dari kerangka Laravel: rute `/` ditangani `App\Http\Controllers\LandingController` dan dirender oleh `resources/js/pages/landing.tsx` tanpa `AppLayout`, dengan navbar, panel pencarian nonaktif, serta bagian kost terbaru dan lokasi populer yang hanya muncul bila datanya ada. Pengguna dengan peran Customer yang membuka `/dashboard` dialihkan ke halaman depan, sedangkan Pemilik Kost dan Admin tetap melihat dasbor.
+
+Halaman detail tipe kamar (`/kosts/{kost}/tipe/{roomType}`) dan filter `kota` dibangun lewat change `add-room-type-detail-page`. Kontak pemilik memakai tautan `wa.me` langsung tanpa login dan tanpa Ajukan Sewa. Karena itu FR-SRC-08 dan FR-KTK-02/03/04/06 yang masih menyebut detail per kost, login, dan Ajukan Sewa memerlukan revisi terpisah di luar change ini.
 
 Perubahan pada dokumen ini mengikuti aturan yang sama dengan dokumen lain di `docs/`: versi terkini pada berkas ini, versi lama beku di `docs/Architecture/logs/` bila pemilik dokumen memutuskan pengelolaan versi diterapkan.
 

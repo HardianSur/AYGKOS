@@ -150,7 +150,8 @@ test('the map stops at 200 markers and says so', function () {
 });
 
 test('each marker carries the summary the map panel needs', function () {
-    searchListedKost(['name' => 'Kost Peta'], ['price_per_month' => 750000]);
+    $kost = searchListedKost(['name' => 'Kost Peta'], ['price_per_month' => 750000]);
+    $roomType = $kost->roomTypes()->firstOrFail();
 
     $this->get(route('kosts.index'))
         ->assertOk()
@@ -160,7 +161,7 @@ test('each marker carries the summary the map panel needs', function () {
             ->has('markers.0.id')
             ->has('markers.0.latitude')
             ->has('markers.0.longitude')
-            ->has('markers.0.url'));
+            ->where('markers.0.url', route('kosts.rooms.show', [$kost, $roomType])));
 });
 
 test('each card carries rules and distance for the result card', function () {
