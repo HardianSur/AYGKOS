@@ -28,12 +28,13 @@
 | M2.2 | Pemilik Kost: pengelolaan kost dan kamar | FR-KOS-01 s.d. FR-KOS-10, FR-DSH-01 | Belum |
 | M3.1 | Admin: verifikasi dan penangguhan kost | FR-ADM-VER-01 s.d. FR-ADM-VER-03, FR-ADM-KOS-01, FR-DSH-02 | Belum |
 | M3.2 | Publik: pencarian, detail, kontak WhatsApp | FR-SRC-01 s.d. FR-SRC-09, FR-KTK-01 s.d. FR-KTK-06 | Belum |
+| M3.3 | Customer: favorit tipe kamar | FR-FAV-01 s.d. FR-FAV-05 | Sebagian |
 | M4.1 | Aduan | FR-ADU-01 s.d. FR-ADU-05 | Belum |
 | M4.2 | Notifikasi in-app | FR-NTF-01, FR-NTF-02 | Belum |
 | M4.3 | Admin: pengguna dan laporan | FR-ADM-USR-01, FR-ADM-REP-01, FR-ADM-REP-02 | Belum |
 | M5 | Pengerasan: audit otorisasi, cakupan tes, gate mutu | — | Belum |
 
-Kode FR merujuk `docs/FunctionalRequirment/functional_requirment.md` (57 FR, 12 kelompok).
+Kode FR merujuk `docs/FunctionalRequirment/functional_requirment.md` (62 FR, 13 kelompok).
 
 ---
 
@@ -248,11 +249,49 @@ Kode FR merujuk `docs/FunctionalRequirment/functional_requirment.md` (57 FR, 12 
 
 **Prasyarat:** M3 (data kost yang layak tampil).
 
+**Berikutnya:** M3.3 — favorit tipe kamar.
+
+---
+
+## 10. M3.3 — Customer: Favorit Tipe Kamar
+
+**FR:** FR-FAV-01 s.d. FR-FAV-05.
+
+**Prasyarat:** M3.2 (halaman detail kost sebagai titik masuk penanda favorit).
+
+**Deliverable**
+
+- Tabel `favorites` (`user_id`, `room_type_id`, `created_at`), model `Favorite`, relasi `User::favorites()`, `Favorite::roomType()`, dan `RoomType::favorites()` (FR-FAV-01).
+- Scope `RoomType::tampilDetail()` untuk validasi favorit: tipe aktif, kost disetujui, pemilik aktif, tanpa syarat `available_rooms`.
+- `FavoritePolicy` kepemilikan, action tambah/hapus, route `GET /favorites`, `POST /favorites/{roomType}`, `DELETE /favorites/{favorite}` pada grup `auth`, `verified`, `role:customer` (FR-FAV-01, FR-FAV-02).
+- Penyimpanan idempoten dengan unique `(user_id, room_type_id)`; hapus favorit lewat id favorit agar tipe kamar terhapus lunak tetap dapat dihapus (FR-FAV-02).
+- Halaman `customer/favorites/index`: kartu tipe kamar, konteks kost, harga terbaru, status `tersedia`/`penuh`/`tidak tersedia`, aksi hapus, paginasi 12, keadaan kosong dan galat (FR-FAV-03).
+- Status dihitung saat dibaca dari relasi `roomType` dan `kost` dengan `withTrashed()`; item `penuh` dan `tidak tersedia` tetap tampil (FR-FAV-03).
+- Ikon favorit pada kartu kost landing dan pencarian: Customer menyimpan tipe kamar aktif termurah dari kartu, Guest melihat dialog login, dan peran lain tidak melihat aksi (FR-FAV-04).
+- Navbar publik tiga menu (Beranda, Cari Kost, Favorit) yang tampil di desktop dan layar kecil; Guest yang memilih Favorit diarahkan ke login lalu kembali ke daftar favorit (FR-FAV-05).
+- Daftar favorit dapat disaring per tipe kost, menghapus beberapa item sekaligus lewat checkbox, dan menautkan WhatsApp pemilik dengan pesan awal (FR-FAV-02, FR-FAV-03).
+- Penanda favorit pada halaman detail kost dengan satu query `pluck` untuk seluruh tipe kamar setelah M3.2 tersedia.
+
+**Exit criteria**
+
+- [ ] Guest dan peran selain Customer ditolak pada semua route favorit.
+- [ ] Tipe nonaktif, kost nonpublik, pemilik nonaktif, dan relasi terhapus lunak tidak dapat difavoritkan.
+- [ ] Menyimpan favorit yang sama dua kali tetap satu baris.
+- [ ] Favorit bertahan saat tipe kamar, kost, atau pemilik berubah status; status ikut berubah saat dibaca.
+- [ ] Customer hanya dapat menghapus favoritnya sendiri, termasuk item `tidak tersedia`.
+- [ ] Daftar menampilkan ketiga status dan tidak menambah query per baris.
+- [ ] Guest yang memilih ikon favorit pada kartu melihat dialog login dan tidak ada favorit tersimpan.
+- [ ] Customer dapat menyimpan dan menghapus favorit tipe kamar termurah dari kartu tanpa menggandakan baris.
+- [ ] Navbar publik hanya menampilkan Beranda, Cari Kost, dan Favorit pada desktop maupun layar kecil.
+- [ ] Guest yang memilih Favorit dari navbar kembali ke daftar favorit setelah login.
+- [ ] Customer dapat menyaring favorit per tipe kost dan menghapus beberapa favorit sekaligus.
+- [ ] Tombol WhatsApp pada favorit membuka `wa.me` dengan pesan awal berisi tipe kamar dan nama kost.
+
 **Berikutnya:** M4.1 — aduan.
 
 ---
 
-## 10. M4.1 — Aduan
+## 11. M4.1 — Aduan
 
 **FR:** FR-ADU-01 s.d. FR-ADU-05.
 
@@ -279,7 +318,7 @@ Kode FR merujuk `docs/FunctionalRequirment/functional_requirment.md` (57 FR, 12 
 
 ---
 
-## 11. M4.2 — Notifikasi In-App
+## 12. M4.2 — Notifikasi In-App
 
 **FR:** FR-NTF-01, FR-NTF-02.
 
@@ -300,7 +339,7 @@ Kode FR merujuk `docs/FunctionalRequirment/functional_requirment.md` (57 FR, 12 
 
 ---
 
-## 12. M4.3 — Admin: Pengguna dan Laporan
+## 13. M4.3 — Admin: Pengguna dan Laporan
 
 **FR:** FR-ADM-USR-01, FR-ADM-REP-01, FR-ADM-REP-02.
 
@@ -324,7 +363,7 @@ Kode FR merujuk `docs/FunctionalRequirment/functional_requirment.md` (57 FR, 12 
 
 ---
 
-## 13. M5 — Pengerasan
+## 14. M5 — Pengerasan
 
 **Deliverable**
 
@@ -345,7 +384,7 @@ Kode FR merujuk `docs/FunctionalRequirment/functional_requirment.md` (57 FR, 12 
 
 ---
 
-## 14. Ketergantungan Antar Fase
+## 15. Ketergantungan Antar Fase
 
 ```text
 M0 Foundation (Sebagian)
@@ -355,7 +394,8 @@ M0 Foundation (Sebagian)
           -> M2.2 Kost dan Kamar
               -> M3.1 Verifikasi Admin
                   -> M3.2 Pencarian, Detail, Kontak
-                      -> M4.1 Aduan
+                      -> M3.3 Favorit Tipe Kamar
+                          -> M4.1 Aduan
                           -> M4.2 Notifikasi
                               -> M4.3 Pengguna dan Laporan
                                   -> M5 Pengerasan
@@ -365,7 +405,7 @@ M3 dan M4 dapat berjalan paralel setelah M1 dan M2 selesai. M8 dapat dikerjakan 
 
 ---
 
-## 15. Referensi
+## 16. Referensi
 
 - `docs/OVERVIEW.md`
 - `docs/ARCHITECTURE.md`

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Search;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Search\SearchKostsRequest;
 use App\Models\Facility;
+use App\Models\Favorite;
 use App\Models\Kost;
 use App\Models\Photo;
 use App\Models\Rule;
@@ -66,6 +67,7 @@ class KostSearchController extends Controller
             ->addSelect([
                 'min_price' => $aggregates['min_price'],
                 'available_rooms' => $aggregates['available_rooms'],
+                'favorite_room_type_id' => $aggregates['cheapest_id'],
             ])
             ->with([
                 'photos' => fn ($query) => $query->where('is_primary', true),
@@ -73,8 +75,19 @@ class KostSearchController extends Controller
                 'kostRules' => fn ($query) => $query->orderBy('rules.name'),
             ])
             ->paginate(self::PER_PAGE)
-            ->withQueryString()
-            ->through(fn (Kost $kost): array => $this->card($kost, $coordinates));
+            ->withQueryString();
+
+        /** @var array<int, string> $roomTypeIds */
+        $roomTypeIds = $kosts->getCollection()
+            ->pluck('favorite_room_type_id')
+            ->filter()
+            ->values()
+            ->all();
+        $favoriteIds = Favorite::idsByRoomType($request->user(), $roomTypeIds);
+
+        $kosts = $kosts->through(
+            fn (Kost $kost): array => $this->card($kost, $coordinates, $favoriteIds),
+        );
 
         $markerRows = (clone $base)
             ->select(['kosts.id', 'kosts.name', 'kosts.latitude', 'kosts.longitude'])
@@ -247,10 +260,14 @@ class KostSearchController extends Controller
      * Bentuk kartu hasil pencarian.
      *
      * @param  array{latitude: float, longitude: float}|null  $coordinates
+     * @param  array<string, string>  $favoriteIds
      * @return array<string, mixed>
      */
-    private function card(Kost $kost, ?array $coordinates): array
+    private function card(Kost $kost, ?array $coordinates, array $favoriteIds): array
     {
+        $favoriteRoomTypeId = $kost->getAttribute('favorite_room_type_id');
+        $favoriteRoomTypeId = is_string($favoriteRoomTypeId) ? $favoriteRoomTypeId : null;
+
         return [
             'id' => $kost->id,
             'name' => $kost->name,
@@ -259,6 +276,10 @@ class KostSearchController extends Controller
             'photo_url' => $this->primaryPhotoUrl($kost),
             'price_from' => (int) $kost->getAttribute('min_price'),
             'available_rooms' => (int) $kost->getAttribute('available_rooms'),
+            'favorite_room_type_id' => $favoriteRoomTypeId,
+            'favorite_id' => $favoriteRoomTypeId === null
+                ? null
+                : ($favoriteIds[$favoriteRoomTypeId] ?? null),
             'is_new' => $kost->created_at?->gte(now()->subDays(self::NEW_FOR_DAYS)) ?? false,
             'facilities' => $kost->facilities
                 ->take(4)

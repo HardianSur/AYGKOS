@@ -21,6 +21,7 @@ import { Button } from '@/components/ui/button';
 import { useAppearance } from '@/hooks/use-appearance';
 import { cn } from '@/lib/utils';
 import { dashboard, home, login, register } from '@/routes';
+import { index as favorites } from '@/routes/favorites';
 import { index } from '@/routes/kosts';
 import type { User } from '@/types';
 
@@ -47,14 +48,7 @@ export function LandingBrand() {
     );
 }
 
-export function LandingNavbar({
-    showRecommendations,
-    sectionLinksToHome = false,
-}: {
-    showRecommendations: boolean;
-    // Di halaman lain, bagian-bagian itu tidak ada: tautan harus kembali ke beranda.
-    sectionLinksToHome?: boolean;
-}) {
+export function LandingNavbar() {
     const { auth } = usePage().props;
     const user: User | null = auth.user ?? null;
     const { resolvedAppearance, updateAppearance } = useAppearance();
@@ -65,19 +59,13 @@ export function LandingNavbar({
     const canSeeDashboard =
         user?.role === 'pemilik_kost' || user?.role === 'admin';
 
-    // Hanya bagian yang benar-benar dirender yang mendapat tautan (tanpa tujuan mati).
-    const sectionLink = (hash: string, label: string): LandingNavLink =>
-        sectionLinksToHome
-            ? { to: `${home.url()}#${hash}`, label }
-            : { href: `#${hash}`, label };
-
     const navLinks: LandingNavLink[] = [
-        sectionLink('beranda', 'Beranda'),
+        { to: home.url(), label: 'Beranda' },
         { to: index.url(), label: 'Cari Kost' },
-        ...(showRecommendations
-            ? [sectionLink('rekomendasi', 'Rekomendasi')]
+        // Favorit hanya untuk Guest (diarahkan login) dan Customer.
+        ...(user === null || user.role === 'customer'
+            ? [{ to: favorites.url(), label: 'Favorit' }]
             : []),
-        sectionLink('lokasi-populer', 'Lokasi'),
     ];
 
     return (
@@ -205,6 +193,13 @@ export function LandingNavbar({
                         </>
                     )}
                 </nav>
+            </div>
+
+            <div className="border-t border-hairline md:hidden">
+                <LandingNavLinks
+                    links={navLinks}
+                    className="mx-auto flex w-full max-w-[1200px] justify-center px-4"
+                />
             </div>
         </header>
     );

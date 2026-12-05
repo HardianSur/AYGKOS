@@ -77,7 +77,7 @@ class Kost extends Model
      * sebagai subquery (`where`, `orderBy`, `addSelect`), jadi satu definisi
      * cukup.
      *
-     * @return array{min_price: Closure(QueryBuilder): QueryBuilder, available_rooms: Closure(QueryBuilder): QueryBuilder}
+     * @return array{min_price: Closure(QueryBuilder): QueryBuilder, available_rooms: Closure(QueryBuilder): QueryBuilder, cheapest_id: Closure(QueryBuilder): QueryBuilder}
      */
     public static function activeRoomTypeAggregates(): array
     {
@@ -92,6 +92,13 @@ class Kost extends Model
                 ->selectRaw('min(room_types.price_per_month)'),
             'available_rooms' => fn (QueryBuilder $query): QueryBuilder => $aktif($query)
                 ->selectRaw('coalesce(sum(room_types.available_rooms), 0)'),
+            // Tipe kamar yang harganya tampil sebagai "mulai" pada kartu; aksi
+            // favorit di kartu menyimpan tipe ini karena favorit milik tipe kamar.
+            'cheapest_id' => fn (QueryBuilder $query): QueryBuilder => $aktif($query)
+                ->select('room_types.id')
+                ->orderBy('room_types.price_per_month')
+                ->orderBy('room_types.id')
+                ->limit(1),
         ];
     }
 
