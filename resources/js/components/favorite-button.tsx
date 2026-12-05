@@ -19,11 +19,14 @@ export function FavoriteButton({
     favoriteId,
     kostName,
     className,
+    loginRedirect,
 }: {
     roomTypeId: string | null;
     favoriteId: string | null;
     kostName: string;
     className?: string;
+    // Bila diisi, Guest diarahkan ke login lalu kembali ke path ini.
+    loginRedirect?: string;
 }) {
     const user = usePage().props.auth.user ?? null;
     const [loginOpen, setLoginOpen] = useState(false);
@@ -41,6 +44,12 @@ export function FavoriteButton({
         }
 
         if (user === null) {
+            if (loginRedirect !== undefined) {
+                router.visit(login.url({ query: { redirect: loginRedirect } }));
+
+                return;
+            }
+
             setLoginOpen(true);
 
             return;

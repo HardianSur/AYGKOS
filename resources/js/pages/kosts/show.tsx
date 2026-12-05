@@ -1,6 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
 import { CheckCircle, ChevronRight, MapPin } from 'lucide-react';
 import { FacilityIcon } from '@/components/facility-icon';
+import { FavoriteButton } from '@/components/favorite-button';
 import {
     DetailGallery,
     type GalleryPhoto,
@@ -63,6 +64,7 @@ type Props = {
         facilities: Facility[];
         rules: NamedRule[];
     };
+    favorite_id: string | null;
     owner: {
         name: string;
     };
@@ -72,6 +74,7 @@ type Props = {
     whatsappUrl: string | null;
     nearbyPlaces: NearbyPlace[];
     geoapifyKey: string | null;
+    loginRedirect: string;
 };
 
 const typeLabels: Record<Props['kost']['type'], string> = {
@@ -99,6 +102,7 @@ function specificationValue(specification: Specification): string {
 export default function KostRoomTypeShow({
     kost,
     roomType,
+    favorite_id,
     owner,
     photos,
     overlayIndex,
@@ -106,6 +110,7 @@ export default function KostRoomTypeShow({
     whatsappUrl,
     nearbyPlaces,
     geoapifyKey,
+    loginRedirect,
 }: Props) {
     const isAvailable = roomType.available_rooms > 0;
 
@@ -206,13 +211,23 @@ export default function KostRoomTypeShow({
                                 </span>
                             </div>
 
-                            <div className="flex flex-col gap-1">
-                                <h1 className="text-[28px] leading-9 font-extrabold text-ink lg:text-[32px]">
-                                    {roomType.name}
-                                </h1>
-                                <p className="text-lg leading-7 font-medium text-ink-soft">
-                                    {kost.name}
-                                </p>
+                            <div className="flex items-start justify-between gap-3">
+                                <div className="flex min-w-0 flex-col gap-1">
+                                    <h1 className="text-[28px] leading-9 font-extrabold text-ink lg:text-[32px]">
+                                        {roomType.name}
+                                    </h1>
+                                    <p className="text-lg leading-7 font-medium text-ink-soft">
+                                        {kost.name}
+                                    </p>
+                                </div>
+
+                                <FavoriteButton
+                                    roomTypeId={roomType.id}
+                                    favoriteId={favorite_id}
+                                    kostName={`${roomType.name} di ${kost.name}`}
+                                    loginRedirect={loginRedirect}
+                                    className="mt-1 shrink-0"
+                                />
                             </div>
 
                             <p className="flex items-start gap-2 text-sm leading-[22px] text-ink-soft">
@@ -526,6 +541,7 @@ export default function KostRoomTypeShow({
                     kostId={kost.id}
                     kostName={kost.name}
                     roomTypes={otherRoomTypes}
+                    loginRedirect={loginRedirect}
                 />
             </main>
 

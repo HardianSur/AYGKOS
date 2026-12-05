@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { ImageOff, MapPin } from 'lucide-react';
+import { FavoriteButton } from '@/components/favorite-button';
 import { show } from '@/routes/kosts/rooms';
 
 export type OtherRoomType = {
@@ -8,6 +9,7 @@ export type OtherRoomType = {
     price_per_month: number;
     available_rooms: number;
     photo_url: string | null;
+    favorite_id: string | null;
 };
 
 const rupiah = new Intl.NumberFormat('id-ID', {
@@ -27,10 +29,12 @@ export function OtherRoomTypes({
     kostId,
     kostName,
     roomTypes,
+    loginRedirect,
 }: {
     kostId: string;
     kostName: string;
     roomTypes: OtherRoomType[];
+    loginRedirect: string;
 }) {
     if (roomTypes.length === 0) {
         return null;
@@ -50,7 +54,7 @@ export function OtherRoomTypes({
 
             <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {roomTypes.map((roomType) => (
-                    <li key={roomType.id}>
+                    <li key={roomType.id} className="relative">
                         <Link
                             href={
                                 show({
@@ -118,6 +122,14 @@ export function OtherRoomTypes({
                                 </div>
                             </div>
                         </Link>
+
+                        <FavoriteButton
+                            roomTypeId={roomType.id}
+                            favoriteId={roomType.favorite_id}
+                            kostName={`${roomType.name} di ${kostName}`}
+                            loginRedirect={loginRedirect}
+                            className="absolute top-2 right-2 z-10"
+                        />
                     </li>
                 ))}
             </ul>

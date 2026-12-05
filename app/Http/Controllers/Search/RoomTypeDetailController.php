@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Search;
 
 use App\Http\Controllers\Controller;
 use App\Models\Facility;
+use App\Models\Favorite;
 use App\Models\Kost;
 use App\Models\Photo;
 use App\Models\RoomType;
@@ -12,6 +13,7 @@ use App\Models\Specification;
 use App\Models\User;
 use App\Services\NearbyPlaces;
 use Illuminate\Database\Eloquent\Relations\Pivot;
+use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
@@ -26,6 +28,7 @@ class RoomTypeDetailController extends Controller
         Kost $kost,
         RoomType $roomType,
         NearbyPlaces $nearbyPlaces,
+        Request $request,
     ): Response {
         $roomType = RoomType::query()
             ->tampilDetail()
@@ -48,6 +51,14 @@ class RoomTypeDetailController extends Controller
         $kostPhotos = $kost->photos()->whereNull('room_type_id')->get();
 
         $photos = $this->pagePhotos($roomType, $kostPhotos);
+
+        $otherRoomTypes = $this->otherRoomTypes($kost, $roomType);
+
+        /** @var array<int, string> $roomTypeIds */
+        $roomTypeIds = $otherRoomTypes->pluck('id')->push($roomType->id)->values()->all();
+
+        // Satu query favorit untuk semua tipe kamar yang tampil di halaman.
+        $favoriteIds = Favorite::idsByRoomType($request->user(), $roomTypeIds);
 
         return Inertia::render('kosts/show', [
             'kost' => [
@@ -73,13 +84,15 @@ class RoomTypeDetailController extends Controller
                 'facilities' => $this->facilityOptions($roomType->facilities),
                 'rules' => $this->ruleOptions($roomType->rules),
             ],
+            'favorite_id' => $favoriteIds[$roomType->id] ?? null,
             'owner' => [
                 'name' => $owner->name,
             ],
             'photos' => $photos,
             'overlayIndex' => min(4, count($photos) - 1),
-            'otherRoomTypes' => $this->otherRoomTypes($kost, $roomType, $kostPhotos),
+            'otherRoomTypes' => $this->serializeOtherRoomTypes($otherRoomTypes, $favoriteIds, $kostPhotos),
             'whatsappUrl' => $this->whatsappUrl($roomType, $kost, $owner),
+            'loginRedirect' => $request->getRequestUri(),
             'nearbyPlaces' => $nearbyPlaces->forCoordinates(
                 (float) $kost->latitude,
                 (float) $kost->longitude,
@@ -112,24 +125,39 @@ class RoomTypeDetailController extends Controller
     /**
      * Tipe kamar aktif lain pada kost yang sama.
      *
-     * @param  Collection<int, Photo>  $kostPhotos
-     * @return array<int, array<string, mixed>>
+     * @return Collection<int, RoomType>
      */
-    private function otherRoomTypes(Kost $kost, RoomType $current, Collection $kostPhotos): array
+    private function otherRoomTypes(Kost $kost, RoomType $current): Collection
     {
-        $primary = $kostPhotos->firstWhere('is_primary', true);
-        $fallbackUrl = $primary instanceof Photo
-            ? Storage::disk('public')->url($primary->photo_path)
-            : null;
-
         return $kost->roomTypes()
             ->tampilDetail()
             ->whereKeyNot($current->getKey())
             ->with(['photos' => fn ($query) => $query->where('is_primary', true)])
             ->orderBy('price_per_month')
             ->orderBy('id')
-            ->get()
-            ->map(function (RoomType $roomType) use ($fallbackUrl): array {
+            ->get();
+    }
+
+    /**
+     * Bentuk kartu tipe kamar lain, termasuk favorit milik pengguna.
+     *
+     * @param  Collection<int, RoomType>  $roomTypes
+     * @param  array<string, string>  $favoriteIds
+     * @param  Collection<int, Photo>  $kostPhotos
+     * @return array<int, array<string, mixed>>
+     */
+    private function serializeOtherRoomTypes(
+        Collection $roomTypes,
+        array $favoriteIds,
+        Collection $kostPhotos,
+    ): array {
+        $primary = $kostPhotos->firstWhere('is_primary', true);
+        $fallbackUrl = $primary instanceof Photo
+            ? Storage::disk('public')->url($primary->photo_path)
+            : null;
+
+        return $roomTypes
+            ->map(function (RoomType $roomType) use ($fallbackUrl, $favoriteIds): array {
                 $photo = $roomType->photos->firstWhere('is_primary', true);
 
                 return [
@@ -140,6 +168,7 @@ class RoomTypeDetailController extends Controller
                     'photo_url' => $photo instanceof Photo
                         ? Storage::disk('public')->url($photo->photo_path)
                         : $fallbackUrl,
+                    'favorite_id' => $favoriteIds[$roomType->id] ?? null,
                 ];
             })
             ->values()

@@ -16,6 +16,7 @@ import { request } from '@/routes/password';
 type Props = {
     status?: string;
     canResetPassword: boolean;
+    redirect?: string | null;
 };
 
 const fieldClass =
@@ -24,7 +25,7 @@ const fieldClass =
 const linkClass =
     'rounded-sm font-semibold text-ink underline decoration-ember decoration-2 underline-offset-4 focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-surface focus-visible:outline-none';
 
-export default function Login({ status, canResetPassword }: Props) {
+export default function Login({ status, canResetPassword, redirect }: Props) {
     return (
         <>
             <Head title="Masuk" />
@@ -45,6 +46,14 @@ export default function Login({ status, canResetPassword }: Props) {
             >
                 {({ processing, errors }) => (
                     <>
+                        {redirect && (
+                            <input
+                                type="hidden"
+                                name="redirect"
+                                value={redirect}
+                            />
+                        )}
+
                         <div className="grid gap-2">
                             <Label htmlFor="email" className="text-ink">
                                 Email

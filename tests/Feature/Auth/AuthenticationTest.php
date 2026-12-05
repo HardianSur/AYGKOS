@@ -24,6 +24,32 @@ test('users can authenticate using the login screen', function () {
     $response->assertRedirect(route('dashboard', absolute: false));
 });
 
+test('login returns to a safe redirect path', function () {
+    $user = User::factory()->create();
+
+    $response = $this->post(route('login.store'), [
+        'email' => $user->email,
+        'password' => 'password',
+        'redirect' => '/kosts/abc/tipe/def',
+    ]);
+
+    $this->assertAuthenticated();
+    $response->assertRedirect('/kosts/abc/tipe/def');
+});
+
+test('login ignores an external redirect target', function (string $target) {
+    $user = User::factory()->create();
+
+    $response = $this->post(route('login.store'), [
+        'email' => $user->email,
+        'password' => 'password',
+        'redirect' => $target,
+    ]);
+
+    $this->assertAuthenticated();
+    $response->assertRedirect(route('dashboard', absolute: false));
+})->with(['https://evil.test', '//evil.test', '/\\evil.test']);
+
 test('users can not authenticate with invalid password', function () {
     $user = User::factory()->create();
 
