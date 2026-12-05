@@ -269,44 +269,6 @@ Setiap hasil pencarian SHALL berupa satu kartu per kost, bukan per tipe kamar. K
 - **WHEN** pengguna memfilter rentang harga 500000 sampai 1000000 dan sebuah kost memiliki tipe aktif berharga 500000 dan 1200000
 - **THEN** kost tersebut muncul pada hasil dengan harga mulai 500000
 
-### Requirement: Halaman detail kost menampilkan tipe kamar berurutan
-
-Halaman detail kost SHALL menampilkan tipe kamar aktif secara berurutan, masing-masing memuat spesifikasi, fasilitas kamar, peraturan khusus bila ada, catatan Pemilik bila ada, dan tautan ke tipe kamar lain pada kost yang sama. Setelah seluruh tipe kamar, halaman SHALL menampilkan fasilitas umum dan peraturan kost.
-
-#### Scenario: Tipe kamar lain dapat dijangkau
-
-- **WHEN** pengguna membuka detail sebuah kost dengan tiga tipe kamar aktif
-- **THEN** setiap bagian tipe kamar memuat tautan ke dua tipe kamar lainnya pada halaman yang sama
-
-#### Scenario: Fasilitas umum dan peraturan kost tampil sekali
-
-- **WHEN** halaman detail kost ditampilkan
-- **THEN** fasilitas umum dan peraturan kost muncul satu kali setelah seluruh bagian tipe kamar
-
-#### Scenario: Galeri penuh baru tampil setelah dipilih
-
-- **WHEN** pengguna membuka halaman detail kost
-- **THEN** halaman menampilkan foto utama saja, dan seluruh foto per kategori baru tampil setelah pengguna memilih untuk melihat semua foto
-
-#### Scenario: Foto dikelompokkan per kategori pada galeri penuh
-
-- **WHEN** pengguna membuka galeri penuh sebuah kost
-- **THEN** foto ditampilkan terkelompok sebagai bangunan, kamar, kamar mandi, dan fasilitas umum, dan kelompok tanpa foto tidak ditampilkan
-
-### Requirement: Ajukan Sewa merujuk tipe kamar yang tersedia
-
-Pilihan Ajukan Sewa pada kontak WhatsApp SHALL hanya tersedia untuk tipe kamar aktif dengan `available_rooms` lebih besar dari nol. Draf pesan SHALL memuat nama kost, nama tipe kamar, harga sewa per bulan, dan nama lengkap Customer.
-
-#### Scenario: Tipe kamar penuh tidak menawarkan Ajukan Sewa
-
-- **WHEN** seluruh tipe kamar aktif sebuah kost memiliki `available_rooms` nol
-- **THEN** halaman detail tidak menawarkan pilihan Ajukan Sewa
-
-#### Scenario: Draf pesan memuat nama tipe kamar
-
-- **WHEN** Customer memilih Ajukan Sewa pada tipe kamar bernama "AC"
-- **THEN** draf pesan WhatsApp memuat nama kost, "AC", harga sewa per bulan, dan nama lengkap Customer
-
 ### Requirement: Status verifikasi kost hanya berpindah lewat jalur yang sah
 
 Perubahan `kosts.status` SHALL hanya terjadi lewat transisi berikut: `menunggu_verifikasi` menjadi `disetujui`, `menunggu_verifikasi` menjadi `ditolak`, dan `disetujui` menjadi `ditangguhkan`. Setiap transisi SHALL mencatat `reviewed_by` dan `reviewed_at`. Transisi lain, termasuk mengembalikan `ditangguhkan` menjadi aktif oleh Pemilik Kost, SHALL ditolak.
@@ -344,3 +306,126 @@ Kost yang disetujui SHALL tidak menyimpan alasan penolakan atau penangguhan lama
 
 - **WHEN** kost yang pernah ditolak dengan alasan kemudian disetujui Admin
 - **THEN** `status_reason` pada kost tersebut kosong dan statusnya `disetujui`
+
+### Requirement: Halaman detail menampilkan satu tipe kamar
+
+Halaman `GET /kosts/{kost}/tipe/{roomType}` SHALL menampilkan nama kost, nama tipe kamar, harga per bulan, jumlah kamar tersedia, spesifikasi kamar, fasilitas kamar, aturan khusus, dan catatan Pemilik. Harga SHALL ditampilkan sebagai harga per bulan tanpa pilihan periode pembayaran.
+
+#### Scenario: Tipe kamar tampil lengkap
+
+- **WHEN** pengguna membuka detail tipe kamar aktif yang memiliki spesifikasi, fasilitas, aturan khusus, dan catatan
+- **THEN** halaman menampilkan seluruh data tersebut beserta harga per bulan dan jumlah kamar tersedia
+
+#### Scenario: Tipe kamar tanpa aturan khusus
+
+- **WHEN** tipe kamar aktif tidak memiliki aturan khusus atau catatan
+- **THEN** bagian tersebut tidak dirender dan bagian lain tetap tampil
+
+#### Scenario: Tipe kamar penuh tetap dapat dibuka
+
+- **WHEN** tipe kamar aktif memiliki `available_rooms` nol
+- **THEN** halaman tetap tampil dengan keterangan kamar penuh
+
+### Requirement: Halaman detail menyertakan konteks kost
+
+Halaman detail tipe kamar SHALL menampilkan deskripsi kost, fasilitas umum, aturan kost, peta lokasi kost, dan nama Pemilik Kost. Fasilitas umum dan aturan kost SHALL ditampilkan satu kali per halaman, bukan diulang pada setiap bagian.
+
+#### Scenario: Konteks kost tampil
+
+- **WHEN** pengguna membuka detail tipe kamar pada kost yang memiliki fasilitas umum, aturan kost, dan deskripsi
+- **THEN** halaman menampilkan fasilitas umum, aturan kost, deskripsi, peta lokasi, dan nama Pemilik Kost
+
+#### Scenario: Kost tanpa fasilitas umum
+
+- **WHEN** kost tidak memiliki fasilitas umum atau aturan kost
+- **THEN** bagian kosong disembunyikan tanpa menyisakan judul tanpa isi
+
+### Requirement: Detail tipe kamar hanya untuk tipe dan kost publik
+
+Halaman detail SHALL hanya tersedia ketika tipe kamar berstatus `aktif`, kost berstatus `disetujui`, pemilik aktif, dan tipe kamar menunjuk kost pada URL. Permintaan lain SHALL dijawab sebagai tidak ditemukan.
+
+#### Scenario: Tipe kamar nonaktif tidak dapat dibuka
+
+- **WHEN** pengguna membuka detail tipe kamar berstatus `nonaktif`
+- **THEN** halaman menjawab tidak ditemukan
+
+#### Scenario: Tipe kamar milik kost lain ditolak
+
+- **WHEN** URL memuat kost A dan tipe kamar milik kost B
+- **THEN** halaman menjawab tidak ditemukan
+
+#### Scenario: Kost nonpublik tidak dapat dibuka
+
+- **WHEN** pengguna membuka detail tipe kamar pada kost yang belum disetujui, ditangguhkan, terhapus lunak, atau pemiliknya nonaktif
+- **THEN** halaman menjawab tidak ditemukan
+
+### Requirement: Galeri menampilkan lima foto dengan aksi lihat semua
+
+Galeri SHALL menampilkan paling banyak lima foto halaman: satu foto besar dan empat thumbnail. Foto kelima SHALL memiliki overlay `Lihat Semua Foto`; bila foto kurang dari lima, overlay SHALL menempel pada foto terakhir. Aksi tersebut SHALL membuka dialog tanpa berpindah halaman dan tanpa mengubah URL.
+
+#### Scenario: Lima foto tersedia
+
+- **WHEN** halaman memiliki lima foto atau lebih
+- **THEN** galeri menampilkan lima foto dan overlay `Lihat Semua Foto` berada pada foto kelima
+
+#### Scenario: Foto kurang dari lima
+
+- **WHEN** halaman hanya memiliki tiga foto
+- **THEN** galeri menampilkan tiga foto dan overlay `Lihat Semua Foto` berada pada foto ketiga
+
+#### Scenario: Dialog dibuka
+
+- **WHEN** pengguna memilih overlay `Lihat Semua Foto`
+- **THEN** dialog berisi seluruh foto halaman tampil tanpa memuat ulang halaman dan alamat halaman tidak berubah
+
+### Requirement: Galeri penuh dikelompokkan per kategori
+
+Dialog galeri penuh SHALL menampilkan foto terkelompok sebagai `bangunan`, `kamar`, `kamar_mandi`, dan `fasilitas_umum`, dengan label berbahasa Indonesia. Kelompok tanpa foto SHALL NOT ditampilkan. Foto `kamar` dan `kamar_mandi` SHALL hanya berasal dari tipe kamar yang sedang dibuka, sedangkan foto `bangunan` dan `fasilitas_umum` SHALL berasal dari level kost.
+
+#### Scenario: Kelompok kosong disembunyikan
+
+- **WHEN** halaman memiliki foto `kamar` dan `bangunan` tetapi tidak memiliki foto `kamar_mandi` maupun `fasilitas_umum`
+- **THEN** dialog hanya menampilkan kelompok Kamar dan Bangunan
+
+#### Scenario: Foto tipe kamar lain tidak ikut tampil
+
+- **WHEN** kost yang sama memiliki foto kamar pada tipe kamar lain
+- **THEN** foto tipe kamar lain tersebut tidak muncul pada dialog galeri tipe kamar ini
+
+### Requirement: Tipe kamar lain ditampilkan pada halaman yang sama
+
+Halaman detail SHALL menampilkan section `Tipe kamar lain di {nama kost}` berisi seluruh tipe kamar aktif lain pada kost yang sama. Setiap kartu SHALL memuat foto utama, nama tipe kamar, harga per bulan, jumlah kamar tersedia, dan tautan ke detail tipe kamar tersebut. Section SHALL disembunyikan bila tidak ada tipe kamar aktif lain.
+
+#### Scenario: Tipe kamar lain tersedia
+
+- **WHEN** kost memiliki tiga tipe kamar aktif dan satu tipe kamar nonaktif
+- **THEN** halaman menampilkan dua tipe kamar aktif lain tanpa tipe kamar yang sedang dibuka dan tanpa tipe kamar nonaktif
+
+#### Scenario: Tidak ada tipe kamar lain
+
+- **WHEN** kost hanya memiliki satu tipe kamar aktif
+- **THEN** section tipe kamar lain tidak dirender
+
+#### Scenario: Tautan berpindah tipe kamar
+
+- **WHEN** pengguna memilih kartu tipe kamar lain
+- **THEN** halaman membuka detail tipe kamar yang dipilih pada kost yang sama
+
+### Requirement: Tombol Hubungi Pemilik membuka draf WhatsApp
+
+Halaman detail SHALL menampilkan tombol `Hubungi Pemilik` yang membuka `wa.me` dengan draf pesan berisi nama kost dan nama tipe kamar. Tombol SHALL dapat dipakai Guest maupun Customer tanpa login. Halaman SHALL NOT menawarkan pilihan Ajukan Sewa atau mengirim pesan secara otomatis.
+
+#### Scenario: Guest menghubungi pemilik
+
+- **WHEN** Guest memilih tombol Hubungi Pemilik
+- **THEN** WhatsApp terbuka dengan draf pesan berisi nama kost dan nama tipe kamar, tanpa pengalihan ke login
+
+#### Scenario: Nomor WhatsApp tidak tersedia
+
+- **WHEN** kost tidak memiliki nomor WhatsApp pemilik
+- **THEN** halaman menampilkan keterangan bahwa nomor belum tersedia tanpa tombol tautan
+
+#### Scenario: Tidak ada pilihan Ajukan Sewa
+
+- **WHEN** halaman detail ditampilkan untuk tipe kamar aktif dengan kamar tersedia
+- **THEN** halaman hanya menampilkan aksi Tanya Kost melalui tombol Hubungi Pemilik

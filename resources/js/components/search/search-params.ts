@@ -23,6 +23,10 @@ export function toQuery(
         query.lokasi = filters.lokasi;
     }
 
+    if (filters.kota !== null && filters.kota !== '') {
+        query.kota = filters.kota;
+    }
+
     if (filters.lat !== null && filters.lng !== null) {
         query.lat = filters.lat;
         query.lng = filters.lng;
@@ -86,6 +90,7 @@ export function activeFilterCount(filters: SearchFilters): number {
         GROUP_KEYS.reduce((count, key) => count + filters[key].length, 0) +
         (filters.harga_min !== null ? 1 : 0) +
         (filters.harga_max !== null ? 1 : 0) +
+        (filters.kota !== null ? 1 : 0) +
         (filters.tipe !== null ? 1 : 0) +
         (filters.tersedia ? 1 : 0) +
         (hasLocation && filters.radius !== DEFAULT_RADIUS_KM ? 1 : 0)

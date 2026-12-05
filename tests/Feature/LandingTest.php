@@ -189,7 +189,7 @@ test('a kost card exposes its primary photo, lowest active price and available r
         'available_rooms' => 1,
         'status' => 'aktif',
     ]);
-    $kost->roomTypes()->create([
+    $cheapest = $kost->roomTypes()->create([
         'name' => 'Kamar Murah',
         'price_per_month' => 950000,
         'total_rooms' => 4,
@@ -226,6 +226,7 @@ test('a kost card exposes its primary photo, lowest active price and available r
             ->where('kosts.0.city', 'Bandung')
             ->where('kosts.0.type', 'putri')
             ->where('kosts.0.price_from', 950000)
+            ->where('kosts.0.favorite_room_type_id', $cheapest->id)
             ->where('kosts.0.available_rooms', 3)
             ->where('kosts.0.photo_url', Storage::disk('public')->url('kost-photos/utama.jpg')));
 });

@@ -32,6 +32,7 @@ import {
     index as favoritesIndex,
 } from '@/routes/favorites';
 import { index as kostsIndex } from '@/routes/kosts';
+import { show } from '@/routes/kosts/rooms';
 
 type FavoriteStatus = 'tersedia' | 'penuh' | 'tidak_tersedia';
 
@@ -375,6 +376,13 @@ function FavoriteRow({
     const [removing, setRemoving] = useState(false);
     const title = favorite.room_type_name ?? 'Tipe kamar';
     const kost = favorite.kost_name ?? 'Kost';
+    const detailUrl =
+        favorite.kost_id === null || favorite.room_type_id === null
+            ? null
+            : show({
+                  kost: favorite.kost_id,
+                  roomType: favorite.room_type_id,
+              }).url;
 
     function remove(): void {
         setRemoving(true);
@@ -428,7 +436,16 @@ function FavoriteRow({
             <div className="flex min-w-0 flex-1 flex-col gap-2">
                 <div className="flex flex-wrap items-center gap-2">
                     <h2 className="min-w-0 text-lg leading-6 font-bold text-ink">
-                        {title}
+                        {detailUrl === null ? (
+                            title
+                        ) : (
+                            <Link
+                                href={detailUrl}
+                                className="rounded underline-offset-2 hover:text-ember-ink hover:underline focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-surface focus-visible:outline-none"
+                            >
+                                {title}
+                            </Link>
+                        )}
                     </h2>
                     {favorite.kost_type !== null && (
                         <span className="rounded-full bg-status-inactive-bg px-2.5 py-1 text-xs leading-4 font-bold text-status-inactive">

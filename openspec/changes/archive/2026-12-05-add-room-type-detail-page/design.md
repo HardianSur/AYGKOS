@@ -58,7 +58,7 @@ Tanpa foto sama sekali, galeri diganti placeholder abu-abu tanpa overlay. Altern
 `App\Services\NearbyPlaces` dengan satu metode `forCoordinates(float $lat, float $lng): array`.
 
 ```text
-cache key = nearby:{lat}:{lng}   (7 hari)
+cache key = nearby:v2:{lat}:{lng}   (7 hari, versi kunci naik saat bentuk data berubah)
 GET https://api.geoapify.com/v2/places
    categories=<whitelist dipisah koma>
    filter=circle:{lng},{lat},1000

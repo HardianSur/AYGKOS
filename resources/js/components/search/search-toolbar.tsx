@@ -154,6 +154,21 @@ export function SearchToolbar({
                 </div>
             </form>
 
+            {filters.kota !== null && (
+                <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-hairline pt-3">
+                    <span className="inline-flex items-center rounded-full border border-ember-ink bg-ember-wash px-3 py-1 text-sm leading-5 font-medium text-ember-ink">
+                        Kota: {filters.kota}
+                    </span>
+                    <button
+                        type="button"
+                        onClick={() => go({ ...filters, kota: null })}
+                        className={`ml-auto shrink-0 rounded text-sm font-bold text-ember-ink underline-offset-2 hover:underline ${focusRing}`}
+                    >
+                        Hapus
+                    </button>
+                </div>
+            )}
+
             {filters.lat !== null && filters.lng !== null && (
                 <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-hairline pt-3">
                     <p className="min-w-0 truncate text-sm leading-[22px] text-ink-soft">

@@ -39,6 +39,24 @@ test('unknown tipe is rejected', function () {
         ->assertJsonValidationErrors('tipe');
 });
 
+test('kota is accepted and echoed back', function () {
+    $this->get(route('kosts.index', ['kota' => 'Bandung']))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->where('filters.kota', 'Bandung'));
+});
+
+test('a kota longer than 255 characters is rejected', function () {
+    $this->get(route('kosts.index', ['kota' => str_repeat('a', 256)]))
+        ->assertStatus(422)
+        ->assertJsonValidationErrors('kota');
+});
+
+test('an empty kota becomes null', function () {
+    $this->get(route('kosts.index', ['kota' => '']))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page->where('filters.kota', null));
+});
+
 test('unknown urut is rejected', function () {
     $this->get(route('kosts.index', ['urut' => 'terjauh']))
         ->assertStatus(422)

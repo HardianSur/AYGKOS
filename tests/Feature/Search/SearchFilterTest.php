@@ -61,6 +61,33 @@ test('the availability filter drops kosts whose rooms are full', function () {
     expect(searchResultNames())->toBe(['Kost Tersedia']);
 });
 
+test('the city filter matches the exact city', function () {
+    searchListedKost(['name' => 'Kost Bandung', 'city' => 'Bandung']);
+    searchListedKost(['name' => 'Kost Jatinangor', 'city' => 'Jatinangor']);
+
+    expect(searchSortedNames(['kota' => 'Bandung']))->toBe(['Kost Bandung']);
+});
+
+test('the city filter combines with availability', function () {
+    searchListedKost(['name' => 'Kost Bandung Tersedia', 'city' => 'Bandung']);
+    searchListedKost(['name' => 'Kost Bandung Penuh', 'city' => 'Bandung'], ['available_rooms' => 0]);
+
+    expect(searchSortedNames(['kota' => 'Bandung', 'tersedia' => 1]))
+        ->toBe(['Kost Bandung Tersedia']);
+});
+
+test('pagination keeps the city filter', function () {
+    foreach (range(1, 13) as $index) {
+        searchListedKost(['name' => "Kost Bandung {$index}", 'city' => 'Bandung']);
+    }
+
+    $this->get(route('kosts.index', ['kota' => 'Bandung']))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->where('kosts.next_page_url', fn (?string $url): bool => is_string($url)
+                && str_contains($url, 'kota=Bandung')));
+});
+
 test('two general facilities must both be present', function () {
     $wifi = searchFacility('umum', 'Wifi');
     $parkir = searchFacility('umum', 'Parkir');

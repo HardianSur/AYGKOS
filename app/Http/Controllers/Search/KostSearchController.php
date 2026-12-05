@@ -91,7 +91,10 @@ class KostSearchController extends Controller
 
         $markerRows = (clone $base)
             ->select(['kosts.id', 'kosts.name', 'kosts.latitude', 'kosts.longitude'])
-            ->addSelect(['min_price' => $aggregates['min_price']])
+            ->addSelect([
+                'min_price' => $aggregates['min_price'],
+                'favorite_room_type_id' => $aggregates['cheapest_id'],
+            ])
             ->limit(self::MARKER_LIMIT + 1)
             ->get();
 
@@ -103,9 +106,7 @@ class KostSearchController extends Controller
                 'latitude' => (float) $kost->latitude,
                 'longitude' => (float) $kost->longitude,
                 'price_from' => (int) $kost->getAttribute('min_price'),
-                // ponytail: tautan sementara ke beranda; ganti ke route('kosts.show')
-                // saat halaman detail kost (FR-SRC-08) dibuat.
-                'url' => route('home'),
+                'url' => $this->detailUrl($kost),
             ])
             ->values()
             ->all();
@@ -131,6 +132,12 @@ class KostSearchController extends Controller
     private function baseQuery(SearchKostsRequest $request, Closure $minPrice): Builder
     {
         $query = Kost::query()->tampilPublik();
+
+        $kota = $request->validated('kota');
+
+        if (is_string($kota) && $kota !== '') {
+            $query->where('kosts.city', $kota);
+        }
 
         $tipe = $request->validated('tipe');
 
@@ -300,6 +307,18 @@ class KostSearchController extends Controller
             'rules_count' => $kost->kostRules->count(),
             'distance_label' => $this->distanceLabel($kost, $coordinates),
         ];
+    }
+
+    /**
+     * Tautan detail tipe kamar termurah aktif, atau null tanpa tipe aktif.
+     */
+    private function detailUrl(Kost $kost): ?string
+    {
+        $roomTypeId = $kost->getAttribute('favorite_room_type_id');
+
+        return is_string($roomTypeId)
+            ? route('kosts.rooms.show', [$kost->id, $roomTypeId])
+            : null;
     }
 
     /**

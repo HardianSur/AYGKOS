@@ -64,6 +64,7 @@ class SearchKostsRequest extends FormRequest
     {
         return [
             'lokasi' => ['nullable', 'string', 'max:255'],
+            'kota' => ['nullable', 'string', 'max:255'],
             'lat' => ['nullable', 'required_with:lng', 'numeric', 'between:-90,90'],
             'lng' => ['nullable', 'required_with:lat', 'numeric', 'between:-180,180'],
             'harga_min' => [
@@ -218,9 +219,11 @@ class SearchKostsRequest extends FormRequest
         $longitude = $this->validated('lng');
         $hargaMin = $this->validated('harga_min');
         $hargaMax = $this->validated('harga_max');
+        $kota = $this->validated('kota');
 
         return [
             'lokasi' => $this->validated('lokasi'),
+            'kota' => is_string($kota) && $kota !== '' ? $kota : null,
             'lat' => $latitude === null ? null : (float) $latitude,
             'lng' => $longitude === null ? null : (float) $longitude,
             'harga_min' => $hargaMin === null ? null : (int) $hargaMin,
