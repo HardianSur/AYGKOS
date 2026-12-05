@@ -47,13 +47,13 @@ Tiga status adalah fungsi dari `room_types`, `kosts`, dan `users`. Menyimpan sal
 `POST /favorites/{roomType}` memakai `firstOrCreate`. Unique `(user_id, room_type_id)` adalah penjaga akhir untuk dua tab bersamaan; pelanggaran unique ditangani dengan membaca ulang baris yang sudah ada, bukan dengan error 500.
 
 **8. Guest memakai alur login biasa.**
-Route favorit berada di grup `auth`, `verified`, `role:customer`. Guest yang menekan favorit diarahkan ke login dengan intended URL detail kost; setelah login tidak ada favorit yang otomatis tersimpan. Alternatif menyimpan niat di session/localStorage ditolak karena menambah state lintas login tanpa manfaat yang jelas.
+Route favorit berada di grup `auth`, `verified`, `role:customer`. Guest yang menekan favorit di halaman detail diarahkan ke login dengan intended URL detail kost; setelah login tidak ada favorit yang otomatis tersimpan. Pada kartu landing dan pencarian, guest melihat dialog login di tempat agar tetap berada di daftar kost. Alternatif menyimpan niat di session/localStorage ditolak karena menambah state lintas login tanpa manfaat yang jelas.
 
 **9. Satu daftar, status sebagai penanda.**
 Item `tersedia`, `penuh`, dan `tidak tersedia` tampil dalam satu daftar terbaru-dulu, tanpa tab filter. Paginasi menghitung semua item. Alternatif tab "tersedia/tidak tersedia" ditolak; ia menggandakan query dan menyembunyikan item yang justru perlu dihapus user.
 
 **10. Detail payload menyertakan penanda favorit sekali per kost.**
-Saat halaman detail dibangun, seluruh `room_type_id` yang difavoritkan user diambil dengan satu query `pluck`, bukan satu `exists` per kartu.
+Saat halaman detail dibangun, seluruh `room_type_id` yang difavoritkan user diambil dengan satu query `pluck`, bukan satu `exists` per kartu. Kartu landing dan pencarian memakai pola yang sama, tetapi aksinya menyimpan tipe kamar aktif termurah karena favorit menunjuk `room_types`; harga "mulai" pada kartu berasal dari tipe yang sama sehingga ikon dan angka yang tampil konsisten.
 
 **11. Notifikasi ketersediaan tidak dibangun di sini.**
 Menunggu change terpisah karena membutuhkan hook perubahan `available_rooms`, preferensi, dan dedupe notifikasi.

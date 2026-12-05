@@ -1,5 +1,6 @@
 import { ImageOff, MapPin } from 'lucide-react';
 import { FacilityIcon } from '@/components/facility-icon';
+import { FavoriteButton } from '@/components/favorite-button';
 
 export type LandingKostFacility = {
     name: string;
@@ -15,6 +16,8 @@ export type LandingKost = {
     price_from: number;
     available_rooms: number;
     is_new: boolean;
+    favorite_room_type_id: string | null;
+    favorite_id: string | null;
     facilities: LandingKostFacility[];
 };
 
@@ -57,6 +60,13 @@ export function LandingKostCard({ kost }: { kost: LandingKost }) {
                         Baru
                     </span>
                 )}
+
+                <FavoriteButton
+                    roomTypeId={kost.favorite_room_type_id}
+                    favoriteId={kost.favorite_id}
+                    kostName={kost.name}
+                    className="absolute top-2 right-2"
+                />
             </div>
 
             <div className="flex flex-1 flex-col gap-2 p-4">

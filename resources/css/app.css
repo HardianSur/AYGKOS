@@ -81,6 +81,8 @@
     --color-sun-ink: var(--brand-sun-ink);
     --color-danger: var(--brand-danger);
     --color-danger-ink: var(--brand-danger-ink);
+    --color-whatsapp: var(--brand-whatsapp);
+    --color-whatsapp-ink: var(--brand-whatsapp-ink);
 
     --color-status-approved: var(--status-approved);
     --color-status-approved-bg: var(--status-approved-bg);
@@ -182,6 +184,8 @@
     --brand-sun-ink: #1b2038;
     --brand-danger: #b42318;
     --brand-danger-ink: #fdecea;
+    --brand-whatsapp: #25d366;
+    --brand-whatsapp-ink: #0b2b17;
 
     --status-approved: #0c7a45;
     --status-approved-bg: #e6f4ec;

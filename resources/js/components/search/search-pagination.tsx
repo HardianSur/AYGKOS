@@ -7,19 +7,29 @@ import { Button } from '@/components/ui/button';
  * seluruh query string filter (`withQueryString`), jadi filter tetap terpakai
  * saat berpindah halaman.
  */
-export function SearchPagination<T>({ results }: { results: Paginated<T> }) {
+export function SearchPagination<T>({
+    results,
+    label = 'Navigasi halaman hasil pencarian',
+    totalLabel = 'kost',
+}: {
+    results: Paginated<T>;
+    label?: string;
+    totalLabel?: string;
+}) {
     if (results.last_page <= 1) {
         return null;
     }
 
     return (
         <nav
-            aria-label="Navigasi halaman hasil pencarian"
+            aria-label={label}
             className="flex flex-col items-center justify-between gap-3 border-t border-hairline pt-4 sm:flex-row"
         >
             <p className="text-sm leading-[22px] text-ink-soft">
                 Halaman {results.current_page} dari {results.last_page}
-                <span className="sr-only">, {results.total} kost</span>
+                <span className="sr-only">
+                    , {results.total} {totalLabel}
+                </span>
             </p>
 
             <div className="flex gap-2">

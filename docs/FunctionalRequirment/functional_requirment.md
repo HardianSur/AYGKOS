@@ -1,8 +1,8 @@
 # Functional Requirement AYGKOS
 
-## Versi V003
+## Versi V004
 
-Dibuat: 01-12-2026:08:20 WIB
+Dibuat: 05-12-2026:18:14 WIB
 Dipensiunkan: -
 
 | Kode | Aktor | Fitur | Requirement | Prioritas |
@@ -51,6 +51,11 @@ Dipensiunkan: -
 | FR-KTK-04 | Customer | Template Pesan | Sistem harus menyediakan pilihan Ajukan Sewa hanya pada tipe kamar aktif yang memiliki kamar tersedia lebih dari nol. | Sedang |
 | FR-KTK-05 | Customer | Kontak Pemilik | Sistem harus hanya mengisi draf pesan pada WhatsApp tanpa mengirimkannya, sehingga pesan dikirim dan dapat diubah oleh Customer sebelum dikirim. | Sedang |
 | FR-KTK-06 | Guest | Akses Kontak | Sistem harus mengarahkan Guest ke halaman login ketika memilih tombol Hubungi Pemilik, dan mengembalikan Guest ke halaman detail kost semula setelah login berhasil. | Sedang |
+| FR-FAV-01 | Customer | Simpan Favorit | Sistem harus memungkinkan Customer menyimpan satu tipe kamar sebagai favorit hanya bila tipe kamar aktif, kost disetujui, pemilik kost aktif, dan tipe kamar maupun kost belum dihapus lunak. Penyimpanan ulang pasangan yang sama tidak menambah baris kedua. | Tinggi |
+| FR-FAV-02 | Customer | Hapus Favorit | Sistem harus memungkinkan Customer menghapus favorit miliknya, satu per satu atau beberapa sekaligus berdasarkan pilihan pada daftar, termasuk ketika tipe kamar atau kost sudah nonaktif atau terhapus lunak. Favorit milik Customer lain dan permintaan dari peran lain harus ditolak, dan baris favorit terhapus permanen. | Sedang |
+| FR-FAV-03 | Customer | Daftar Favorit | Sistem harus menampilkan seluruh favorit Customer terbaru lebih dahulu beserta status ketersediaan `tersedia`, `penuh`, atau `tidak tersedia` yang dihitung saat dibaca. Item `penuh` dan `tidak tersedia` tetap ditampilkan, harga serta nama mengikuti data terbaru Pemilik Kost, daftar dapat disaring berdasarkan tipe kost `putra`/`putri`/`campur`, dan setiap baris menautkan WhatsApp pemilik dengan pesan awal bila nomornya tersedia. | Tinggi |
+| FR-FAV-04 | Customer, Guest | Favorit dari Kartu | Sistem harus menampilkan ikon favorit pada kartu kost di halaman publik. Customer yang memilih ikon menyimpan tipe kamar aktif termurah pada kartu dan ikon aktif saat favorit tersimpan; Guest melihat dialog login tanpa menyimpan favorit, dan peran selain Customer tidak melihat aksi favorit. | Sedang |
+| FR-FAV-05 | Customer, Guest | Akses Favorit di Navbar | Sistem harus menampilkan navbar publik dengan tiga menu, yaitu Beranda, Cari Kost, dan Favorit. Menu Favorit mengarah ke daftar favorit Customer; Guest yang memilihnya diarahkan ke login dan dikembalikan ke daftar favorit setelah berhasil masuk. | Sedang |
 | FR-ADU-01 | Customer, Pemilik Kost | Aduan | Sistem harus memungkinkan pengguna mengajukan aduan dengan kategori (Laporan Kost, Laporan Pengguna, Kendala Sistem, atau Lainnya), judul, dan deskripsi, serta pilihan kost yang dilaporkan untuk kategori Laporan Kost. | Tinggi |
 | FR-ADU-02 | Customer, Pemilik Kost | Aduan | Sistem harus memungkinkan pengguna melampirkan maksimal 3 foto atau dokumen pendukung pada aduan. | Sedang |
 | FR-ADU-03 | Customer, Pemilik Kost | Riwayat Aduan | Sistem harus menampilkan riwayat aduan beserta status (Baru, Diproses, Selesai) dan tanggapan Admin kepada pengguna. | Tinggi |

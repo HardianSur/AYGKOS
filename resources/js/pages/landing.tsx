@@ -62,7 +62,7 @@ export default function Landing({ kosts, cityCount, geoapifyKey }: Props) {
                 Lewati ke konten utama
             </a>
 
-            <LandingNavbar showRecommendations={kosts.length > 0} />
+            <LandingNavbar />
 
             <main
                 id="konten-utama"

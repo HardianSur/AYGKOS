@@ -53,7 +53,7 @@ export default function Search({
                 Lewati ke konten utama
             </a>
 
-            <LandingNavbar showRecommendations={false} sectionLinksToHome />
+            <LandingNavbar />
 
             <main
                 id="konten-utama"

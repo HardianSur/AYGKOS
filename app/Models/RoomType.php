@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -46,6 +47,21 @@ class RoomType extends Model
     }
 
     /**
+     * Batasi tipe kamar yang boleh tampil di halaman detail dan difavoritkan:
+     * tipe aktif, kost disetujui, pemilik aktif, tanpa syarat kamar tersedia.
+     *
+     * @param  Builder<RoomType>  $query
+     */
+    public function scopeTampilDetail(Builder $query): void
+    {
+        $query
+            ->where('status', 'aktif')
+            ->whereHas('kost', fn (Builder $kost) => $kost
+                ->where('status', 'disetujui')
+                ->whereHas('owner', fn (Builder $owner) => $owner->where('is_active', true)));
+    }
+
+    /**
      * @return BelongsTo<Kost, $this>
      */
     public function kost(): BelongsTo
@@ -84,5 +100,13 @@ class RoomType extends Model
     {
         return $this->belongsToMany(Specification::class, 'room_type_specifications')
             ->withPivot('value');
+    }
+
+    /**
+     * @return HasMany<Favorite, $this>
+     */
+    public function favorites(): HasMany
+    {
+        return $this->hasMany(Favorite::class);
     }
 }

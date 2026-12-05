@@ -3,9 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Facility;
+use App\Models\Favorite;
 use App\Models\Kost;
 use App\Models\Photo;
-use App\Models\RoomType;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -20,19 +21,16 @@ class LandingController extends Controller
     /**
      * Show the public landing page with the latest approved kosts.
      */
-    public function __invoke(): Response
+    public function __invoke(Request $request): Response
     {
-        $kosts = Kost::query()
+        $aggregates = Kost::activeRoomTypeAggregates();
+
+        $kostRows = Kost::query()
             ->select('kosts.*')
             ->addSelect([
-                'min_price' => RoomType::query()
-                    ->selectRaw('min(price_per_month)')
-                    ->whereColumn('room_types.kost_id', 'kosts.id')
-                    ->where('room_types.status', 'aktif'),
-                'available_rooms' => RoomType::query()
-                    ->selectRaw('coalesce(sum(available_rooms), 0)')
-                    ->whereColumn('room_types.kost_id', 'kosts.id')
-                    ->where('room_types.status', 'aktif'),
+                'min_price' => $aggregates['min_price'],
+                'available_rooms' => $aggregates['available_rooms'],
+                'favorite_room_type_id' => $aggregates['cheapest_id'],
             ])
             ->where('status', 'disetujui')
             ->whereHas('owner', fn ($query) => $query->where('is_active', true))
@@ -43,8 +41,17 @@ class LandingController extends Controller
             ])
             ->latest()
             ->limit(6)
-            ->get()
-            ->map(fn (Kost $kost): array => [
+            ->get();
+
+        /** @var array<int, string> $roomTypeIds */
+        $roomTypeIds = $kostRows->pluck('favorite_room_type_id')->filter()->values()->all();
+        $favoriteIds = Favorite::idsByRoomType($request->user(), $roomTypeIds);
+
+        $kosts = $kostRows->map(function (Kost $kost) use ($favoriteIds): array {
+            $favoriteRoomTypeId = $kost->getAttribute('favorite_room_type_id');
+            $favoriteRoomTypeId = is_string($favoriteRoomTypeId) ? $favoriteRoomTypeId : null;
+
+            return [
                 'id' => $kost->id,
                 'name' => $kost->name,
                 'city' => $kost->city,
@@ -53,6 +60,10 @@ class LandingController extends Controller
                 'price_from' => (int) $kost->getAttribute('min_price'),
                 'available_rooms' => (int) $kost->getAttribute('available_rooms'),
                 'is_new' => $kost->created_at?->gte(now()->subDays(self::NEW_FOR_DAYS)) ?? false,
+                'favorite_room_type_id' => $favoriteRoomTypeId,
+                'favorite_id' => $favoriteRoomTypeId === null
+                    ? null
+                    : ($favoriteIds[$favoriteRoomTypeId] ?? null),
                 'facilities' => $kost->facilities
                     ->take(4)
                     ->map(fn (Facility $facility): array => [
@@ -61,7 +72,8 @@ class LandingController extends Controller
                     ])
                     ->values()
                     ->all(),
-            ]);
+            ];
+        });
 
         return Inertia::render('landing', [
             'kosts' => $kosts,

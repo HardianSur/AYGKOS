@@ -1,8 +1,8 @@
 # ERD AYGKOS
 
-## Versi V008
+## Versi V009
 
-Dibuat: 03-12-2026:22:33 WIB
+Dibuat: 05-12-2026:18:14 WIB
 Dipensiunkan: -
 
 ## Daftar Entitas
@@ -27,6 +27,7 @@ Dipensiunkan: -
 | 16 | complaints | Aduan pengguna |
 | 17 | complaint_attachments | Lampiran aduan |
 | 18 | notifications | Notifikasi in-app |
+| 19 | favorites | Tipe kamar yang disimpan Customer |
 
 ## Struktur Tabel
 
@@ -232,6 +233,15 @@ Dipensiunkan: -
 | read_at | timestamp | | Ya | Kosong berarti belum dibaca |
 | created_at | timestamp | | Tidak | |
 
+### favorites
+
+| Kolom | Tipe Data | Key | Null | Keterangan |
+|---|---|---|---|---|
+| id | uuid | PK | Tidak | |
+| user_id | uuid | FK ke users.id | Tidak | Customer pemilik favorit |
+| room_type_id | uuid | FK ke room_types.id | Tidak | Tipe kamar yang disimpan |
+| created_at | timestamp | | Tidak | Waktu favorit disimpan; tanpa `updated_at` dan `deleted_at` |
+
 ## Relasi Antar Tabel
 
 | No | Tabel Induk (sisi 1) | Tabel Anak (sisi N) | Kolom FK | Kardinalitas | On Delete | Keterangan |
@@ -264,6 +274,8 @@ Dipensiunkan: -
 | 26 | users (Admin) | complaints | complaints.handled_by | 1 : N | Set null | Satu Admin menangani banyak aduan |
 | 27 | complaints | complaint_attachments | complaint_attachments.complaint_id | 1 : N | Cascade | Satu aduan memiliki hingga 3 lampiran |
 | 28 | users | notifications | notifications.user_id | 1 : N | Cascade | Satu pengguna menerima banyak notifikasi |
+| 29 | users (Customer) | favorites | favorites.user_id | 1 : N | Cascade | Satu Customer menyimpan banyak tipe kamar favorit |
+| 30 | room_types | favorites | favorites.room_type_id | 1 : N | Cascade | Satu tipe kamar dapat difavoritkan banyak Customer |
 
 ## Nilai Enumerasi
 
@@ -305,6 +317,8 @@ Dipensiunkan: -
 | kost_facilities, kost_rules, room_type_facilities, room_type_rules, room_type_specifications | Primary key komposit pasangan; foreign key master memakai restrict | Mencegah pasangan ganda dan menahan penghapusan master yang dipakai |
 | complaints | Indeks (status, category) | Penyaringan oleh Admin |
 | notifications | Indeks (user_id, read_at) | Daftar notifikasi belum dibaca |
+| favorites | Unique (user_id, room_type_id); indeks (user_id, created_at); tanpa `updated_at` dan `deleted_at` | Satu tipe kamar hanya difavoritkan sekali per Customer dan daftar diurutkan dari yang terbaru |
+| favorites | Favorit dihapus permanen saat di-unfavorite; status ketersediaan dihitung dari tipe kamar, kost, dan pemilik saat dibaca, tidak disimpan | Menghindari salinan status yang harus disinkronkan dan menjaga favorit saat kondisi tipe kamar berubah |
 | Kolom berkas | photo_path, file_path, dan avatar_path menyimpan path atau key objek, bukan URL; dokumen izin dan lampiran aduan bersifat privat, sedangkan foto kost dan foto profil publik | Tidak bergantung pada penyedia penyimpanan |
 | Konfigurasi | Template pesan WhatsApp, radius pencarian bawaan 1 km (pilihan 1/2/3/5/10 km), batas lampiran aduan, batas unggah, daftar dokumen wajib, dan parameter OTP disimpan pada konfigurasi aplikasi, bukan tabel | Tidak memerlukan tabel pengaturan |
 | kosts, room_types | Penghapusan lunak melalui deleted_at | Menjaga integritas data terkait |
@@ -321,6 +335,7 @@ Dipensiunkan: -
 | FR-KOS | kosts, room_types, photos, kost_documents, facilities, kost_facilities, rules, kost_rules, specifications, room_type_specifications, room_type_facilities, room_type_rules |
 | FR-SRC | kosts, room_types, photos, facilities, kost_facilities, rules, kost_rules, specifications, room_type_specifications, room_type_facilities, room_type_rules |
 | FR-KTK | kosts, room_types, users (nomor WhatsApp Pemilik Kost dan nama Customer); tidak memerlukan tabel khusus |
+| FR-FAV | favorites, users, room_types, kosts (status ketersediaan dihitung saat dibaca) |
 | FR-ADU | complaints, complaint_attachments, kosts |
 | FR-ADM | kosts, room_types, facilities, rules, specifications, users, complaints (agregasi) |
 | FR-NTF | notifications |

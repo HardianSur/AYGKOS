@@ -54,6 +54,25 @@ Customer SHALL dapat menghapus favorit miliknya, termasuk ketika tipe kamar atau
 - **WHEN** tipe kamar yang difavoritkan dihapus permanen dari basis data
 - **THEN** baris favorit yang menunjuk tipe kamar tersebut ikut terhapus
 
+### Requirement: Customer menghapus beberapa favorit sekaligus
+
+Customer SHALL dapat memilih satu atau lebih favorit pada halaman daftar dan menghapusnya dalam satu permintaan. Penghapusan SHALL hanya menghapus favorit milik Customer yang meminta; ID milik Customer lain SHALL diabaikan.
+
+#### Scenario: Menghapus beberapa favorit terpilih
+
+- **WHEN** Customer memilih dua favorit lalu menekan Hapus terpilih dan mengonfirmasi
+- **THEN** kedua baris terhapus dan daftar diperbarui tanpa memuat ulang halaman penuh
+
+#### Scenario: Jumlah terpilih ditampilkan
+
+- **WHEN** Customer memilih beberapa favorit
+- **THEN** tombol hapus menampilkan jumlah favorit yang dipilih
+
+#### Scenario: ID favorit Customer lain tidak terhapus
+
+- **WHEN** permintaan menghapus menyertakan ID favorit milik Customer lain
+- **THEN** ID tersebut diabaikan dan favorit Customer lain tetap ada
+
 ### Requirement: Daftar favorit menampilkan seluruh item dengan status ketersediaan
 
 Daftar favorit SHALL menampilkan seluruh favorit Customer, terbaru lebih dahulu, beserta status ketersediaan yang dihitung saat dibaca. Item berstatus `penuh` dan `tidak tersedia` SHALL tetap ditampilkan, bukan disembunyikan.
@@ -67,6 +86,25 @@ Daftar favorit SHALL menampilkan seluruh favorit Customer, terbaru lebih dahulu,
 
 - **WHEN** Pemilik Kost mengubah harga, nama, atau ketersediaan tipe kamar yang difavoritkan
 - **THEN** daftar favorit menampilkan nilai terbaru pada kunjungan berikutnya
+
+### Requirement: Favorit dapat disaring dan dihubungi
+
+Daftar favorit SHALL dapat disaring berdasarkan tipe kost `putra`, `putri`, atau `campur`, dengan pilihan `Semua` sebagai bawaan. Baris favorit SHALL menautkan WhatsApp pemilik kost dengan pesan awal berisi nama tipe kamar dan nama kost bila nomor tersedia.
+
+#### Scenario: Daftar disaring berdasarkan tipe kost
+
+- **WHEN** Customer memilih filter `Putri`
+- **THEN** hanya favorit pada kost bertipe `putri` yang ditampilkan, dan filter aktif ditandai pada halaman
+
+#### Scenario: Baris menautkan WhatsApp pemilik
+
+- **WHEN** Customer memilih tombol Hubungi Pemilik pada baris favorit yang kostnya memiliki nomor WhatsApp
+- **THEN** `wa.me` terbuka dengan pesan awal berisi nama tipe kamar dan nama kost
+
+#### Scenario: Nomor WhatsApp tidak tersedia
+
+- **WHEN** baris favorit tidak memiliki nomor WhatsApp pemilik
+- **THEN** halaman menampilkan keterangan bahwa nomor belum tersedia tanpa tautan
 
 ### Requirement: Status ketersediaan ditentukan oleh tipe kamar dan kost
 
@@ -119,3 +157,36 @@ Guest yang memilih aksi favorit SHALL diarahkan ke halaman login dan setelah ber
 
 - **WHEN** Guest menyelesaikan login setelah memilih aksi favorit
 - **THEN** ia dikembalikan ke halaman detail kost yang sama dan dapat memilih favorit lagi
+
+### Requirement: Kartu kost menawarkan aksi favorit
+
+Kartu kost pada halaman publik SHALL menampilkan ikon favorit untuk Guest dan Customer. Customer yang memilih ikon SHALL menyimpan tipe kamar termurah yang tampil pada kartu, yaitu tipe kamar `aktif` dengan harga terendah pada kost tersebut, dan ikon SHALL menandai kartu ketika favorit itu tersimpan. Guest yang memilih ikon SHALL melihat dialog yang meminta login tanpa menyimpan favorit. Peran selain Customer SHALL NOT melihat aksi favorit.
+
+#### Scenario: Guest memilih ikon favorit pada kartu
+
+- **WHEN** Guest memilih ikon favorit pada kartu kost
+- **THEN** dialog login tampil dan tidak ada baris favorit yang tersimpan
+
+#### Scenario: Customer menyimpan favorit dari kartu
+
+- **WHEN** Customer memilih ikon favorit pada kartu kost yang menampilkan tipe kamar termurah
+- **THEN** tipe kamar termurah tersimpan sebagai favorit dan ikon pada kartu aktif
+
+#### Scenario: Customer menghapus favorit dari kartu
+
+- **WHEN** Customer memilih ikon favorit yang sudah aktif pada kartu kost
+- **THEN** baris favorit untuk tipe kamar termurah terhapus dan ikon kembali tidak aktif
+
+### Requirement: Navigasi publik menautkan daftar favorit
+
+Navbar publik SHALL menampilkan tiga menu untuk Guest dan Customer: Beranda, Cari Kost, dan Favorit. Tautan Favorit SHALL mengarah ke daftar favorit Customer; Guest yang memilihnya SHALL diarahkan ke login dan dikembalikan ke daftar favorit setelah berhasil masuk.
+
+#### Scenario: Guest membuka favorit dari navbar
+
+- **WHEN** Guest memilih menu Favorit
+- **THEN** Guest diarahkan ke login dan setelah berhasil masuk kembali ke daftar favorit
+
+#### Scenario: Customer membuka favorit dari navbar
+
+- **WHEN** Customer memilih menu Favorit pada navbar publik
+- **THEN** daftar favorit miliknya tampil

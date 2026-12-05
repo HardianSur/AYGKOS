@@ -493,7 +493,7 @@ Perubahan pada dokumen ini mengikuti aturan yang sama dengan dokumen lain di `do
 
 | Keputusan                                                        | Rujukan                                                       |
 | ---------------------------------------------------------------- | ------------------------------------------------------------- |
-| Entitas, kolom, relasi, enumerasi, constraint, indeks             | `docs/ERD/erd.md` (V003)                                       |
+| Entitas, kolom, relasi, enumerasi, constraint, indeks             | `docs/ERD/erd.md` (V009)                                       |
 | Perilaku fungsional per aktor dan prioritas                       | `docs/FunctionalRequirment/functional_requirment.md`           |
 | Skema domain, UUID7, kebijakan timestamp, basis data pengujian    | `openspec/changes/erd-schema-and-models/design.md`             |
 | Lingkungan pengembangan, penyimpanan berkas, peta, pengiriman pesan | `openspec/changes/archive/2026-11-17-setup-dev-env-and-integrations/specs/platform/` |

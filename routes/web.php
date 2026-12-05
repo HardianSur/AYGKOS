@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\KostController as AdminKostController;
 use App\Http\Controllers\Admin\KostReviewController;
 use App\Http\Controllers\Admin\RuleController;
 use App\Http\Controllers\Auth\WhatsappVerificationController;
+use App\Http\Controllers\Customer\FavoriteController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Owner\KostController;
@@ -37,6 +38,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('notifications/read-all', [NotificationController::class, 'readAll'])
         ->name('notifications.readAll');
 });
+
+Route::middleware(['auth', 'verified', 'role:customer'])
+    ->group(function () {
+        Route::get('favorites', [FavoriteController::class, 'index'])->name('favorites.index');
+        Route::post('favorites/{roomType}', [FavoriteController::class, 'store'])->name('favorites.store');
+        Route::delete('favorites', [FavoriteController::class, 'destroyAll'])->name('favorites.destroyAll');
+        Route::delete('favorites/{favorite}', [FavoriteController::class, 'destroy'])->name('favorites.destroy');
+    });
 
 Route::middleware(['auth', 'verified', 'role:admin'])
     ->prefix('admin')
