@@ -26,7 +26,7 @@ Marketplace kost berbasis Laravel 13 + Inertia v3 + React 19 + Tailwind v4 (PHP 
 - Alternatif `compose.yaml`: service `pgsql` (postgres:16-alpine) dan `mailpit` pada profil `mail` (`docker compose --profile mail up -d`). Jangan menjalankan `lerd-postgres` dan container pgsql bersamaan — port 5432 bentrok.
 - CI (`.github/workflows/tests.yml`): service postgres 16, PHP 8.5, `composer setup` lalu `composer ci:check`.
 - Secret dan kredensial hanya di `.env` (gitignored); `.env.example` berisi placeholder. Jangan pernah commit atau hardcode API key, token, dan password. Jangan menghapus proteksi keamanan/aksesibilitas yang sudah ada.
-- Konfigurasi: `config/uploads.php` (foto kost 3 MB, dokumen verifikasi & lampiran aduan 5 MB, maksimal 3 lampiran), `config/otp.php`, `config/services.php`. Variabel penting: `GEOAPIFY_API_KEY`, `OTP_DRIVER`, `FONNTE_TOKEN`, `MAIL_*`.
+- Konfigurasi: `config/uploads.php` (foto kost 3 MB, dokumen verifikasi & lampiran aduan 5 MB, maksimal 3 lampiran), `config/otp.php`, `config/services.php`, `config/demo.php`. Variabel penting: `GEOAPIFY_API_KEY`, `OTP_DRIVER`, `FONNTE_TOKEN`, `MAIL_*`, `DEMO_SEED`, `DEMO_SEED_PASSWORD`.
 - Berkas privat (dokumen verifikasi, lampiran aduan) harus lewat `app/Support/PrivateFileUrl.php`, bukan diakses bebas dari `/storage/...`.
 - Validasi input lewat Form Request, tangani galat dengan benar, dan jangan ekspos jejak internal ke pengguna.
 

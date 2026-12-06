@@ -22,6 +22,12 @@ use RuntimeException;
  *
  * Seeder tidak dirangkai ke `DatabaseSeeder`, jadi `migrate:fresh --seed`,
  * `composer setup`, dan pengujian otomatis tidak ikut menjalankannya.
+ * Sebelum menulis, seeder menolak berjalan di produksi, tanpa opt-in
+ * `DEMO_SEED=true`, pada basis data yang sudah memiliki Admin atau Super Admin
+ * non-demo, dan tanpa `DEMO_SEED_PASSWORD` minimal 12 karakter. Dengan begitu
+ * akun Super Admin demo tidak pernah masuk ke basis data yang dapat diakses
+ * pengguna nyata.
+ *
  * Semua baris demo ditandai domain surel `@demo.aygkos.test`; pemanggilan
  * berikutnya menghapus baris itu lebih dulu sehingga hasilnya selalu sama.
  *
@@ -35,6 +41,9 @@ class DemoDataSeeder extends Seeder
     /** Domain surel penanda akun demo. */
     public const DEMO_EMAIL_DOMAIN = '@demo.aygkos.test';
 
+    /** Panjang minimum kata sandi bersama akun demo. */
+    private const MIN_PASSWORD_LENGTH = 12;
+
     /** Direktori aset sumber di dalam repositori. */
     private const ASSET_DIR = 'database/seeders/assets';
 
@@ -46,6 +55,8 @@ class DemoDataSeeder extends Seeder
 
     public function run(): void
     {
+        $password = $this->ensureDemoEnvironment();
+
         $this->call([
             RoleSeeder::class,
             FacilitySeeder::class,
@@ -56,8 +67,8 @@ class DemoDataSeeder extends Seeder
         $this->purge();
         $this->copyAssets();
 
-        DB::transaction(function (): void {
-            $users = $this->createUsers();
+        DB::transaction(function () use ($password): void {
+            $users = $this->createUsers($password);
             $kosts = $this->buildKosts($users['owners'], $users['admins']);
 
             $this->insert('kosts', $kosts);
@@ -72,6 +83,43 @@ class DemoDataSeeder extends Seeder
                 $users['owners'],
             );
         });
+    }
+
+    /**
+     * Pastikan target adalah basis data demo yang terisolasi.
+     *
+     * Pemeriksaan dilakukan sebelum satu baris pun ditulis, supaya akun Super
+     * Admin demo tidak pernah dibuat pada basis data yang melayani pengguna
+     * nyata.
+     *
+     * @return string kata sandi bersama untuk seluruh akun demo
+     */
+    private function ensureDemoEnvironment(): string
+    {
+        if (app()->environment('production')) {
+            throw new RuntimeException('DemoDataSeeder tidak boleh dijalankan di lingkungan produksi.');
+        }
+
+        if (! (bool) config('demo.seed')) {
+            throw new RuntimeException('DemoDataSeeder dinonaktifkan. Setel DEMO_SEED=true hanya pada basis data demo yang terisolasi.');
+        }
+
+        $hasNonDemoAdmin = User::query()
+            ->where('email', 'not like', '%'.self::DEMO_EMAIL_DOMAIN)
+            ->whereHas('role', fn ($query) => $query->whereIn('name', ['admin', 'super_admin']))
+            ->exists();
+
+        if ($hasNonDemoAdmin) {
+            throw new RuntimeException('DemoDataSeeder menolak berjalan karena basis data sudah memiliki akun Admin atau Super Admin non-demo.');
+        }
+
+        $password = config('demo.password');
+
+        if (! is_string($password) || strlen($password) < self::MIN_PASSWORD_LENGTH) {
+            throw new RuntimeException('DEMO_SEED_PASSWORD wajib diisi minimal '.self::MIN_PASSWORD_LENGTH.' karakter sebelum menjalankan DemoDataSeeder.');
+        }
+
+        return $password;
     }
 
     /**
@@ -134,14 +182,14 @@ class DemoDataSeeder extends Seeder
      *     owners: list<array{id: string, is_active: bool, whatsapp_number: string|null}>
      * }
      */
-    private function createUsers(): array
+    private function createUsers(string $plainPassword): array
     {
         $roleIds = Role::query()
             ->pluck('id', 'name')
             ->map(fn ($id): string => (string) $id)
             ->all();
 
-        $password = Hash::make('password');
+        $password = Hash::make($plainPassword);
         $now = now();
         $sequence = 0;
 

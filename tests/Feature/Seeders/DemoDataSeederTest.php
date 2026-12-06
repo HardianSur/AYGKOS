@@ -8,10 +8,16 @@ use App\Models\User;
 use Database\Seeders\DemoData\KostTemplate;
 use Database\Seeders\DemoDataSeeder;
 use Illuminate\Support\Facades\Storage;
+use RuntimeException;
 
 beforeEach(function () {
     Storage::fake('public');
     Storage::fake('local');
+
+    config([
+        'demo.seed' => true,
+        'demo.password' => 'demo-password-123',
+    ]);
 });
 
 /**
@@ -119,7 +125,7 @@ test('the demo seeder covers every favorite availability condition', function ()
     }
 });
 
-test('demo accounts can log in with the shared password', function () {
+test('demo accounts can log in with the configured password', function () {
     $this->seed(DemoDataSeeder::class);
 
     foreach ([
@@ -130,7 +136,7 @@ test('demo accounts can log in with the shared password', function () {
     ] as $email) {
         $this->post(route('login'), [
             'email' => $email,
-            'password' => 'password',
+            'password' => 'demo-password-123',
         ])->assertRedirect();
 
         $this->assertAuthenticated();
@@ -145,8 +151,41 @@ test('an inactive demo account is rejected at login', function () {
 
     $this->post(route('login'), [
         'email' => 'customer1000'.DemoDataSeeder::DEMO_EMAIL_DOMAIN,
-        'password' => 'password',
+        'password' => 'demo-password-123',
     ])->assertSessionHasErrors('email');
 
     $this->assertGuest();
+});
+
+test('the demo seeder refuses to run without explicit opt-in', function () {
+    config(['demo.seed' => false]);
+
+    expect(fn () => (new DemoDataSeeder)->run())
+        ->toThrow(RuntimeException::class, 'DEMO_SEED=true');
+});
+
+test('the demo seeder refuses to run in production', function () {
+    $this->app->detectEnvironment(fn (): string => 'production');
+
+    expect(fn () => (new DemoDataSeeder)->run())
+        ->toThrow(RuntimeException::class, 'lingkungan produksi');
+});
+
+test('the demo seeder refuses a database that already has a non-demo admin', function () {
+    $adminRole = Role::firstOrCreate(['name' => 'admin']);
+
+    User::factory()->create([
+        'email' => 'admin@example.com',
+        'role_id' => $adminRole->id,
+    ]);
+
+    expect(fn () => (new DemoDataSeeder)->run())
+        ->toThrow(RuntimeException::class, 'Admin atau Super Admin non-demo');
+});
+
+test('the demo seeder requires a demo password of at least 12 characters', function () {
+    config(['demo.password' => 'pendek']);
+
+    expect(fn () => (new DemoDataSeeder)->run())
+        ->toThrow(RuntimeException::class, 'DEMO_SEED_PASSWORD');
 });
