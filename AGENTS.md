@@ -26,7 +26,7 @@ Marketplace kost berbasis Laravel 13 + Inertia v3 + React 19 + Tailwind v4 (PHP 
 - Alternatif `compose.yaml`: service `pgsql` (postgres:16-alpine) dan `mailpit` pada profil `mail` (`docker compose --profile mail up -d`). Jangan menjalankan `lerd-postgres` dan container pgsql bersamaan — port 5432 bentrok.
 - CI (`.github/workflows/tests.yml`): service postgres 16, PHP 8.5, `composer setup` lalu `composer ci:check`.
 - Secret dan kredensial hanya di `.env` (gitignored); `.env.example` berisi placeholder. Jangan pernah commit atau hardcode API key, token, dan password. Jangan menghapus proteksi keamanan/aksesibilitas yang sudah ada.
-- Konfigurasi: `config/uploads.php` (foto kost 3 MB, dokumen verifikasi & lampiran aduan 5 MB, maksimal 3 lampiran), `config/otp.php`, `config/services.php`. Variabel penting: `GEOAPIFY_API_KEY`, `OTP_DRIVER`, `FONNTE_TOKEN`, `MAIL_*`.
+- Konfigurasi: `config/uploads.php` (foto kost 3 MB, dokumen verifikasi & lampiran aduan 5 MB, maksimal 3 lampiran), `config/otp.php`, `config/services.php`, `config/demo.php`. Variabel penting: `GEOAPIFY_API_KEY`, `OTP_DRIVER`, `FONNTE_TOKEN`, `MAIL_*`, `DEMO_SEED`, `DEMO_SEED_PASSWORD`.
 - Berkas privat (dokumen verifikasi, lampiran aduan) harus lewat `app/Support/PrivateFileUrl.php`, bukan diakses bebas dari `/storage/...`.
 - Validasi input lewat Form Request, tangani galat dengan benar, dan jangan ekspos jejak internal ke pengguna.
 
@@ -51,8 +51,8 @@ Marketplace kost berbasis Laravel 13 + Inertia v3 + React 19 + Tailwind v4 (PHP 
 
 ## Dokumen & konvensi
 
-- `docs/OVERVIEW.md` (tujuan), `docs/ARCHITECTURE.md` (arsitektur target; §12 mencatat status implementasi, bisa tertinggal dari kode), `docs/ROADMAP.md` (fase M0-M10), `docs/FunctionalRequirment/functional_requirment.md` (62 FR, 13 kelompok), `docs/ERD/erd.md` (V009).
-- Peran pengguna: Customer, Pemilik Kost, Admin. Kode FR antara lain `FR-AUT-xx`, `FR-KOS-xx`, `FR-ADM-xx`, `FR-SRC-xx`, `FR-ADU-xx`, `FR-NTF-xx`. Pertahankan istilah ini.
+- `docs/OVERVIEW.md` (tujuan), `docs/ARCHITECTURE.md` (arsitektur target; §12 mencatat status implementasi, bisa tertinggal dari kode), `docs/ROADMAP.md` (fase M0-M10), `docs/FunctionalRequirment/functional_requirment.md` (67 FR, 13 kelompok), `docs/ERD/erd.md` (V010).
+- Peran pengguna: Customer, Pemilik Kost, Admin, Super Admin. Kode FR antara lain `FR-AUT-xx`, `FR-KOS-xx`, `FR-ADM-xx`, `FR-SRC-xx`, `FR-ADU-xx`, `FR-NTF-xx`. Pertahankan istilah ini.
 - Versi dokumen ERD dan FR: versi terbaru di berkas utama, versi lama dibekukan di `logs/` sebagai `V<3 digit>-<dokumen>.md`, dan ditambahkan ke `release.md`. Aturan lengkap di `openspec/config.yaml`.
 - Dokumen proyek ditulis dalam bahasa Indonesia. Gaya pesan commit mengikuti `git log` yang ada (mis. `ADD :`, `FIX :`, `feat(scope):`).
 - File lokal yang tetap gitignored: `/opencode.json`, `/boost.json`, `/CLAUDE.md`, `.env.lerd_override`. `AGENTS.md` dan `.agents/` sudah ikut di-commit, jangan menganggapnya lokal.

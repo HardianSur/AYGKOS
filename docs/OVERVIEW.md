@@ -9,7 +9,7 @@
 ## 1. Overview Project
 
 **AYGKOS** adalah platform marketplace kost berbasis web yang mempertemukan pencari kost dengan pemilik kost melalui satu kanal terpusat.
-Platform ini memungkinkan Customer, Pemilik Kost, dan Admin untuk mengakses serta mengelola informasi kost sesuai dengan hak akses masing-masing.
+Platform ini memungkinkan Customer, Pemilik Kost, Admin, dan Super Admin untuk mengakses serta mengelola informasi kost sesuai dengan hak akses masing-masing.
 AYGKOS berfokus pada pengelolaan **data kost, ketersediaan kamar, pencarian berbasis lokasi, verifikasi kost, dan penanganan aduan**.
 
 ---
@@ -19,7 +19,7 @@ AYGKOS berfokus pada pengelolaan **data kost, ketersediaan kamar, pencarian berb
 Pencarian kost saat ini umumnya bergantung pada informasi yang tersebar: unggahan di media sosial, grup perpesanan, papan pengumuman, atau rekomendasi lisan. Informasi semacam ini sulit diverifikasi, cepat kedaluwarsa, tidak memuat ketersediaan kamar yang mutakhir, dan tidak dapat disaring berdasarkan lokasi, harga, tipe, maupun fasilitas. Pemilik kost juga tidak memiliki kanal publikasi yang dapat menampilkan daftar kamar dan status ketersediaannya secara terkini, sementara pencari kost tidak memiliki jalur yang jelas untuk menyampaikan keluhan atas informasi yang tidak sesuai.
 
 AYGKOS dikembangkan sebagai sistem terpusat yang menyediakan akses terhadap informasi kost berdasarkan peran pengguna.
-Melalui sistem ini, Customer dapat mencari kost berdasarkan lokasi dan penyaring yang relevan, melihat detail kost beserta kamar yang tersedia, lalu menghubungi Pemilik Kost melalui WhatsApp. Pemilik Kost dapat mendaftarkan kost, mengelola kamar dan status ketersediaannya, serta memantau status verifikasi kost yang diajukan. Sementara itu, Admin bertanggung jawab memverifikasi kelayakan kost, mengelola status akun pengguna, menangani aduan, dan memantau laporan sistem.
+Melalui sistem ini, Customer dapat mencari kost berdasarkan lokasi dan penyaring yang relevan, melihat detail kost beserta kamar yang tersedia, lalu menghubungi Pemilik Kost melalui WhatsApp. Pemilik Kost dapat mendaftarkan kost, mengelola kamar dan status ketersediaannya, serta memantau status verifikasi kost yang diajukan. Sementara itu, Admin bertanggung jawab memverifikasi kelayakan kost, mengelola status akun pengguna, menangani aduan, dan memantau laporan sistem, sedangkan Super Admin memiliki seluruh kewenangan Admin ditambah kewenangan mengubah status akun Admin.
 
 ---
 

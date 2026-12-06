@@ -1,8 +1,8 @@
 # ERD AYGKOS
 
-## Versi V009
+## Versi V010
 
-Dibuat: 05-12-2026:18:14 WIB
+Dibuat: 06-12-2026:14:16 WIB
 Dipensiunkan: -
 
 ## Daftar Entitas
@@ -301,7 +301,7 @@ Dipensiunkan: -
 | Seluruh tabel | Seluruh kolom id dan foreign key bertipe uuid; primary key dibangkitkan aplikasi melalui trait HasUuids (uuid7), bukan default basis data | Identitas seragam |
 | users | Unique pada email dan whatsapp_number (nilai kosong diizinkan) | Mencegah akun dan nomor ganda |
 | users | Customer dan Admin terverifikasi apabila email_verified_at terisi; Pemilik Kost terverifikasi apabila whatsapp_verified_at terisi | FR-AUT-05, FR-AUT-06, FR-AUT-09 |
-| users.role_id | Wajib terisi; tiga peran (customer, pemilik_kost, admin) dibuat oleh RoleSeeder sebelum akun apa pun dibuat | Registrasi dan seeder tidak dapat berjalan tanpa peran |
+| users.role_id | Wajib terisi; empat peran (customer, pemilik_kost, admin, super_admin) dibuat oleh RoleSeeder sebelum akun apa pun dibuat | Registrasi dan seeder tidak dapat berjalan tanpa peran |
 | whatsapp_verifications | Indeks (user_id, consumed_at) | Pencarian kode aktif |
 | kosts | Indeks (latitude, longitude) dan indeks status | Pencarian radius 1–10 km dan penyaringan kost tampil |
 | kosts | Check latitude antara -90 dan 90, longitude antara -180 dan 180 | Validitas koordinat |

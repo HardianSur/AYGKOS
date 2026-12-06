@@ -31,10 +31,10 @@
 | M3.3 | Customer: favorit tipe kamar | FR-FAV-01 s.d. FR-FAV-05 | Selesai |
 | M4.1 | Aduan | FR-ADU-01 s.d. FR-ADU-05 | Belum |
 | M4.2 | Notifikasi in-app | FR-NTF-01, FR-NTF-02 | Sebagian |
-| M4.3 | Admin: pengguna dan laporan | FR-ADM-USR-01, FR-ADM-REP-01, FR-ADM-REP-02 | Belum |
+| M4.3 | Admin: pengguna dan laporan | FR-ADM-USR-01, FR-ADM-USR-02, FR-ADM-REP-01, FR-ADM-REP-02 | Sebagian |
 | M5 | Pengerasan: audit otorisasi, cakupan tes, gate mutu | — | Belum |
 
-Kode FR merujuk `docs/FunctionalRequirment/functional_requirment.md` (62 FR, 13 kelompok).
+Kode FR merujuk `docs/FunctionalRequirment/functional_requirment.md` (67 FR, 13 kelompok).
 
 ---
 
@@ -77,13 +77,13 @@ Kode FR merujuk `docs/FunctionalRequirment/functional_requirment.md` (62 FR, 13 
 - Tabel domain sesuai ERD: `kosts`, `room_types`, `photos`, `kost_documents`, `facilities`, `kost_facilities`, `rules`, `kost_rules`, `specifications`, `room_type_specifications`, `room_type_facilities`, `room_type_rules`, `complaints`, `complaint_attachments`, `notifications`, `whatsapp_verifications`.
 - Constraint: check rentang koordinat, check harga tipe kamar positif dan `available_rooms` antara 0 dan `total_rooms`, unique nama tipe kamar per kost, unique `(kost_id, type)` dokumen izin, indeks unik parsial foto utama, primary key komposit pivot, indeks `(latitude, longitude)`, `(kost_id, status)`, `(user_id, read_at)`, `(status, category)`.
 - Model dengan `HasUuids`, `SoftDeletes` pada `Kost` dan `RoomType`, `$timestamps = false` pada `Facility`, `Rule`, `Specification`, `Photo`, dan `KostDocument`, `const UPDATED_AT = null` pada `Notification`; relasi dan blok `@property` lengkap untuk PHPStan level 7.
-- `RoleSeeder` (customer, pemilik_kost, admin), `FacilitySeeder`, `RuleSeeder`, `SpecificationSeeder`; `UserFactory` menetapkan peran `customer`.
+- `RoleSeeder` (customer, pemilik_kost, admin, super_admin), `FacilitySeeder`, `RuleSeeder`, `SpecificationSeeder`; `UserFactory` menetapkan peran `customer`.
 - Penghapusan berkas pada event model `Kost`, `Photo`, `KostDocument`, `ComplaintAttachment` (tugas 2.4 tertunda dari M0).
 - `ProfileValidationRules` dan `resources/js/types/auth.ts` beralih ke `string` untuk ID; `CreateNewUser` menetapkan `role_id`.
 
 **Exit criteria**
 
-- [ ] `php artisan migrate:fresh --seed` sukses; dijalankan dua kali berturut-turut tetap menghasilkan tepat tiga baris `roles`.
+- [ ] `php artisan migrate:fresh --seed` sukses; dijalankan dua kali berturut-turut tetap menghasilkan tepat empat baris `roles`.
 - [ ] Insert `latitude = 100` dan `price_per_month = 0` ditolak basis data dengan menyebut nama constraint.
 - [ ] `tests/Feature/Schema/DomainSchemaTest.php` menegakkan PK UUID, PK komposit, aksi `on delete`, dan daftar kolom timestamp per tabel.
 - [ ] `php artisan test` lulus seluruhnya pada PostgreSQL tanpa satu pun kegagalan `role_id`.
@@ -107,9 +107,9 @@ Kode FR merujuk `docs/FunctionalRequirment/functional_requirment.md` (62 FR, 13 
 - Verifikasi dua jalur: tautan email untuk Customer (FR-AUT-05), OTP WhatsApp untuk Pemilik Kost (FR-AUT-06) via `OtpSender`.
 - Kirim ulang verifikasi dengan pembatasan frekuensi (FR-AUT-07).
 - Login tunggal email dan password dengan pesan galat tidak spesifik (FR-AUT-08); akun nonaktif ditolak (FR-AUT-09).
-- Pengarahan setelah login per peran melalui `LoginResponse` (FR-AUT-10): Customer ke `/kosts`, Pemilik Kost ke `/owner/dashboard`, Admin ke `/admin/dashboard`; `redirect()->intended()` untuk Guest yang teralihkan.
+- Pengarahan setelah login per peran melalui `LoginResponse` (FR-AUT-10): Customer ke `/kosts`, Pemilik Kost ke `/owner/dashboard`, Admin dan Super Admin ke `/admin/dashboard`; `redirect()->intended()` untuk Guest yang teralihkan.
 - Lupa password dan reset password (FR-AUT-11), logout yang mengakhiri sesi (FR-AUT-12).
-- Middleware `EnsureRole` dan `EnsureAccountVerified`; grup route `role:pemilik_kost` dan `role:admin` (FR-AUT-13).
+- Middleware `EnsureRole` dan `EnsureAccountVerified`; grup route `role:pemilik_kost` dan `role:admin,super_admin` (FR-AUT-13).
 - Halaman `verify-email` dan `verify-whatsapp`.
 - Uji alur OTP (tugas 4.6 tertunda dari M0): kode benar, kode kedaluwarsa, melebihi percobaan, kode terpakai, kirim ulang terlalu cepat.
 
@@ -234,7 +234,7 @@ Kode FR merujuk `docs/FunctionalRequirment/functional_requirment.md` (62 FR, 13 
 
 **Data demo**
 
-- `php artisan db:seed --class=DemoDataSeeder` mengisi 500 Pemilik Kost, 700 kost (620 Disetujui, 5 terhapus lunak, 11 di antaranya klaster Satu University), 1500 tipe kamar, foto, dan dokumen. Seeder ini tidak dirangkai ke `DatabaseSeeder`, jadi `migrate:fresh --seed` dan pengujian tidak menjalankannya. Semua baris ditandai `@demo.aygkos.test` dan dibersihkan lebih dulu pada setiap pemanggilan, sehingga aman diulang.
+- `php artisan db:seed --class=DemoDataSeeder` mengisi 1 Super Admin, 10 Admin, 1.000 Customer, 300 Pemilik Kost, 250 kost (220 Disetujui, 3 terhapus lunak, 11 di antaranya klaster Satu University), 400 tipe kamar, foto, dan dokumen. Seeder ini tidak dirangkai ke `DatabaseSeeder`, jadi `migrate:fresh --seed` dan pengujian tidak menjalankannya. Sebelum menulis, seeder menolak produksi, menuntut `DEMO_SEED=true` dan `DEMO_SEED_PASSWORD` minimal 12 karakter, serta menolak basis data yang sudah memiliki Admin atau Super Admin non-demo. Semua baris ditandai `@demo.aygkos.test` dan dibersihkan lebih dulu pada setiap pemanggilan, sehingga aman diulang.
 
 **Exit criteria**
 
@@ -341,11 +341,13 @@ Kode FR merujuk `docs/FunctionalRequirment/functional_requirment.md` (62 FR, 13 
 
 ## 13. M4.3 — Admin: Pengguna dan Laporan
 
-**FR:** FR-ADM-USR-01, FR-ADM-REP-01, FR-ADM-REP-02.
+**FR:** FR-ADM-USR-01, FR-ADM-USR-02, FR-ADM-REP-01, FR-ADM-REP-02.
 
 **Deliverable**
 
-- Daftar pengguna dengan penonaktifan dan pengaktifan akun (FR-ADM-USR-01); akun nonaktif tidak dapat login dan seluruh kostnya hilang dari tampilan publik.
+- Daftar pengguna dengan filter peran dan status, pencarian nama atau email, serta pagination (FR-ADM-USR-01); akun nonaktif tidak dapat login dan seluruh kostnya hilang dari tampilan publik.
+- Admin menonaktifkan dan mengaktifkan akun Customer serta Pemilik Kost; Super Admin dapat melakukan hal yang sama pada akun Admin (FR-ADM-USR-02).
+- Perubahan status akun sendiri dan akun Super Admin mana pun ditolak, dengan tombol aksi nonaktif beserta alasan pada baris yang tidak boleh disentuh.
 - Ringkasan statistik: jumlah kost per status, jumlah kamar tersedia, jumlah pengguna per peran, jumlah aduan per status (FR-ADM-REP-01).
 - Filter periode waktu pada ringkasan (FR-ADM-REP-02).
 - `UserPolicy` dan Form Request `UpdateUserStatusRequest`.
@@ -353,7 +355,8 @@ Kode FR merujuk `docs/FunctionalRequirment/functional_requirment.md` (62 FR, 13 
 **Exit criteria**
 
 - [ ] Menonaktifkan akun memblokir login berikutnya dan menyembunyikan kost miliknya dari publik.
-- [ ] Admin tidak dapat menonaktifkan akunnya sendiri.
+- [ ] Admin tidak dapat menonaktifkan akunnya sendiri, akun Admin lain, atau akun Super Admin.
+- [ ] Super Admin dapat menonaktifkan akun Admin, tetapi tidak akun sendiri atau Super Admin lain.
 - [ ] Statistik cocok dengan hitungan langsung pada basis data untuk periode yang sama.
 - [ ] Filter periode mengubah angka sesuai rentang yang dipilih.
 

@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\FacilityController;
 use App\Http\Controllers\Admin\KostController as AdminKostController;
 use App\Http\Controllers\Admin\KostReviewController;
 use App\Http\Controllers\Admin\RuleController;
+use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\WhatsappVerificationController;
 use App\Http\Controllers\Customer\FavoriteController;
 use App\Http\Controllers\LandingController;
@@ -32,7 +33,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         return match ($request->user()?->role?->name) {
             'customer' => to_route('home'),
             'pemilik_kost' => to_route('owner.dashboard'),
-            'admin' => to_route('admin.dashboard'),
+            'admin', 'super_admin' => to_route('admin.dashboard'),
             default => abort(403),
         };
     })->name('dashboard');
@@ -55,11 +56,14 @@ Route::middleware(['auth', 'verified', 'role:customer'])
         Route::delete('favorites/{favorite}', [FavoriteController::class, 'destroy'])->name('favorites.destroy');
     });
 
-Route::middleware(['auth', 'verified', 'role:admin'])
+Route::middleware(['auth', 'verified', 'role:admin,super_admin'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
         Route::get('dashboard', DashboardController::class)->name('dashboard');
+
+        Route::get('users', [UserController::class, 'index'])->name('users.index');
+        Route::put('users/{user}/status', [UserController::class, 'updateStatus'])->name('users.status');
 
         Route::get('kosts', [AdminKostController::class, 'index'])->name('kosts.index');
         Route::get('kosts/{kost}', [AdminKostController::class, 'show'])->name('kosts.show');

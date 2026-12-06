@@ -93,6 +93,25 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
+     * Determine whether the account holds admin authority.
+     *
+     * A Super Admin inherits every Admin ability, so the two roles share this
+     * single check instead of comparing `role === 'admin'` at each call site.
+     */
+    public function isAdmin(): bool
+    {
+        return in_array($this->role?->name, ['admin', 'super_admin'], true);
+    }
+
+    /**
+     * Determine whether the account is a Super Admin.
+     */
+    public function isSuperAdmin(): bool
+    {
+        return $this->role?->name === 'super_admin';
+    }
+
+    /**
      * Determine whether the account proved the identity its role requires.
      *
      * Pemilik Kost prove their WhatsApp number; Customer and Admin prove their

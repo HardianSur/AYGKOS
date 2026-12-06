@@ -19,6 +19,7 @@ import {
 import { UserInfo } from '@/components/user-info';
 import { Button } from '@/components/ui/button';
 import { useAppearance } from '@/hooks/use-appearance';
+import { isAdminRole } from '@/lib/roles';
 import { cn } from '@/lib/utils';
 import { dashboard, home, login, register } from '@/routes';
 import { index as favorites } from '@/routes/favorites';
@@ -57,7 +58,7 @@ export function LandingNavbar() {
 
     const isDark = resolvedAppearance === 'dark';
     const canSeeDashboard =
-        user?.role === 'pemilik_kost' || user?.role === 'admin';
+        user?.role === 'pemilik_kost' || isAdminRole(user?.role);
 
     const navLinks: LandingNavLink[] = [
         { to: home.url(), label: 'Beranda' },

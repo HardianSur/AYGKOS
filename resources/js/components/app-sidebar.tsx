@@ -7,6 +7,7 @@ import {
     LayoutGrid,
     ScrollText,
     ShieldCheck,
+    UsersRound,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
@@ -27,7 +28,9 @@ import { dashboard as ownerDashboard } from '@/routes/owner';
 import { index as facilities } from '@/routes/admin/facilities';
 import { index as adminKosts } from '@/routes/admin/kosts';
 import { index as rules } from '@/routes/admin/rules';
+import { index as users } from '@/routes/admin/users';
 import { index as ownerKosts } from '@/routes/owner/kosts';
+import { isAdminRole } from '@/lib/roles';
 import type { NavItem } from '@/types';
 
 const footerNavItems: NavItem[] = [
@@ -44,7 +47,7 @@ const footerNavItems: NavItem[] = [
 ];
 
 export function AppSidebar() {
-    const isAdmin = usePage().props.auth.user?.role === 'admin';
+    const isAdmin = isAdminRole(usePage().props.auth.user?.role);
     const isOwner = usePage().props.auth.user?.role === 'pemilik_kost';
     const dashboardHref = isAdmin
         ? adminDashboard()
@@ -78,6 +81,11 @@ export function AppSidebar() {
                       title: 'Verifikasi Kost',
                       href: adminKosts(),
                       icon: ClipboardCheck,
+                  },
+                  {
+                      title: 'Pengguna',
+                      href: users(),
+                      icon: UsersRound,
                   },
                   {
                       title: 'Fasilitas',

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Menyediakan data demo bervolume besar yang dapat diandalkan untuk pengembangan dan pengujian: seeder yang hanya dipanggil eksplisit, idempoten, mengisi volume yang dijanjikan, dan menempatkan setiap kost pada lokasi nyata sehingga pencarian radius, filter status, dan tata letak daftar penuh dapat dinilai tanpa menunggu data asli.
+Menyediakan data demo bervolume besar yang dapat diandalkan untuk pengembangan dan pengujian: seeder yang hanya dipanggil eksplisit pada basis data demo terisolasi, idempoten, mengisi volume yang dijanjikan, dan menempatkan setiap kost pada lokasi nyata sehingga pencarian radius, filter status, dan tata letak daftar penuh dapat dinilai tanpa menunggu data asli.
 
 ## Requirements
 
@@ -30,14 +30,38 @@ Sistem SHALL menyediakan satu seeder data demo yang hanya berjalan ketika dipang
 - **WHEN** seeder demo dijalankan pada basis data yang sudah berisi kost milik pengguna non-demo
 - **THEN** kost tersebut beserta foto dan dokumennya tetap utuh
 
+### Requirement: Seeder demo hanya berjalan pada basis data demo terisolasi
+
+Sebelum menulis apa pun, seeder demo SHALL menolak berjalan bila `APP_ENV` bernilai `production`, bila `DEMO_SEED` belum bernilai benar, bila basis data sudah memiliki akun `admin` atau `super_admin` non-demo, atau bila `DEMO_SEED_PASSWORD` kosong atau kurang dari 12 karakter. Kata sandi bersama akun demo SHALL dibaca dari `DEMO_SEED_PASSWORD` dan SHALL NOT ditulis di kode.
+
+#### Scenario: Produksi ditolak
+
+- **WHEN** `php artisan db:seed --class=DemoDataSeeder` dijalankan dengan `APP_ENV=production`
+- **THEN** seeder berhenti tanpa menulis data demo
+
+#### Scenario: Izin eksplisit belum diberikan
+
+- **WHEN** seeder dijalankan tanpa `DEMO_SEED=true`
+- **THEN** seeder berhenti tanpa menulis data demo
+
+#### Scenario: Basis data sudah berisi Admin non-demo
+
+- **WHEN** seeder dijalankan pada basis data yang memiliki akun `admin` atau `super_admin` selain domain `@demo.aygkos.test`
+- **THEN** seeder berhenti tanpa menulis data demo
+
+#### Scenario: Kata sandi demo belum dikonfigurasi
+
+- **WHEN** seeder dijalankan tanpa `DEMO_SEED_PASSWORD` atau dengan kata sandi kurang dari 12 karakter
+- **THEN** seeder berhenti tanpa menulis data demo
+
 ### Requirement: Volume dan kelengkapan data demo
 
-Seeder demo SHALL mengisi 500 akun Pemilik Kost, 700 kost, dan 1500 tipe kamar. Setiap akun Pemilik Kost demo SHALL berperan `pemilik_kost`, aktif, dan sudah terverifikasi identitasnya sehingga boleh mengelola kost. Setiap kost demo SHALL memiliki satu foto bangunan utama, dokumen izin `nib` dan `surat_pernyataan`, sekurang-kurangnya satu fasilitas, dan sekurang-kurangnya satu peraturan. Setiap tipe kamar demo SHALL memiliki satu foto utama dan harga serta jumlah kamar yang memenuhi batas kolom.
+Seeder demo SHALL mengisi 300 akun Pemilik Kost, 250 kost, dan 400 tipe kamar. Setiap akun Pemilik Kost demo SHALL berperan `pemilik_kost` dan sudah terverifikasi identitasnya sehingga boleh mengelola kost; sebagian besar aktif dan sebagian kecil sengaja dinonaktifkan untuk menguji penyembunyian kost. Setiap kost demo SHALL memiliki satu foto bangunan utama, dokumen izin `nib` dan `surat_pernyataan`, sekurang-kurangnya satu fasilitas, dan sekurang-kurangnya satu peraturan. Setiap tipe kamar demo SHALL memiliki satu foto utama dan harga serta jumlah kamar yang memenuhi batas kolom.
 
 #### Scenario: Jumlah baris sesuai janji
 
 - **WHEN** seeder demo selesai dijalankan
-- **THEN** terdapat 500 pengguna berperan `pemilik_kost`, 700 baris kost, dan 1500 baris tipe kamar
+- **THEN** terdapat 300 pengguna berperan `pemilik_kost`, 250 baris kost, dan 400 baris tipe kamar
 
 #### Scenario: Pemilik Kost demo boleh mengelola kost
 

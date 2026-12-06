@@ -47,8 +47,9 @@ dengan PostgreSQL.
    php artisan migrate --seed
    ```
 
-   Seeder membuat peran `customer`, `pemilik_kost`, dan `admin`, serta satu
-   akun uji `test@example.com` dengan kata sandi `password`.
+   Seeder membuat peran `customer`, `pemilik_kost`, `admin`, dan `super_admin`,
+   serta akun uji `admin@example.com`, `pemilik@example.com`, dan
+   `customer@example.com` dengan kata sandi `password`.
 
 6. Tautkan penyimpanan publik untuk foto kost:
 
@@ -102,6 +103,34 @@ sekali saja:
 ```bash
 sudo -u postgres psql -c "CREATE DATABASE aygkos_testing OWNER aygkos;"
 ```
+
+## Data demo
+
+Seeder demo mengisi 1 Super Admin, 10 Admin, 1.000 Customer, 300 Pemilik Kost,
+250 kost, dan 400 tipe kamar. Seeder ini tidak dijalankan oleh
+`migrate --seed`; ia hanya menerima pemanggilan eksplisit pada basis data demo
+yang terisolasi. Setel dulu di `.env`:
+
+```dotenv
+DEMO_SEED=true
+DEMO_SEED_PASSWORD=ganti-dengan-kata-sandi-demo-yang-kuat
+```
+
+Lalu jalankan:
+
+```bash
+php artisan db:seed --class=DemoDataSeeder
+```
+
+Sebelum menulis, seeder menolak berjalan bila `APP_ENV=production`, bila
+`DEMO_SEED` belum diaktifkan, bila basis data sudah memiliki akun Admin atau
+Super Admin non-demo, atau bila `DEMO_SEED_PASSWORD` kosong atau kurang dari 12
+karakter. Karena `migrate --seed` membuat `admin@example.com`, gunakan
+`php artisan migrate` tanpa `--seed` pada basis data demo, atau hapus akun
+Admin non-demo lebih dulu. Jangan aktifkan variabel ini pada basis data yang
+dapat diakses publik, dan kembalikan `DEMO_SEED=false` setelah selesai. Seluruh
+akun demo memakai domain `@demo.aygkos.test` dan dibersihkan lebih dulu pada
+setiap pemanggilan.
 
 ## Pemeriksaan
 
