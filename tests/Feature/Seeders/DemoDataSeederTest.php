@@ -1,0 +1,152 @@
+<?php
+
+use App\Models\Favorite;
+use App\Models\Kost;
+use App\Models\Role;
+use App\Models\RoomType;
+use App\Models\User;
+use Database\Seeders\DemoData\KostTemplate;
+use Database\Seeders\DemoDataSeeder;
+use Illuminate\Support\Facades\Storage;
+
+beforeEach(function () {
+    Storage::fake('public');
+    Storage::fake('local');
+});
+
+/**
+ * @return array<string, int>
+ */
+function demoSeederCounts(): array
+{
+    return [
+        'users' => User::query()->count(),
+        'roles' => Role::query()->count(),
+        'kosts' => Kost::query()->withTrashed()->count(),
+        'room_types' => RoomType::query()->withTrashed()->count(),
+        'favorites' => Favorite::query()->count(),
+    ];
+}
+
+test('the demo seeder fills the planned volumes and stays stable when repeated', function () {
+    $this->seed(DemoDataSeeder::class);
+    $first = demoSeederCounts();
+
+    $this->seed(DemoDataSeeder::class);
+    $second = demoSeederCounts();
+
+    expect($second)->toBe($first)
+        ->and($first)->toMatchArray([
+            'users' => KostTemplate::SUPER_ADMIN_COUNT
+                + KostTemplate::ADMIN_COUNT
+                + KostTemplate::CUSTOMER_COUNT
+                + KostTemplate::OWNER_COUNT,
+            'roles' => 4,
+            'kosts' => KostTemplate::KOST_COUNT,
+            'room_types' => KostTemplate::ROOM_TYPE_COUNT,
+            'favorites' => KostTemplate::FAVORITE_CUSTOMER_COUNT * 7,
+        ]);
+
+    $roleCounts = User::query()
+        ->join('roles', 'roles.id', '=', 'users.role_id')
+        ->selectRaw('roles.name as name, count(*) as total')
+        ->groupBy('roles.name')
+        ->pluck('total', 'name')
+        ->map(fn ($count): int => (int) $count)
+        ->all();
+
+    expect($roleCounts)->toEqual([
+        'admin' => KostTemplate::ADMIN_COUNT,
+        'customer' => KostTemplate::CUSTOMER_COUNT,
+        'pemilik_kost' => KostTemplate::OWNER_COUNT,
+        'super_admin' => KostTemplate::SUPER_ADMIN_COUNT,
+    ]);
+});
+
+test('the demo seeder spreads kost statuses, owners, and reviewers as planned', function () {
+    $this->seed(DemoDataSeeder::class);
+
+    $statusCounts = Kost::query()
+        ->withTrashed()
+        ->selectRaw('status, count(*) as total')
+        ->groupBy('status')
+        ->pluck('total', 'status')
+        ->map(fn ($count): int => (int) $count)
+        ->all();
+
+    expect($statusCounts)->toEqual(KostTemplate::statusDistribution())
+        ->and(Kost::query()->withTrashed()->whereNotNull('deleted_at')->count())
+        ->toBe(KostTemplate::SOFT_DELETED_KOST_COUNT);
+
+    $ownersWithMoreThanOneKost = Kost::query()
+        ->withTrashed()
+        ->select('owner_id')
+        ->groupBy('owner_id')
+        ->havingRaw('count(*) > 1')
+        ->count();
+
+    expect($ownersWithMoreThanOneKost)->toBe(0)
+        ->and(Kost::query()->withTrashed()->whereNotNull('reviewed_by')->distinct()->count('reviewed_by'))
+        ->toBeGreaterThan(1);
+});
+
+test('the demo seeder covers every favorite availability condition', function () {
+    $this->seed(DemoDataSeeder::class);
+
+    $customerIds = User::query()
+        ->whereHas('role', fn ($query) => $query->where('name', 'customer'))
+        ->orderBy('email')
+        ->limit(KostTemplate::FAVORITE_CUSTOMER_COUNT)
+        ->pluck('id');
+
+    $favorites = Favorite::query()
+        ->whereIn('user_id', $customerIds)
+        ->with([
+            'roomType' => fn ($query) => $query->withTrashed(),
+            'roomType.kost' => fn ($query) => $query->withTrashed(),
+            'roomType.kost.owner',
+        ])
+        ->get();
+
+    foreach ($customerIds as $customerId) {
+        $rows = $favorites->where('user_id', $customerId);
+
+        expect($rows)->toHaveCount(7)
+            ->and($rows->filter(fn (Favorite $favorite): bool => $favorite->availabilityStatus() === 'tersedia'))->toHaveCount(1)
+            ->and($rows->filter(fn (Favorite $favorite): bool => $favorite->availabilityStatus() === 'penuh'))->toHaveCount(1)
+            ->and($rows->filter(fn (Favorite $favorite): bool => $favorite->availabilityStatus() === 'tidak_tersedia'))->toHaveCount(5)
+            ->and($rows->filter(fn (Favorite $favorite): bool => $favorite->roomType?->kost?->owner?->whatsapp_number === null))->toHaveCount(1);
+    }
+});
+
+test('demo accounts can log in with the shared password', function () {
+    $this->seed(DemoDataSeeder::class);
+
+    foreach ([
+        'superadmin'.DemoDataSeeder::DEMO_EMAIL_DOMAIN,
+        'admin01'.DemoDataSeeder::DEMO_EMAIL_DOMAIN,
+        'customer0001'.DemoDataSeeder::DEMO_EMAIL_DOMAIN,
+        'pemilik001'.DemoDataSeeder::DEMO_EMAIL_DOMAIN,
+    ] as $email) {
+        $this->post(route('login'), [
+            'email' => $email,
+            'password' => 'password',
+        ])->assertRedirect();
+
+        $this->assertAuthenticated();
+
+        $this->post(route('logout'));
+        $this->assertGuest();
+    }
+});
+
+test('an inactive demo account is rejected at login', function () {
+    $this->seed(DemoDataSeeder::class);
+
+    $this->post(route('login'), [
+        'email' => 'customer1000'.DemoDataSeeder::DEMO_EMAIL_DOMAIN,
+        'password' => 'password',
+    ])->assertSessionHasErrors('email');
+
+    $this->assertGuest();
+});

@@ -8,6 +8,7 @@ use Database\Seeders\DemoData\CityAnchors;
 use Database\Seeders\DemoData\KostTemplate;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use RuntimeException;
@@ -25,8 +26,9 @@ use RuntimeException;
  * berikutnya menghapus baris itu lebih dulu sehingga hasilnya selalu sama.
  *
  * Seluruh baris ditulis lewat query builder secara batch, bukan
- * `Model::create()` per baris, supaya 700 kost beserta relasinya selesai
- * dalam hitungan detik.
+ * `Model::create()` per baris, supaya ribuan akun beserta kost dan
+ * relasinya selesai dalam hitungan detik. Satu hash password dipakai ulang
+ * untuk semua akun demo.
  */
 class DemoDataSeeder extends Seeder
 {
@@ -55,39 +57,46 @@ class DemoDataSeeder extends Seeder
         $this->copyAssets();
 
         DB::transaction(function (): void {
-            $adminId = $this->adminId();
-            $owners = $this->createOwners();
-            $kosts = $this->buildKosts($owners, $adminId);
+            $users = $this->createUsers();
+            $kosts = $this->buildKosts($users['owners'], $users['admins']);
 
             $this->insert('kosts', $kosts);
             $this->insertKostRelations($kosts);
-            $this->insertRoomTypes($kosts);
+
+            $roomTypes = $this->insertRoomTypes($kosts);
+
+            $this->insertFavorites(
+                $users['customers'],
+                $kosts,
+                $roomTypes,
+                $users['owners'],
+            );
         });
     }
 
     /**
      * Hapus seluruh baris demo dari pemanggilan sebelumnya.
      *
-     * Kost demo dihapus lebih dulu dengan `forceDelete()` karena
+     * Kost demo dihapus lebih dulu dengan query builder (hapus keras) karena
      * `owner_id` memakai `restrictOnDelete` dan kost terhapus lunak akan
      * meninggalkan baris yang tidak cocok dengan `(kost_id, name)` pada
-     * pemanggilan berikutnya. Data non-demo tidak memakai domain demo,
-     * jadi tidak pernah ikut terhapus.
+     * pemanggilan berikutnya. Setelah kost hilang, seluruh akun demo dapat
+     * dihapus tanpa menyentuh akun non-demo.
      */
     private function purge(): void
     {
-        $ownerIds = User::query()
+        $demoUserIds = User::query()
             ->where('email', 'like', '%'.self::DEMO_EMAIL_DOMAIN)
             ->pluck('id');
 
-        if ($ownerIds->isEmpty()) {
+        if ($demoUserIds->isEmpty()) {
             return;
         }
 
-        DB::table('kosts')->whereIn('owner_id', $ownerIds)->delete();
+        DB::table('kosts')->whereIn('owner_id', $demoUserIds)->delete();
 
         User::query()
-            ->whereIn('id', $ownerIds)
+            ->whereIn('id', $demoUserIds)
             ->forceDelete();
     }
 
@@ -112,68 +121,177 @@ class DemoDataSeeder extends Seeder
     }
 
     /**
-     * ID akun Admin peninjau.
+     * Buat seluruh akun demo dalam satu batch.
      *
-     * Memakai Admin hasil `DatabaseSeeder` bila ada; bila tidak, membuat
-     * Admin demo yang ikut terhapus pada pemanggilan seeder berikutnya.
+     * Customer, Admin, dan Super Admin terverifikasi lewat email; Pemilik
+     * Kost terverifikasi lewat WhatsApp. Satu Pemilik Kost sengaja tanpa
+     * nomor WhatsApp agar halaman favorit memperagakan tombol kontak yang
+     * tidak tersedia.
+     *
+     * @return array{
+     *     admins: list<string>,
+     *     customers: list<string>,
+     *     owners: list<array{id: string, is_active: bool, whatsapp_number: string|null}>
+     * }
      */
-    private function adminId(): string
+    private function createUsers(): array
     {
-        $adminId = User::query()
-            ->whereHas('role', fn ($query) => $query->where('name', 'admin'))
-            ->orderBy('created_at')
-            ->value('id');
+        $roleIds = Role::query()
+            ->pluck('id', 'name')
+            ->map(fn ($id): string => (string) $id)
+            ->all();
 
-        if (is_string($adminId)) {
-            return $adminId;
+        $password = Hash::make('password');
+        $now = now();
+        $sequence = 0;
+
+        $rows = [];
+        $admins = [];
+        $customers = [];
+        $owners = [];
+
+        $createdAt = $now->copy()->subMinutes($sequence++)->toDateTimeString();
+
+        $rows[] = $this->userRow(
+            Str::uuid7()->toString(),
+            'super_admin',
+            $roleIds['super_admin'],
+            'Super Admin',
+            'superadmin'.self::DEMO_EMAIL_DOMAIN,
+            null,
+            true,
+            $password,
+            $createdAt,
+        );
+
+        for ($i = 0; $i < KostTemplate::ADMIN_COUNT; $i++) {
+            $number = str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT);
+            $id = Str::uuid7()->toString();
+            $createdAt = $now->copy()->subMinutes($sequence++)->toDateTimeString();
+
+            $rows[] = $this->userRow(
+                $id,
+                'admin',
+                $roleIds['admin'],
+                "Admin Demo {$number}",
+                "admin{$number}".self::DEMO_EMAIL_DOMAIN,
+                null,
+                $i < KostTemplate::ADMIN_COUNT - KostTemplate::INACTIVE_ADMIN_COUNT,
+                $password,
+                $createdAt,
+            );
+
+            $admins[] = $id;
         }
 
-        $roleId = Role::firstOrCreate(['name' => 'admin'])->id;
+        for ($i = 0; $i < KostTemplate::CUSTOMER_COUNT; $i++) {
+            $number = str_pad((string) ($i + 1), 4, '0', STR_PAD_LEFT);
+            $id = Str::uuid7()->toString();
+            $createdAt = $now->copy()->subMinutes($sequence++)->toDateTimeString();
 
-        return (string) User::factory()->create([
-            'name' => 'Admin Demo',
-            'email' => 'admin'.self::DEMO_EMAIL_DOMAIN,
-            'role_id' => $roleId,
-            'is_active' => true,
-        ])->id;
+            $rows[] = $this->userRow(
+                $id,
+                'customer',
+                $roleIds['customer'],
+                "Customer Demo {$number}",
+                "customer{$number}".self::DEMO_EMAIL_DOMAIN,
+                null,
+                $i < KostTemplate::CUSTOMER_COUNT - KostTemplate::INACTIVE_CUSTOMER_COUNT,
+                $password,
+                $createdAt,
+            );
+
+            $customers[] = $id;
+        }
+
+        for ($i = 0; $i < KostTemplate::OWNER_COUNT; $i++) {
+            $number = str_pad((string) ($i + 1), 3, '0', STR_PAD_LEFT);
+            $id = Str::uuid7()->toString();
+            $createdAt = $now->copy()->subMinutes($sequence++)->toDateTimeString();
+
+            $whatsappNumber = $i === KostTemplate::KOST_COUNT - 1
+                ? null
+                : '0813'.str_pad((string) ($i + 1), 8, '0', STR_PAD_LEFT);
+
+            $isActive = $i < KostTemplate::KOST_COUNT - KostTemplate::INACTIVE_OWNER_COUNT
+                || $i >= KostTemplate::KOST_COUNT;
+
+            $rows[] = $this->userRow(
+                $id,
+                'pemilik_kost',
+                $roleIds['pemilik_kost'],
+                "Pemilik Kost {$number}",
+                "pemilik{$number}".self::DEMO_EMAIL_DOMAIN,
+                $whatsappNumber,
+                $isActive,
+                $password,
+                $createdAt,
+            );
+
+            $owners[] = [
+                'id' => $id,
+                'is_active' => $isActive,
+                'whatsapp_number' => $whatsappNumber,
+            ];
+        }
+
+        $this->insert('users', $rows);
+
+        return [
+            'admins' => $admins,
+            'customers' => $customers,
+            'owners' => $owners,
+        ];
     }
 
     /**
-     * Buat akun Pemilik Kost demo.
+     * Susun satu baris akun demo.
      *
-     * @return list<string> ID pemilik menurut indeks baris.
+     * @return array<string, mixed>
      */
-    private function createOwners(): array
-    {
-        $roleId = (string) Role::firstOrCreate(['name' => 'pemilik_kost'])->id;
-        $owners = [];
+    private function userRow(
+        string $id,
+        string $role,
+        string $roleId,
+        string $name,
+        string $email,
+        ?string $whatsappNumber,
+        bool $isActive,
+        string $password,
+        string $createdAt,
+    ): array {
+        $isOwner = $role === 'pemilik_kost';
 
-        for ($i = 0; $i < KostTemplate::OWNER_COUNT; $i++) {
-            $owner = User::factory()->create([
-                'name' => 'Pemilik Kost '.str_pad((string) ($i + 1), 3, '0', STR_PAD_LEFT),
-                'email' => 'pemilik'.str_pad((string) ($i + 1), 3, '0', STR_PAD_LEFT).self::DEMO_EMAIL_DOMAIN,
-                'role_id' => $roleId,
-                'whatsapp_number' => '0813'.str_pad((string) ($i + 1), 8, '0', STR_PAD_LEFT),
-                'whatsapp_verified_at' => now(),
-                'is_active' => $i < 200 || $i > 207,
-            ]);
-
-            $owners[] = (string) $owner->id;
-        }
-
-        return $owners;
+        return [
+            'id' => $id,
+            'role_id' => $roleId,
+            'name' => $name,
+            'email' => $email,
+            'email_verified_at' => $isOwner ? null : $createdAt,
+            'whatsapp_number' => $whatsappNumber,
+            'whatsapp_verified_at' => $isOwner && $whatsappNumber !== null ? $createdAt : null,
+            'avatar_path' => null,
+            'password' => $password,
+            'is_active' => $isActive,
+            'remember_token' => null,
+            'created_at' => $createdAt,
+            'updated_at' => $createdAt,
+        ];
     }
 
     /**
      * Susun seluruh baris kost demo.
      *
-     * @param  list<string>  $owners
+     * @param  list<array{id: string, is_active: bool, whatsapp_number: string|null}>  $owners
+     * @param  list<string>  $adminIds
      * @return list<array<string, mixed>>
      */
-    private function buildKosts(array $owners, string $adminId): array
+    private function buildKosts(array $owners, array $adminIds): array
     {
         $anchorRows = $this->anchorRows();
         $statuses = $this->kostStatuses();
+        $softDeletedStart = KostTemplate::SOFT_DELETED_KOST_START;
+        $softDeletedEnd = $softDeletedStart + KostTemplate::SOFT_DELETED_KOST_COUNT - 1;
         $now = now();
 
         $rows = [];
@@ -184,11 +302,16 @@ class DemoDataSeeder extends Seeder
             $reviewed = in_array($status, ['disetujui', 'ditolak', 'ditangguhkan'], true);
             $city = $n['city'];
             $address = $n['street'].' No. '.($i % 90 + 1).', '.$n['district'].', '.$city;
+            $softDeleted = $status === 'disetujui'
+                && $i >= $softDeletedStart
+                && $i <= $softDeletedEnd;
 
             $row = [
                 'id' => Str::uuid7()->toString(),
-                'owner_id' => $this->ownerFor($owners, $i),
-                'reviewed_by' => $reviewed ? $adminId : null,
+                'owner_id' => $owners[$i]['id'],
+                'reviewed_by' => $reviewed && $adminIds !== []
+                    ? ($adminIds[$i % count($adminIds)] ?? null)
+                    : null,
                 'name' => $this->kostName($i),
                 'address' => $address,
                 'city' => $city,
@@ -205,30 +328,13 @@ class DemoDataSeeder extends Seeder
                 'reviewed_at' => $reviewed ? $now->copy()->subDays(10 + $i % 60)->toDateTimeString() : null,
                 'created_at' => $now->copy()->subDays(120 - ($i % 100))->toDateTimeString(),
                 'updated_at' => $now->copy()->subDays($i % 30)->toDateTimeString(),
-                'deleted_at' => $status === 'disetujui' && $i >= 615 ? $now->copy()->subDays(5)->toDateTimeString() : null,
+                'deleted_at' => $softDeleted ? $now->copy()->subDays(5)->toDateTimeString() : null,
             ];
 
             $rows[] = $row;
         }
 
         return $rows;
-    }
-
-    /**
-     * Pilih pemilik untuk sebuah kost.
-     *
-     * 300 pemilik pertama memiliki satu kost; 200 pemilik berikutnya
-     * memiliki dua kost.
-     *
-     * @param  list<string>  $owners
-     */
-    private function ownerFor(array $owners, int $index): string
-    {
-        if ($index < 300) {
-            return $owners[$index];
-        }
-
-        return $owners[300 + intdiv($index - 300, 2)];
     }
 
     /**
@@ -246,23 +352,31 @@ class DemoDataSeeder extends Seeder
      * Status tiap kost menurut indeks baris.
      *
      * Sebelas baris pertama adalah klaster Satu University dan selalu
-     * `disetujui`; sisanya mengisi sisa distribusi.
+     * `disetujui`. Sepuluh pemilik terakhir (indeks 240..249) juga menerima
+     * kost `disetujui` supaya kost milik pemilik nonaktif tetap dapat
+     * diperagakan. Sisa distribusi ditempatkan pada indeks 210..239.
      *
      * @return list<string>
      */
     private function kostStatuses(): array
     {
-        $statuses = array_fill(0, 11, 'disetujui');
+        $distribution = KostTemplate::statusDistribution();
+        $statuses = array_fill(0, KostTemplate::KOST_COUNT, 'disetujui');
+        $cursor = 210;
 
-        foreach (KostTemplate::statusDistribution() as $status => $count) {
-            if ($status === 'disetujui') {
-                $count -= 11;
+        foreach (['ditolak', 'ditangguhkan', 'menunggu_verifikasi', 'nonaktif'] as $status) {
+            $count = $distribution[$status];
+
+            for ($i = 0; $i < $count; $i++) {
+                $statuses[$cursor++] = $status;
             }
-
-            $statuses = array_merge($statuses, array_fill(0, $count, $status));
         }
 
-        return $statuses;
+        if (count(array_keys($statuses, 'disetujui', true)) !== $distribution['disetujui']) {
+            throw new RuntimeException('Distribusi status kost tidak sejalan dengan KOST_COUNT.');
+        }
+
+        return array_values($statuses);
     }
 
     /**
@@ -310,6 +424,10 @@ class DemoDataSeeder extends Seeder
                 'street' => $anchor['street'],
                 'district' => $anchor['district'],
             ];
+        }
+
+        if (count($rows) !== KostTemplate::KOST_COUNT) {
+            throw new RuntimeException('Distribusi kota tidak sejalan dengan KOST_COUNT.');
         }
 
         return $rows;
@@ -381,9 +499,13 @@ class DemoDataSeeder extends Seeder
     /**
      * Tulis tipe kamar beserta foto dan pivot-nya.
      *
+     * Mengembalikan baris tipe kamar agar pembuatan favorit dapat memilih
+     * tipe yang memenuhi tiap kondisi ketersediaan tanpa query tambahan.
+     *
      * @param  list<array<string, mixed>>  $kosts
+     * @return list<array<string, mixed>>
      */
-    private function insertRoomTypes(array $kosts): void
+    private function insertRoomTypes(array $kosts): array
     {
         $kamarFacilities = DB::table('facilities')->where('scope', 'kamar')->orderBy('name')->pluck('id')->all();
         $kamarRules = DB::table('rules')->where('scope', 'kamar')->orderBy('name')->pluck('id')->all();
@@ -391,13 +513,18 @@ class DemoDataSeeder extends Seeder
         $photos = $this->photoPaths();
         $names = KostTemplate::roomTypeNames();
 
-        $typesPerKost = [];
-
-        $threeTypeKosts = KostTemplate::roomTypesPerKost()[3];
+        $oneTypeKosts = KostTemplate::roomTypesPerKost()[1];
+        $twoTypeKosts = KostTemplate::roomTypesPerKost()[2];
         $kostCount = count($kosts);
 
+        if ($oneTypeKosts + $twoTypeKosts !== $kostCount) {
+            throw new RuntimeException('Distribusi tipe kamar per kost tidak sejalan dengan jumlah kost.');
+        }
+
+        $typesPerKost = [];
+
         for ($i = 0; $i < $kostCount; $i++) {
-            $typesPerKost[$i] = $i < $threeTypeKosts ? 3 : 2;
+            $typesPerKost[$i] = $i < $oneTypeKosts ? 1 : 2;
         }
 
         $rows = [];
@@ -406,7 +533,8 @@ class DemoDataSeeder extends Seeder
         $ruleRows = [];
         $specificationRows = [];
         $roomTypeIndex = 0;
-        $nonaktifLeft = KostTemplate::INACTIVE_ROOM_TYPE_COUNT;
+        $inactiveLeft = KostTemplate::INACTIVE_ROOM_TYPE_COUNT;
+        $softDeletedLeft = KostTemplate::SOFT_DELETED_ROOM_TYPE_COUNT;
 
         foreach ($kosts as $i => $kost) {
             $kostId = (string) $kost['id'];
@@ -414,12 +542,30 @@ class DemoDataSeeder extends Seeder
             for ($k = 0; $k < $typesPerKost[$i]; $k++) {
                 $id = Str::uuid7()->toString();
                 $total = 4 + ($roomTypeIndex % 5);
-                $available = $total - ($roomTypeIndex % 3);
+                $available = $roomTypeIndex > 0 && $roomTypeIndex % 10 === 0
+                    ? 0
+                    : max(0, $total - ($roomTypeIndex % 3));
                 $status = 'aktif';
+                $deletedAt = null;
 
-                if ($nonaktifLeft > 0 && $roomTypeIndex % 12 === 0) {
+                if (
+                    $inactiveLeft > 0
+                    && $i >= $oneTypeKosts
+                    && $i < $oneTypeKosts + KostTemplate::INACTIVE_ROOM_TYPE_COUNT
+                    && $k === 1
+                ) {
                     $status = 'nonaktif';
-                    $nonaktifLeft--;
+                    $inactiveLeft--;
+                }
+
+                if (
+                    $softDeletedLeft > 0
+                    && $i >= KostTemplate::SOFT_DELETED_ROOM_TYPE_START
+                    && $i < KostTemplate::SOFT_DELETED_ROOM_TYPE_START + KostTemplate::SOFT_DELETED_ROOM_TYPE_COUNT
+                    && $k === 0
+                ) {
+                    $deletedAt = $kost['updated_at'];
+                    $softDeletedLeft--;
                 }
 
                 $rows[] = [
@@ -428,12 +574,12 @@ class DemoDataSeeder extends Seeder
                     'name' => $names[$k],
                     'price_per_month' => 500000 + ($roomTypeIndex % 15) * 100000,
                     'total_rooms' => $total,
-                    'available_rooms' => max(0, $available),
+                    'available_rooms' => $available,
                     'notes' => null,
                     'status' => $status,
                     'created_at' => $kost['created_at'],
                     'updated_at' => $kost['updated_at'],
-                    'deleted_at' => null,
+                    'deleted_at' => $deletedAt,
                 ];
 
                 $photoRows[] = [
@@ -476,6 +622,10 @@ class DemoDataSeeder extends Seeder
             }
         }
 
+        if ($inactiveLeft !== 0 || $softDeletedLeft !== 0) {
+            throw new RuntimeException('Distribusi status tipe kamar tidak terpenuhi.');
+        }
+
         if ($roomTypeIndex !== KostTemplate::ROOM_TYPE_COUNT) {
             throw new RuntimeException("Jumlah tipe kamar {$roomTypeIndex} tidak sama dengan ".KostTemplate::ROOM_TYPE_COUNT.'.');
         }
@@ -485,6 +635,144 @@ class DemoDataSeeder extends Seeder
         $this->insert('room_type_facilities', $facilityRows);
         $this->insert('room_type_rules', $ruleRows);
         $this->insert('room_type_specifications', $specificationRows);
+
+        return $rows;
+    }
+
+    /**
+     * Isi favorit lima customer pertama dengan tujuh kondisi ketersediaan.
+     *
+     * Baris ditulis langsung ke tabel `favorites` karena favorit yang dulu
+     * valid lalu kamar atau kostnya berubah status tidak akan lolos endpoint
+     * favorit. Satu baris memakai pemilik tanpa nomor WhatsApp agar tombol
+     * kontak yang kosong ikut diperagakan.
+     *
+     * @param  list<string>  $customerIds
+     * @param  list<array<string, mixed>>  $kosts
+     * @param  list<array<string, mixed>>  $roomTypes
+     * @param  list<array{id: string, is_active: bool, whatsapp_number: string|null}>  $owners
+     */
+    private function insertFavorites(
+        array $customerIds,
+        array $kosts,
+        array $roomTypes,
+        array $owners,
+    ): void {
+        $customers = array_slice($customerIds, 0, KostTemplate::FAVORITE_CUSTOMER_COUNT);
+
+        if (count($customers) !== KostTemplate::FAVORITE_CUSTOMER_COUNT) {
+            throw new RuntimeException('Jumlah customer tidak cukup untuk membuat favorit demo.');
+        }
+
+        $kostById = [];
+        $ownerById = [];
+
+        foreach ($kosts as $kost) {
+            $kostById[(string) $kost['id']] = $kost;
+        }
+
+        foreach ($owners as $owner) {
+            $ownerById[$owner['id']] = $owner;
+        }
+
+        $candidates = [
+            'tersedia' => [],
+            'penuh' => [],
+            'kamar_nonaktif' => [],
+            'kost_ditangguhkan' => [],
+            'owner_nonaktif' => [],
+            'kamar_soft_deleted' => [],
+            'kost_soft_deleted' => [],
+        ];
+
+        foreach ($roomTypes as $roomType) {
+            $kost = $kostById[(string) $roomType['kost_id']];
+            $owner = $ownerById[(string) $kost['owner_id']];
+
+            $candidate = [
+                'room_type_id' => (string) $roomType['id'],
+                'kost_type' => (string) $kost['type'],
+                'whatsapp_number' => $owner['whatsapp_number'],
+            ];
+
+            if ($roomType['deleted_at'] !== null) {
+                $candidates['kamar_soft_deleted'][] = $candidate;
+            } elseif ($kost['deleted_at'] !== null) {
+                $candidates['kost_soft_deleted'][] = $candidate;
+            } elseif ($roomType['status'] !== 'aktif') {
+                $candidates['kamar_nonaktif'][] = $candidate;
+            } elseif ($kost['status'] === 'ditangguhkan') {
+                $candidates['kost_ditangguhkan'][] = $candidate;
+            } elseif ($kost['status'] !== 'disetujui') {
+                continue;
+            } elseif ($owner['is_active'] !== true) {
+                $candidates['owner_nonaktif'][] = $candidate;
+            } elseif ((int) $roomType['available_rooms'] === 0) {
+                $candidates['penuh'][] = $candidate;
+            } else {
+                $candidates['tersedia'][] = $candidate;
+            }
+        }
+
+        $conditions = [
+            'tersedia',
+            'penuh',
+            'kamar_nonaktif',
+            'kost_ditangguhkan',
+            'owner_nonaktif',
+            'kamar_soft_deleted',
+            'kost_soft_deleted',
+        ];
+
+        $chosen = [];
+        $usedTypes = [];
+
+        foreach ($conditions as $condition) {
+            $pool = $candidates[$condition];
+
+            if ($condition === 'owner_nonaktif') {
+                $withoutWhatsapp = array_values(array_filter(
+                    $pool,
+                    fn (array $candidate): bool => $candidate['whatsapp_number'] === null,
+                ));
+
+                if ($withoutWhatsapp !== []) {
+                    $pool = $withoutWhatsapp;
+                }
+            }
+
+            if ($pool === []) {
+                throw new RuntimeException("Tidak ada kandidat favorit untuk kondisi {$condition}.");
+            }
+
+            $pick = $pool[0];
+
+            foreach ($pool as $candidate) {
+                if (! in_array($candidate['kost_type'], $usedTypes, true)) {
+                    $pick = $candidate;
+                    break;
+                }
+            }
+
+            $chosen[] = $pick['room_type_id'];
+            $usedTypes[] = $pick['kost_type'];
+        }
+
+        $rows = [];
+        $now = now();
+
+        foreach ($customers as $customerIndex => $customerId) {
+            foreach ($chosen as $offset => $roomTypeId) {
+                $rows[] = [
+                    'id' => Str::uuid7()->toString(),
+                    'user_id' => $customerId,
+                    'room_type_id' => $roomTypeId,
+                    'created_at' => $now->copy()->subDays($customerIndex)->subMinutes($offset)->toDateTimeString(),
+                ];
+            }
+        }
+
+        $this->insert('favorites', $rows);
     }
 
     /**

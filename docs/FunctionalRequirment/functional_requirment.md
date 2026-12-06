@@ -1,8 +1,8 @@
 # Functional Requirement AYGKOS
 
-## Versi V005
+## Versi V006
 
-Dibuat: 06-12-2026:11:58 WIB
+Dibuat: 06-12-2026:14:05 WIB
 Dipensiunkan: -
 
 | Kode | Aktor | Fitur | Requirement | Prioritas |
@@ -14,18 +14,18 @@ Dipensiunkan: -
 | FR-AUT-05 | Customer | Verifikasi Email | Sistem harus mengirim email berisi tautan verifikasi setelah registrasi Customer berhasil. Akun berstatus belum terverifikasi hingga tautan dibuka. | Tinggi |
 | FR-AUT-06 | Pemilik Kost | Verifikasi WhatsApp | Sistem harus mengirim kode OTP ke nomor WhatsApp Pemilik Kost setelah registrasi berhasil, dan menetapkan akun sebagai terverifikasi apabila kode yang dimasukkan benar, belum kedaluwarsa, dan belum melampaui batas percobaan. | Tinggi |
 | FR-AUT-07 | Customer, Pemilik Kost | Kirim Ulang Verifikasi | Sistem harus menyediakan kirim ulang tautan verifikasi email (Customer) atau kode OTP WhatsApp (Pemilik Kost) dengan pembatasan frekuensi pengiriman. | Sedang |
-| FR-AUT-08 | Customer, Pemilik Kost, Admin | Login | Sistem harus menyediakan login dengan email dan password serta menampilkan pesan kesalahan yang tidak menyebutkan secara spesifik data yang salah. | Tinggi |
-| FR-AUT-09 | Customer, Pemilik Kost | Login | Sistem harus menolak login akun yang belum terverifikasi (disertai arahan verifikasi atau kirim ulang) dan akun yang dinonaktifkan Admin (disertai pesan akun nonaktif). | Tinggi |
-| FR-AUT-10 | Customer, Pemilik Kost, Admin | Login | Sistem harus mengarahkan pengguna setelah login berhasil sesuai perannya, yaitu Customer ke halaman pencarian kost, Pemilik Kost ke dashboard Pemilik Kost, dan Admin ke dashboard Admin. | Tinggi |
-| FR-AUT-11 | Customer, Pemilik Kost, Admin | Lupa Password | Sistem harus menyediakan fitur lupa password melalui tautan reset yang dikirim ke email dan berlaku terbatas waktu. | Sedang |
-| FR-AUT-12 | Customer, Pemilik Kost, Admin | Logout | Sistem harus menyediakan logout yang mengakhiri sesi pengguna dan mengarahkan pengguna ke halaman login. | Tinggi |
-| FR-AUT-13 | Customer, Pemilik Kost, Admin | Kontrol Akses | Sistem harus membatasi akses halaman dan aksi sesuai peran, dan menolak akses oleh peran yang tidak berwenang. | Tinggi |
+| FR-AUT-08 | Customer, Pemilik Kost, Admin, Super Admin | Login | Sistem harus menyediakan login dengan email dan password serta menampilkan pesan kesalahan yang tidak menyebutkan secara spesifik data yang salah. | Tinggi |
+| FR-AUT-09 | Customer, Pemilik Kost, Admin, Super Admin | Login | Sistem harus menolak login akun yang belum terverifikasi (disertai arahan verifikasi atau kirim ulang) dan akun yang dinonaktifkan Admin (disertai pesan akun nonaktif). | Tinggi |
+| FR-AUT-10 | Customer, Pemilik Kost, Admin, Super Admin | Login | Sistem harus mengarahkan pengguna setelah login berhasil sesuai perannya, yaitu Customer ke halaman pencarian kost, Pemilik Kost ke dashboard Pemilik Kost, serta Admin dan Super Admin ke dashboard Admin. | Tinggi |
+| FR-AUT-11 | Customer, Pemilik Kost, Admin, Super Admin | Lupa Password | Sistem harus menyediakan fitur lupa password melalui tautan reset yang dikirim ke email dan berlaku terbatas waktu. | Sedang |
+| FR-AUT-12 | Customer, Pemilik Kost, Admin, Super Admin | Logout | Sistem harus menyediakan logout yang mengakhiri sesi pengguna dan mengarahkan pengguna ke halaman login. | Tinggi |
+| FR-AUT-13 | Customer, Pemilik Kost, Admin, Super Admin | Kontrol Akses | Sistem harus membatasi akses halaman dan aksi sesuai peran, dan menolak akses oleh peran yang tidak berwenang. | Tinggi |
 | FR-PRF-01 | Customer, Pemilik Kost | Profil | Sistem harus memungkinkan pengguna melihat dan mengubah nama lengkap. | Sedang |
 | FR-PRF-02 | Customer, Pemilik Kost, Admin | Ubah Password | Sistem harus memungkinkan pengguna mengubah password dengan memasukkan password lama dan password baru. | Rendah |
 | FR-PRF-03 | Customer, Pemilik Kost | Nomor WhatsApp | Sistem harus memungkinkan Customer menyimpan atau mengosongkan nomor WhatsAppnya tanpa verifikasi, dan Pemilik Kost mengubah nomor WhatsAppnya dengan nomor baru berlaku setelah diverifikasi melalui kode OTP. | Rendah |
 | FR-PRF-04 | Customer, Pemilik Kost, Admin | Foto Profil | Sistem harus memungkinkan pengguna mengunggah foto profil (JPG, PNG, atau WebP maksimal 3 MB), menyimpannya sebagai berkas 400×400 piksel, dan menampilkan foto itu pada halaman profil, header, dan menu pengguna. | Rendah |
 | FR-DSH-01 | Pemilik Kost | Dashboard Pemilik Kost | Sistem harus menampilkan pada dashboard Pemilik Kost jumlah kost per status verifikasi, jumlah kamar tersedia, dan jumlah kamar terisi per tipe kamar. | Sedang |
-| FR-DSH-02 | Admin | Dashboard Admin | Sistem harus menampilkan pada dashboard Admin jumlah kost menunggu verifikasi dan jumlah aduan baru. | Sedang |
+| FR-DSH-02 | Admin, Super Admin | Dashboard Admin | Sistem harus menampilkan pada dashboard Admin jumlah kost menunggu verifikasi dan jumlah aduan baru. | Sedang |
 | FR-KOS-01 | Pemilik Kost | Pengajuan Kost | Sistem harus memungkinkan Pemilik Kost menambahkan kost dengan data nama, alamat lengkap, kota, titik lokasi (latitude dan longitude), tipe kost (Putra, Putri, atau Campur), deskripsi, fasilitas umum, peraturan kost dari master, minimal satu foto, dan dokumen izin berupa NIB serta surat pernyataan pemilik bangunan sebagai dokumen wajib, dengan surat keterangan domisili usaha, izin lingkungan RT/RW, dan izin kelurahan/kecamatan sebagai dokumen opsional. | Tinggi |
 | FR-KOS-02 | Pemilik Kost | Pengajuan Kost | Sistem harus menetapkan kost baru berstatus Menunggu Verifikasi dan tidak menampilkannya kepada publik hingga disetujui Admin. | Tinggi |
 | FR-KOS-03 | Pemilik Kost | Pengelolaan Kost | Sistem harus memungkinkan Pemilik Kost mengubah informasi kost, dan perubahan berlaku segera setelah disimpan. | Tinggi |
@@ -64,7 +64,8 @@ Dipensiunkan: -
 | FR-ADM-VER-01 | Admin | Verifikasi Kost | Sistem harus menampilkan daftar kost berstatus Menunggu Verifikasi beserta detail kost dan lima jenis dokumen izinnya, dengan penanda dokumen wajib yang belum diunggah. | Tinggi |
 | FR-ADM-VER-02 | Admin | Verifikasi Kost | Sistem harus memungkinkan Admin menyetujui kost sehingga berstatus Disetujui dan tampil kepada publik. | Tinggi |
 | FR-ADM-VER-03 | Admin | Verifikasi Kost | Sistem harus memungkinkan Admin menolak kost dengan menyertakan alasan penolakan. | Tinggi |
-| FR-ADM-USR-01 | Admin | Pengelolaan Pengguna | Sistem harus memungkinkan Admin melihat daftar pengguna serta menonaktifkan dan mengaktifkan akun. Akun nonaktif tidak dapat login, dan kost milik Pemilik Kost nonaktif tidak ditampilkan kepada publik. | Sedang |
+| FR-ADM-USR-01 | Admin, Super Admin | Pengelolaan Pengguna | Sistem harus memungkinkan Admin dan Super Admin melihat daftar pengguna serta menonaktifkan dan mengaktifkan akun. Akun nonaktif tidak dapat login, dan kost milik Pemilik Kost nonaktif tidak ditampilkan kepada publik. | Sedang |
+| FR-ADM-USR-02 | Super Admin | Pengelolaan Pengguna | Sistem harus memungkinkan Super Admin menonaktifkan dan mengaktifkan akun Admin, serta menolak perubahan status akun sendiri dan akun Super Admin mana pun. | Sedang |
 | FR-ADM-KOS-01 | Admin | Pengelolaan Kost | Sistem harus memungkinkan Admin menangguhkan kost yang melanggar ketentuan dengan menyertakan alasan, dan kost berstatus Ditangguhkan tidak dapat diaktifkan kembali oleh Pemilik Kost. | Sedang |
 | FR-ADM-REP-01 | Admin | Laporan | Sistem harus menampilkan ringkasan statistik berupa jumlah kost per status, jumlah kamar tersedia sebagai penjumlahan tipe kamar aktif, jumlah pengguna per peran, dan jumlah aduan per status. | Sedang |
 | FR-ADM-REP-02 | Admin | Laporan | Sistem harus memungkinkan ringkasan statistik difilter berdasarkan periode waktu tertentu. | Rendah |

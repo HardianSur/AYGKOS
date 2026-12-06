@@ -203,7 +203,7 @@ Seluruh route berada di `routes/web.php` (domain) dan `routes/settings.php` (aku
 | 1   | Beranda           | Titik masuk aplikasi, ringkasan nilai, dan pintu ke pencarian kost.                | `/`                    | Guest |
 | 2   | Pencarian Kost    | Penelusuran, pencarian lokasi dengan radius maksimum pilihan (bawaan 1 km), filter kata kunci kota/harga/tipe/ketersediaan/fasilitas, pengurutan, hasil per halaman dan pada peta. | `/kosts` | Guest, Customer |
 | 3   | Detail Tipe Kamar | Satu tipe kamar aktif pada kost publik: galeri foto berkategori, harga bulanan, kamar tersedia, spesifikasi, fasilitas kamar, aturan khusus, catatan, deskripsi dan fasilitas umum kost, aturan kost, peta, lokasi sekitar, tipe kamar lain, dan kontak WhatsApp pemilik. | `/kosts/{kost}/tipe/{roomType}` | Guest, Customer |
-| 4   | Login             | Autentikasi email dan password untuk ketiga peran.                                  | `/login`               | Guest |
+| 4   | Login             | Autentikasi email dan password untuk keempat peran.                                 | `/login`               | Guest |
 | 5   | Registrasi        | Pendaftaran Customer atau Pemilik Kost; peran Admin tidak tersedia.                 | `/register`            | Guest |
 | 6   | Lupa Password     | Permintaan tautan reset password melalui email.                                     | `/forgot-password`     | Guest |
 | 7   | Reset Password    | Penetapan password baru dari tautan bertanda tangan.                                | `/reset-password/{token}` | Guest |
@@ -236,15 +236,15 @@ Seluruh route berada di `routes/web.php` (domain) dan `routes/settings.php` (aku
 
 | No. | Nama Halaman       | Tujuan                                                                            | Route                          | Akses |
 | --- | ------------------ | --------------------------------------------------------------------------------- | ------------------------------ | ----- |
-| 22  | Dashboard Admin    | Jumlah kost menunggu verifikasi dan jumlah aduan baru.                             | `/admin/dashboard`             | Admin |
-| 23  | Verifikasi Kost    | Daftar kost menunggu verifikasi beserta detail dan lima jenis dokumen izinnya.    | `/admin/kosts/verification`    | Admin |
-| 24  | Detail Verifikasi  | Detail kost, dokumen, serta aksi setujui atau tolak dengan alasan; penangguhan kost. | `/admin/kosts/{kost}`        | Admin |
-| 25  | Pengelolaan Pengguna | Daftar pengguna, penonaktifan dan pengaktifan akun.                              | `/admin/users`                 | Admin |
-| 26  | Penanganan Aduan   | Daftar aduan dengan filter status dan kategori, detail, ubah status, tulis tanggapan. | `/admin/complaints`         | Admin |
-| 27  | Laporan            | Statistik jumlah kost per status, kamar tersedia, pengguna per peran, aduan per status, dengan filter periode. | `/admin/reports` | Admin |
-| 28  | Master Fasilitas   | Daftar, tambah, ubah, dan hapus master fasilitas beserta ruang lingkup dan ikon.    | `/admin/facilities`            | Admin |
-| 29  | Master Peraturan   | Daftar, tambah, ubah, dan hapus master peraturan beserta ruang lingkupnya.           | `/admin/rules`                 | Admin |
-| 30  | Master Spesifikasi | Daftar, tambah, ubah, dan hapus master spesifikasi beserta jenis masukan dan satuan. | `/admin/specifications`        | Admin |
+| 22  | Dashboard Admin    | Jumlah kost menunggu verifikasi dan jumlah aduan baru.                             | `/admin/dashboard`             | Admin, Super Admin |
+| 23  | Verifikasi Kost    | Daftar kost menunggu verifikasi beserta detail dan lima jenis dokumen izinnya.    | `/admin/kosts/verification`    | Admin, Super Admin |
+| 24  | Detail Verifikasi  | Detail kost, dokumen, serta aksi setujui atau tolak dengan alasan; penangguhan kost. | `/admin/kosts/{kost}`        | Admin, Super Admin |
+| 25  | Pengelolaan Pengguna | Daftar pengguna, filter peran dan status, pencarian, serta penonaktifan dan pengaktifan akun; Super Admin juga mengubah status akun Admin. | `/admin/users`                 | Admin, Super Admin |
+| 26  | Penanganan Aduan   | Daftar aduan dengan filter status dan kategori, detail, ubah status, tulis tanggapan. | `/admin/complaints`         | Admin, Super Admin |
+| 27  | Laporan            | Statistik jumlah kost per status, kamar tersedia, pengguna per peran, aduan per status, dengan filter periode. | `/admin/reports` | Admin, Super Admin |
+| 28  | Master Fasilitas   | Daftar, tambah, ubah, dan hapus master fasilitas beserta ruang lingkup dan ikon.    | `/admin/facilities`            | Admin, Super Admin |
+| 29  | Master Peraturan   | Daftar, tambah, ubah, dan hapus master peraturan beserta ruang lingkupnya.           | `/admin/rules`                 | Admin, Super Admin |
+| 30  | Master Spesifikasi | Daftar, tambah, ubah, dan hapus master spesifikasi beserta jenis masukan dan satuan. | `/admin/specifications`        | Admin, Super Admin |
 
 ### 5.5 Route Tanpa Halaman
 
@@ -370,7 +370,7 @@ Fortify menangani seluruh alur: login, registrasi, lupa password, reset password
 
 - Password di-hash dengan bcrypt (`BCRYPT_ROUNDS`), aturan kekuatan password dari `Password::defaults()`.
 - Registrasi memakai `App\Actions\Fortify\CreateNewUser`, yang menetapkan `role_id` peran `customer`; registrasi Pemilik Kost memakai Action terpisah yang juga menulis `whatsapp_number` dan memicu OTP.
-- Peran Admin tidak dapat didaftarkan; akunnya dibuat lewat seeder.
+- Peran Admin dan Super Admin tidak dapat didaftarkan; akunnya dibuat lewat seeder.
 - Sesi disimpan di basis data (`SESSION_DRIVER=database`) dengan cookie `HttpOnly` dan `SameSite=Lax`.
 
 ### 7.2 Verifikasi Dua Jalur
@@ -380,19 +380,22 @@ Fortify menangani seluruh alur: login, registrasi, lupa password, reset password
 | Customer       | `users.email_verified_at`  | Tautan bertanda tangan yang dikirim ke email (FR-AUT-05)          |
 | Pemilik Kost   | `users.whatsapp_verified_at` | Kode OTP pada `whatsapp_verifications`, dikirim lewat `OtpSender` (FR-AUT-06) |
 | Admin          | `users.email_verified_at`  | Diisi seeder                                                     |
+| Super Admin    | `users.email_verified_at`  | Diisi seeder                                                     |
 
 Middleware `verified` bawaan framework hanya membaca `email_verified_at`, sehingga Pemilik Kost memerlukan middleware `EnsureAccountVerified` yang menerima salah satu bukti sesuai peran. Kode OTP disimpan sebagai hash, dengan masa berlaku, batas percobaan, jeda kirim ulang, dan batas kirim per jam dari `config/otp.php`.
 
 ### 7.3 Otorisasi
 
-- Middleware `EnsureRole` dipasang per grup route: `role:pemilik_kost` untuk `/owner/*`, `role:admin` untuk `/admin/*`.
+- Middleware `EnsureRole` dipasang per grup route: `role:pemilik_kost` untuk `/owner/*`, `role:admin,super_admin` untuk `/admin/*`.
+- `User::isAdmin()` menganggap `admin` dan `super_admin` setara, sedangkan `User::isSuperAdmin()` hanya `super_admin`; route, policy, sidebar, dan navbar memakai helper ini alih-alih membandingkan nama peran.
 - Policy menegakkan kepemilikan sumber daya, bukan hanya peran: `KostPolicy::update` memeriksa `kost.owner_id`, `RoomTypePolicy::*` memeriksa rantai `roomType.kost.owner_id`, `ComplaintPolicy::view` memeriksa `complaint.user_id`.
+- `UserPolicy@updateStatus` mengizinkan Admin mengubah Customer dan Pemilik Kost, serta Super Admin mengubah Admin; akun sendiri dan akun Super Admin mana pun selalu ditolak (FR-ADM-USR-01, FR-ADM-USR-02).
 - Kost berstatus `ditangguhkan` tidak dapat diaktifkan kembali oleh Pemilik Kost; hanya Admin yang boleh mengubahnya (FR-ADM-KOS-01).
 - Akun dengan `is_active = false` ditolak saat login dan seluruh kost miliknya hilang dari tampilan publik (FR-ADM-USR-01).
 
 ### 7.4 Pengarahan Setelah Login
 
-`config/fortify.php` `'home'` mengarahkan semua peran ke satu tujuan. Untuk memenuhi FR-AUT-10, implementasi `LoginResponse` (kontrak Fortify) di-override agar mengarahkan: Customer ke `/kosts`, Pemilik Kost ke `/owner/dashboard`, Admin ke `/admin/dashboard`. Guest yang teralihkan dari detail tipe kamar dikembalikan ke `redirect()->intended()`.
+`config/fortify.php` `'home'` mengarahkan semua peran ke satu tujuan. Untuk memenuhi FR-AUT-10, implementasi `LoginResponse` (kontrak Fortify) di-override agar mengarahkan: Customer ke `/kosts`, Pemilik Kost ke `/owner/dashboard`, Admin dan Super Admin ke `/admin/dashboard`. Guest yang teralihkan dari detail tipe kamar dikembalikan ke `redirect()->intended()`.
 
 Batasan yang tidak berubah:
 
@@ -487,7 +490,7 @@ Dokumen ini menggambarkan target. Keadaan kode pada saat dokumen ditulis:
 | Basis data pengujian PostgreSQL           | Belum; `phpunit.xml` masih SQLite `:memory:`                                                | `openspec/changes/erd-schema-and-models` |
 | Halaman detail tipe kamar, lokasi sekitar, filter kota | Selesai                                                                       | `openspec/changes/add-room-type-detail-page` |
 
-Halaman depan publik sudah terpisah dari kerangka Laravel: rute `/` ditangani `App\Http\Controllers\LandingController` dan dirender oleh `resources/js/pages/landing.tsx` tanpa `AppLayout`, dengan navbar, panel pencarian nonaktif, serta bagian kost terbaru dan lokasi populer yang hanya muncul bila datanya ada. Pengguna dengan peran Customer yang membuka `/dashboard` dialihkan ke halaman depan, sedangkan Pemilik Kost dan Admin tetap melihat dasbor.
+Halaman depan publik sudah terpisah dari kerangka Laravel: rute `/` ditangani `App\Http\Controllers\LandingController` dan dirender oleh `resources/js/pages/landing.tsx` tanpa `AppLayout`, dengan navbar, panel pencarian nonaktif, serta bagian kost terbaru dan lokasi populer yang hanya muncul bila datanya ada. Pengguna dengan peran Customer yang membuka `/dashboard` dialihkan ke halaman depan, sedangkan Pemilik Kost, Admin, dan Super Admin tetap melihat dasbor sesuai perannya.
 
 Halaman detail tipe kamar (`/kosts/{kost}/tipe/{roomType}`) dan filter `kota` dibangun lewat change `add-room-type-detail-page`. Kontak pemilik memakai tautan `wa.me` langsung tanpa login dan tanpa Ajukan Sewa. Karena itu FR-SRC-08 dan FR-KTK-02/03/04/06 yang masih menyebut detail per kost, login, dan Ajukan Sewa memerlukan revisi terpisah di luar change ini.
 

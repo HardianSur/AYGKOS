@@ -5,52 +5,84 @@ namespace Database\Seeders\DemoData;
 /**
  * Data teks dan angka distribusi data demo.
  *
- * Yang disimpan di sini hanya sumber (nama, deskripsi, jumlah), bukan 700
- * baris kost: seluruh baris dihasilkan seeder dari angka di kelas ini dan
- * indeks baris deterministik, supaya berkasnya tetap bisa ditinjau sekali
- * duduk.
+ * Yang disimpan di sini hanya sumber (nama, deskripsi, jumlah), bukan
+ * ratusan baris kost: seluruh baris dihasilkan seeder dari angka di kelas
+ * ini dan indeks baris deterministik, supaya berkasnya tetap bisa ditinjau
+ * sekali duduk.
  */
 final class KostTemplate
 {
-    // ---- Volume ----
+    // ---- Volume pengguna ----
 
-    public const OWNER_COUNT = 500;
+    public const SUPER_ADMIN_COUNT = 1;
 
-    public const KOST_COUNT = 700;
+    public const ADMIN_COUNT = 10;
 
-    public const ROOM_TYPE_COUNT = 1500;
+    public const CUSTOMER_COUNT = 1000;
 
-    /** Jumlah akun pemilik yang dinonaktifkan (kostnya tetap `disetujui`). */
-    public const INACTIVE_OWNER_COUNT = 8;
+    public const OWNER_COUNT = 300;
 
-    /** Jumlah kost terhapus lunak, bagian dari KOST_COUNT. */
-    public const SOFT_DELETED_KOST_COUNT = 5;
+    /** Jumlah akun admin yang dinonaktifkan. */
+    public const INACTIVE_ADMIN_COUNT = 1;
 
-    /** Jumlah tipe kamar berstatus `nonaktif`. */
-    public const INACTIVE_ROOM_TYPE_COUNT = 120;
+    /** Jumlah akun customer yang dinonaktifkan. */
+    public const INACTIVE_CUSTOMER_COUNT = 20;
 
     /**
-     * Distribusi kost per kota. Jumlahnya 700, sejalan dengan KOST_COUNT.
+     * Jumlah akun pemilik yang dinonaktifkan.
+     *
+     * Pemilik nonaktif menempati indeks tepat sebelum batas kost, yaitu
+     * 240..249, sehingga setiap pemilik nonaktif tetap memiliki satu kost
+     * berstatus `disetujui` untuk memperagakan kost yang hilang dari publik.
+     */
+    public const INACTIVE_OWNER_COUNT = 10;
+
+    // ---- Volume kost ----
+
+    public const KOST_COUNT = 250;
+
+    public const ROOM_TYPE_COUNT = 400;
+
+    /** Jumlah kost terhapus lunak, bagian dari KOST_COUNT. */
+    public const SOFT_DELETED_KOST_COUNT = 3;
+
+    /** Indeks kost pertama yang dihapus lunak, tepat sebelum antrean verifikasi. */
+    public const SOFT_DELETED_KOST_START = 207;
+
+    /** Jumlah tipe kamar berstatus `nonaktif`. */
+    public const INACTIVE_ROOM_TYPE_COUNT = 30;
+
+    /** Jumlah tipe kamar terhapus lunak, dipakai baris favorit. */
+    public const SOFT_DELETED_ROOM_TYPE_COUNT = 5;
+
+    /** Indeks kost pertama yang tipe kamarnya dihapus lunak (pemilik aktif). */
+    public const SOFT_DELETED_ROOM_TYPE_START = 200;
+
+    /** Jumlah customer pertama yang menerima favorit contoh. */
+    public const FAVORITE_CUSTOMER_COUNT = 5;
+
+    /**
+     * Distribusi kost per kota. Jumlahnya 250, sejalan dengan KOST_COUNT.
      *
      * @return array<string, int>
      */
     public static function cityDistribution(): array
     {
         return [
-            'Bandung' => 180,
-            'Jakarta' => 150,
-            'Surabaya' => 90,
-            'Yogyakarta' => 80,
-            'Bekasi' => 60,
-            'Semarang' => 50,
-            'Medan' => 40,
-            'Denpasar' => 30,
-            'Jatinangor' => 20,
+            'Bandung' => 70,
+            'Jakarta' => 55,
+            'Surabaya' => 35,
+            'Yogyakarta' => 30,
+            'Bekasi' => 25,
+            'Semarang' => 15,
+            'Medan' => 10,
+            'Denpasar' => 6,
+            'Jatinangor' => 4,
         ];
     }
 
     /**
-     * Distribusi status kost. Jumlahnya 700, dengan 5 di antaranya terhapus
+     * Distribusi status kost. Jumlahnya 250, dengan 3 di antaranya terhapus
      * lunak dan tetap berstatus `disetujui`.
      *
      * @return array<string, int>
@@ -58,22 +90,22 @@ final class KostTemplate
     public static function statusDistribution(): array
     {
         return [
-            'disetujui' => 620,
-            'menunggu_verifikasi' => 40,
-            'nonaktif' => 20,
-            'ditolak' => 12,
-            'ditangguhkan' => 8,
+            'disetujui' => 220,
+            'menunggu_verifikasi' => 12,
+            'nonaktif' => 8,
+            'ditolak' => 6,
+            'ditangguhkan' => 4,
         ];
     }
 
     /**
-     * Jumlah tipe kamar per kost: 600 kost dua tipe, 100 kost tiga tipe.
+     * Jumlah tipe kamar per kost: 100 kost satu tipe, 150 kost dua tipe.
      *
-     * @return array{2: int, 3: int}
+     * @return array{1: int, 2: int}
      */
     public static function roomTypesPerKost(): array
     {
-        return [2 => 600, 3 => 100];
+        return [1 => 100, 2 => 150];
     }
 
     /**

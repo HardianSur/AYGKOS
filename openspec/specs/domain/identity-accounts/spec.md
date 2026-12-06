@@ -6,19 +6,19 @@ Menyimpan identitas pengguna AYGKOS: peran yang menyertai setiap akun, bukti ver
 
 ## Requirements
 
-### Requirement: Tiga peran tetap tersedia dan dapat ditunjuk akun
+### Requirement: Empat peran tetap tersedia dan dapat ditunjuk akun
 
-Sistem SHALL menyediakan tepat tiga baris `roles` bernama `customer`, `pemilik_kost`, dan `admin`, dibuat oleh seeder peran. Setiap baris `users` SHALL menunjuk tepat satu peran melalui `role_id` yang wajib terisi, dan peran yang masih dirujuk akun SHALL NOT dapat dihapus.
+Sistem SHALL menyediakan tepat empat baris `roles` bernama `customer`, `pemilik_kost`, `admin`, dan `super_admin`, dibuat oleh seeder peran. Setiap baris `users` SHALL menunjuk tepat satu peran melalui `role_id` yang wajib terisi, dan peran yang masih dirujuk akun SHALL NOT dapat dihapus.
 
-#### Scenario: Seeder peran mengisi ketiga peran
+#### Scenario: Seeder peran mengisi keempat peran
 
 - **WHEN** seeder peran dijalankan pada basis data kosong
-- **THEN** tabel `roles` berisi tiga baris dengan nama `customer`, `pemilik_kost`, dan `admin`
+- **THEN** tabel `roles` berisi empat baris dengan nama `customer`, `pemilik_kost`, `admin`, dan `super_admin`
 
 #### Scenario: Seeder peran aman dijalankan berulang
 
 - **WHEN** seeder peran dijalankan dua kali
-- **THEN** jumlah baris `roles` tetap tiga tanpa galat duplikasi
+- **THEN** jumlah baris `roles` tetap empat tanpa galat duplikasi
 
 #### Scenario: Akun tanpa peran ditolak
 
@@ -32,7 +32,7 @@ Sistem SHALL menyediakan tepat tiga baris `roles` bernama `customer`, `pemilik_k
 
 ### Requirement: Akun menyimpan identitas, kontak, dan status aktif
 
-Setiap akun SHALL menyimpan nama lengkap, email unik, password ter-hash, dan status aktif dengan nilai awal aktif. Nomor WhatsApp SHALL kosong untuk Customer dan Admin, dan SHALL terisi untuk Pemilik Kost. Setiap akun SHALL boleh menyimpan path foto profil, yang kosong selama pengguna belum mengunggah foto dan SHALL NOT berisi URL. Akun yang dinonaktifkan SHALL tetap tersimpan dan tetap dapat ditunjuk baris lain sebagai pemilik atau penanggung jawab.
+Setiap akun SHALL menyimpan nama lengkap, email unik, password ter-hash, dan status aktif dengan nilai awal aktif. Nomor WhatsApp SHALL kosong untuk Customer, Admin, dan Super Admin, dan SHALL terisi untuk Pemilik Kost. Setiap akun SHALL boleh menyimpan path foto profil, yang kosong selama pengguna belum mengunggah foto dan SHALL NOT berisi URL. Akun yang dinonaktifkan SHALL tetap tersimpan dan tetap dapat ditunjuk baris lain sebagai pemilik atau penanggung jawab.
 
 #### Scenario: Akun baru aktif secara bawaan
 
@@ -61,7 +61,7 @@ Setiap akun SHALL menyimpan nama lengkap, email unik, password ter-hash, dan sta
 
 ### Requirement: Status terverifikasi ditentukan oleh bukti verifikasi yang terisi
 
-Customer dan Admin SHALL dianggap terverifikasi ketika `email_verified_at` terisi. Pemilik Kost SHALL dianggap terverifikasi ketika `whatsapp_verified_at` terisi. Kedua kolom SHALL boleh kosong dan SHALL hanya diisi ketika verifikasi yang bersangkutan berhasil.
+Customer, Admin, dan Super Admin SHALL dianggap terverifikasi ketika `email_verified_at` terisi. Pemilik Kost SHALL dianggap terverifikasi ketika `whatsapp_verified_at` terisi. Kedua kolom SHALL boleh kosong dan SHALL hanya diisi ketika verifikasi yang bersangkutan berhasil.
 
 #### Scenario: Akun baru belum terverifikasi
 

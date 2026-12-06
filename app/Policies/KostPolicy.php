@@ -59,7 +59,7 @@ class KostPolicy
      */
     private function canReviewKosts(User $user): bool
     {
-        return $user->is_active && $user->role?->name === 'admin';
+        return $user->is_active && $user->isAdmin();
     }
 
     /**
