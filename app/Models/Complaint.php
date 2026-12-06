@@ -29,6 +29,25 @@ class Complaint extends Model
     use HasUuids;
 
     /**
+     * Category values and their display labels.
+     *
+     * @var array<string, string>
+     */
+    public const CATEGORIES = [
+        'laporan_kost' => 'Laporan Kost',
+        'laporan_pengguna' => 'Laporan Pengguna',
+        'kendala_sistem' => 'Kendala Sistem',
+        'lainnya' => 'Lainnya',
+    ];
+
+    /**
+     * Status values a complaint can hold.
+     *
+     * @var list<string>
+     */
+    public const STATUSES = ['baru', 'diproses', 'selesai'];
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>

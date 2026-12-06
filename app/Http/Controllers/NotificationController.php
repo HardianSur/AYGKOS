@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Actions\Notification\MarkNotificationRead;
+use App\Models\Complaint;
 use App\Models\Notification;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -65,6 +66,14 @@ class NotificationController extends Controller
 
         if ($notification->reference_type === 'kost') {
             return to_route('owner.kosts.index');
+        }
+
+        if ($notification->reference_type === 'complaint' && $notification->reference_id !== null) {
+            $complaint = $request->user()?->complaints()->find($notification->reference_id);
+
+            if ($complaint instanceof Complaint) {
+                return to_route('complaints.show', $complaint);
+            }
         }
 
         return to_route('notifications.index');

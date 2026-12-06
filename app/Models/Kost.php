@@ -53,6 +53,21 @@ class Kost extends Model
     }
 
     /**
+     * Batasi ke kost yang boleh dipilih pada katalog, termasuk kost yang penuh.
+     *
+     * Aduan harus tetap dapat menyebut kost yang kamarnya sudah habis, jadi
+     * ketersediaan kamar tidak menjadi syarat di sini.
+     *
+     * @param  Builder<Kost>  $query
+     */
+    public function scopeTampilKatalog(Builder $query): void
+    {
+        $query
+            ->where('status', 'disetujui')
+            ->whereHas('owner', fn ($owner) => $owner->where('is_active', true));
+    }
+
+    /**
      * Batasi ke kost yang boleh tampil di hasil pencarian publik.
      *
      * Landing sengaja tidak memakai scope ini: landing masih menampilkan kost
@@ -63,8 +78,7 @@ class Kost extends Model
     public function scopeTampilPublik(Builder $query): void
     {
         $query
-            ->where('status', 'disetujui')
-            ->whereHas('owner', fn ($owner) => $owner->where('is_active', true))
+            ->tampilKatalog()
             ->whereHas('roomTypes', fn ($roomType) => $roomType
                 ->where('status', 'aktif')
                 ->where('available_rooms', '>', 0));

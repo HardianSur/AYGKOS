@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\ComplaintController as AdminComplaintController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\FacilityController;
 use App\Http\Controllers\Admin\KostController as AdminKostController;
@@ -7,6 +8,7 @@ use App\Http\Controllers\Admin\KostReviewController;
 use App\Http\Controllers\Admin\RuleController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\WhatsappVerificationController;
+use App\Http\Controllers\ComplaintController;
 use App\Http\Controllers\Customer\FavoriteController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\NotificationController;
@@ -56,11 +58,25 @@ Route::middleware(['auth', 'verified', 'role:customer'])
         Route::delete('favorites/{favorite}', [FavoriteController::class, 'destroy'])->name('favorites.destroy');
     });
 
+Route::middleware(['auth', 'verified', 'role:customer,pemilik_kost'])
+    ->group(function () {
+        Route::get('complaints', [ComplaintController::class, 'index'])->name('complaints.index');
+        Route::get('complaints/create', [ComplaintController::class, 'create'])->name('complaints.create');
+        Route::post('complaints', [ComplaintController::class, 'store'])->name('complaints.store');
+        // Harus di atas `complaints/{complaint}` agar tidak tertangkap sebagai ID.
+        Route::get('complaints/kosts', [ComplaintController::class, 'kosts'])->name('complaints.kosts');
+        Route::get('complaints/{complaint}', [ComplaintController::class, 'show'])->name('complaints.show');
+    });
+
 Route::middleware(['auth', 'verified', 'role:admin,super_admin'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
         Route::get('dashboard', DashboardController::class)->name('dashboard');
+
+        Route::get('complaints', [AdminComplaintController::class, 'index'])->name('complaints.index');
+        Route::get('complaints/{complaint}', [AdminComplaintController::class, 'show'])->name('complaints.show');
+        Route::post('complaints/{complaint}/respond', [AdminComplaintController::class, 'respond'])->name('complaints.respond');
 
         Route::get('users', [UserController::class, 'index'])->name('users.index');
         Route::put('users/{user}/status', [UserController::class, 'updateStatus'])->name('users.status');

@@ -26,7 +26,7 @@ class ComplaintAttachmentUploadRequest extends FormRequest
 
         return [
             'attachments' => [
-                'required',
+                'nullable',
                 'array',
                 'max:'.$limits['max_files'],
             ],

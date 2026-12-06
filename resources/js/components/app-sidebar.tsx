@@ -5,6 +5,7 @@ import {
     ClipboardCheck,
     FolderGit2,
     LayoutGrid,
+    MessagesSquare,
     ScrollText,
     ShieldCheck,
     UsersRound,
@@ -24,7 +25,9 @@ import {
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
 import { dashboard as adminDashboard } from '@/routes/admin';
+import { index as adminComplaints } from '@/routes/admin/complaints';
 import { dashboard as ownerDashboard } from '@/routes/owner';
+import { index as complaintsIndex } from '@/routes/complaints';
 import { index as facilities } from '@/routes/admin/facilities';
 import { index as adminKosts } from '@/routes/admin/kosts';
 import { index as rules } from '@/routes/admin/rules';
@@ -68,6 +71,11 @@ export function AppSidebar() {
                       href: ownerKosts(),
                       icon: Building2,
                   },
+                  {
+                      title: 'Aduan Saya',
+                      href: complaintsIndex(),
+                      icon: MessagesSquare,
+                  },
               ]
             : []),
         ...(isAdmin
@@ -81,6 +89,11 @@ export function AppSidebar() {
                       title: 'Verifikasi Kost',
                       href: adminKosts(),
                       icon: ClipboardCheck,
+                  },
+                  {
+                      title: 'Aduan',
+                      href: adminComplaints(),
+                      icon: MessagesSquare,
                   },
                   {
                       title: 'Pengguna',
