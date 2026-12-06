@@ -9,6 +9,8 @@
 - [ ] 1.5 Buat `tests/Feature/Customer/ProfileTest.php`: halaman `/profile` merender komponen `customer/profile` dengan props `mustVerifyEmail`, `status`, dan `passwordRules`; Customer dapat memperbarui nama, email, dan avatar; password berubah dengan password lama yang benar dan ditolak saat salah; hapus akun mengakhiri sesi; verifikasi `php artisan test --filter=CustomerProfileTest`.
 - [ ] 1.6 Tambahkan test penjagaan akses di file yang sama: tamu dialihkan ke login, Customer belum terverifikasi dialihkan ke verifikasi, Pemilik Kost/Admin menerima 403, dan Customer yang membuka `/settings/profile`, `/settings/security`, serta `/settings/appearance` dialihkan ke `/profile`; verifikasi test tersebut hijau.
 - [ ] 1.7 Sesuaikan `tests/Feature/Settings/ProfileUpdateTest.php` dan `tests/Feature/Settings/SecurityTest.php` agar memakai akun Pemilik Kost/Admin untuk route Settings, lalu verifikasi `php artisan test --filter=Settings` hijau.
+- [ ] 1.8 Tambahkan `app/Support/WhatsappNumber.php` berisi `normalize()` hasil pindahan dari `CreateNewUser`, pakai helper itu di `CreateNewUser` dan `ProfileUpdateRequest`, lalu tambahkan aturan `whatsapp_number` (`nullable`, regex `^628[0-9]{7,11}$`, unique ignore diri sendiri) hanya untuk Customer dan `exclude` untuk peran lain; verifikasi `php artisan test --filter=ProfileUpdateTest` dan `php artisan test --filter=RegisterTest` hijau.
+- [ ] 1.9 Tambahkan test nomor WhatsApp Customer di `tests/Feature/Customer/ProfileTest.php`: nomor disimpan ternormalisasi, nomor dapat dikosongkan, format salah ditolak, nomor milik akun lain ditolak, dan `whatsapp_verified_at` tetap kosong; verifikasi test tersebut hijau.
 
 ## 2. Frontend halaman akun Customer
 
@@ -16,15 +18,21 @@
 - [ ] 2.2 Buat `resources/js/pages/customer/profile.tsx` dengan shell publik (`LandingNavbar`, skip-link, `main max-w-[1200px]`, footer), tiga kartu (Profil, Keamanan, Hapus akun), label bahasa Indonesia, pratinjau avatar, fokus galat, dan dialog konfirmasi hapus akun; verifikasi `npm run types:check` dan `npm run check` lolos.
 - [ ] 2.3 Daftarkan `customer/profile` sebagai layout `null` di `resources/js/app.tsx`; verifikasi halaman dirender tanpa sidebar aplikasi dan `npm run types:check` tetap lolos.
 - [ ] 2.4 Tambahkan item "Profil" (ikon `UserRound`) pada dropdown `LandingNavbar` hanya saat `user.role === 'customer'`, menuju route `customer.profile.edit`; verifikasi `npm run check` dan `npm run types:check` lolos serta tautan tampil di landing, pencarian, detail kost, dan favorit.
-- [ ] 2.5 Periksa tampilan di lebar 360 px dan desktop, mode terang dan gelap: kartu tidak meluber, tombol dan input dapat dijangkau keyboard, label serta pesan galat terbaca; verifikasi dengan pemeriksaan manual di browser.
+- [ ] 2.5 Tambahkan isian nomor WhatsApp opsional pada kartu Profil Customer beserta teks bantuan bahwa nomor boleh dikosongkan dan tidak diverifikasi; verifikasi `npm run types:check` dan `npm run check` lolos.
+- [ ] 2.6 Periksa tampilan di lebar 360 px dan desktop, mode terang dan gelap: kartu tidak meluber, tombol dan input dapat dijangkau keyboard, label serta pesan galat terbaca; verifikasi dengan pemeriksaan manual di browser.
 
 ## 3. Integrasi dan gate
 
 - [ ] 3.1 Jalankan `composer test` (pint, phpstan level 7, pest) dan perbaiki setiap temuan sampai hijau.
 - [ ] 3.2 Jalankan `npm run check`, `npm run types:check`, dan `npm run build`; perbaiki setiap temuan sampai ketiganya lolos.
-- [ ] 3.3 Uji manual alur Customer: unggah foto potret, ubah nama dan email, ubah password dengan password lama salah lalu benar, buka `/settings/profile` dan pastikan dialihkan ke `/profile`, lalu hapus akun dan pastikan sesi berakhir.
+- [ ] 3.3 Uji manual alur Customer: unggah foto potret, ubah nama dan email, simpan nomor WhatsApp lalu kosongkan kembali, ubah password dengan password lama salah lalu benar, buka `/settings/profile` dan pastikan dialihkan ke `/profile`, lalu hapus akun dan pastikan sesi berakhir.
+
+## 4. Dokumen
+
+- [x] 4.1 Bekukan `docs/FunctionalRequirment/functional_requirment.md` V004 ke `docs/FunctionalRequirment/logs/V004-functional_requirment.md`, naikkan berkas utama ke V005 dengan FR-PRF-03 diperluas ke Customer, dan ubah baris V004 di `docs/FunctionalRequirment/release.md` menjadi dipensiunkan lalu tambah baris V005; verifikasi versi di header, baris FR-PRF-03, dan dua baris riwayat.
+- [x] 4.2 Pastikan tidak ada perubahan pada `docs/ERD/erd.md` dan tidak ada migrasi baru; verifikasi `git status --short`.
 
 ## Workflow follow-up
 
 - Arsipkan change setelah tinjauan terpenuhi dan gate hijau.
-- Verifikasi hasil arsip: delta `profile/account-profile` masuk ke `openspec/specs/` dan change berpindah ke `openspec/changes/archive/`.
+- Verifikasi hasil arsip: delta `profile/account-profile` dan `domain/identity-accounts` masuk ke `openspec/specs/` dan change berpindah ke `openspec/changes/archive/`.

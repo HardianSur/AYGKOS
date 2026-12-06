@@ -9,7 +9,7 @@ Halaman `/profile` SHALL menampilkan kartu Profil, kartu Keamanan, dan kartu Hap
 #### Scenario: Customer membuka halaman akun
 
 - **WHEN** akun Customer terverifikasi membuka `/profile`
-- **THEN** halaman menampilkan foto profil, nama, email, formulir ubah password, dan tombol hapus akun
+- **THEN** halaman menampilkan foto profil, nama, email, nomor WhatsApp, formulir ubah password, dan tombol hapus akun
 
 #### Scenario: Peran lain ditolak
 
@@ -91,3 +91,61 @@ Kartu Hapus akun pada `/profile` SHALL meminta password akun, SHALL menghapus ak
 
 - **WHEN** Customer menutup dialog konfirmasi tanpa mengirim formulir
 - **THEN** akun dan sesi tidak berubah
+
+### Requirement: Customer dapat menyimpan dan mengosongkan nomor WhatsApp
+
+Halaman `/profile` SHALL menyediakan isian nomor WhatsApp opsional bagi Customer, SHALL menyimpan nomor yang sudah dinormalisasi ke awalan `62` setelah format dan keunikan lolos validasi, dan SHALL mengizinkan nomor dikosongkan. Penyimpanan nomor Customer SHALL NOT memakai kode OTP dan SHALL NOT mengisi `whatsapp_verified_at`.
+
+#### Scenario: Customer menyimpan nomor
+
+- **WHEN** Customer mengirim nomor `081234567890` pada formulir profil
+- **THEN** `users.whatsapp_number` berisi `6281234567890` dan `whatsapp_verified_at` tetap kosong
+
+#### Scenario: Customer mengosongkan nomor
+
+- **WHEN** Customer mengirim formulir profil dengan kolom nomor WhatsApp kosong
+- **THEN** `users.whatsapp_number` menjadi kosong tanpa galat
+
+#### Scenario: Format nomor Customer ditolak
+
+- **WHEN** Customer mengirim nomor yang bukan nomor Indonesia yang sah
+- **THEN** permintaan ditolak dengan galat pada kolom nomor WhatsApp dan nomor lama tidak berubah
+
+#### Scenario: Nomor Customer sudah dipakai akun lain
+
+- **WHEN** Customer mengirim nomor yang sudah menjadi `users.whatsapp_number` akun lain
+- **THEN** permintaan ditolak dengan galat pada kolom nomor WhatsApp
+
+## REMOVED Requirements
+
+### Requirement: Nomor WhatsApp hanya dapat dibaca pada halaman profil
+
+**Reason**: Customer kini dapat menyimpan dan mengosongkan nomor WhatsApp-nya sendiri, sehingga aturan tanpa isian tidak lagi berlaku untuk semua peran.
+
+**Migration**: Diganti oleh requirement "Nomor WhatsApp Pemilik Kost hanya dapat dibaca pada halaman profil" dan "Customer dapat menyimpan dan mengosongkan nomor WhatsApp".
+
+## ADDED Requirements
+
+### Requirement: Nomor WhatsApp Pemilik Kost hanya dapat dibaca pada halaman profil
+
+Halaman profil SHALL menampilkan nomor WhatsApp Pemilik Kost beserta status verifikasinya tanpa isian yang dapat menyunting nomor tersebut, dan SHALL NOT menampilkan kolom nomor WhatsApp untuk Admin. Perubahan nomor Pemilik Kost SHALL tetap hanya melalui alur verifikasi OTP tersendiri.
+
+#### Scenario: Pemilik Kost melihat nomornya
+
+- **WHEN** Pemilik Kost yang nomornya sudah terverifikasi membuka halaman profil
+- **THEN** nomor WhatsApp dan status terverifikasi tampil sebagai teks tanpa isian yang dapat diubah
+
+#### Scenario: Pemilik Kost belum memverifikasi nomor
+
+- **WHEN** Pemilik Kost yang nomornya belum terverifikasi membuka halaman profil
+- **THEN** nomor tampil beserta keterangan belum terverifikasi
+
+#### Scenario: Admin tidak melihat kolom nomor
+
+- **WHEN** akun Admin membuka halaman profil
+- **THEN** tidak ada kolom maupun teks nomor WhatsApp pada halaman tersebut
+
+#### Scenario: Nomor Pemilik Kost tidak berubah lewat formulir profil
+
+- **WHEN** formulir profil Pemilik Kost atau Admin dikirim dengan menyertakan nilai `whatsapp_number`
+- **THEN** nilai itu diabaikan dan `users.whatsapp_number` tidak berubah

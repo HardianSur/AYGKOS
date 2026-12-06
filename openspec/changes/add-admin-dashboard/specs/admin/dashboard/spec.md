@@ -62,6 +62,73 @@ Dashboard SHALL menampilkan jumlah aduan untuk setiap status `baru`, `diproses`,
 - **WHEN** terdapat dua aduan `laporan_kost` dan satu aduan `kendala_sistem`
 - **THEN** chart kategori menampilkan dua, satu, nol, dan nol
 
+### Requirement: Dashboard menampilkan jumlah kamar tersedia
+
+Dashboard SHALL menampilkan jumlah kamar tersedia sebagai penjumlahan `available_rooms` seluruh tipe kamar berstatus `aktif` pada kost yang belum dihapus, tanpa memandang status verifikasi maupun status aktif pemiliknya. Angka ini SHALL menggambarkan keadaan saat halaman dimuat dan SHALL NOT berubah karena penyaring periode.
+
+#### Scenario: Hanya tipe kamar aktif dijumlahkan
+
+- **WHEN** sebuah kost memiliki tipe kamar aktif dengan 4 kamar tersedia dan tipe kamar nonaktif dengan 6 kamar tersedia
+- **THEN** angka kamar tersedia bertambah 4, bukan 10
+
+#### Scenario: Kost terhapus tidak dihitung
+
+- **WHEN** sebuah kost yang memiliki tipe kamar aktif dihapus
+- **THEN** tipe kamar kost itu tidak lagi menambah angka kamar tersedia
+
+#### Scenario: Angka tetap saat filter periode aktif
+
+- **WHEN** Admin menerapkan rentang periode satu bulan lalu
+- **THEN** angka kamar tersedia tidak berubah dan ditampilkan sebagai keadaan saat ini
+
+### Requirement: Dashboard menampilkan jumlah pengguna per peran
+
+Dashboard SHALL menampilkan jumlah akun untuk setiap peran yang ada pada tabel `roles`, termasuk peran yang belum memiliki akun dengan angka nol. Peran yang ditambahkan kemudian SHALL ikut tampil tanpa perubahan halaman maupun kode penyajian.
+
+#### Scenario: Setiap peran tampil
+
+- **WHEN** terdapat tiga akun `customer`, dua akun `pemilik_kost`, dan satu akun `admin`
+- **THEN** chart pengguna menampilkan angka tiga, dua, dan satu
+
+#### Scenario: Peran tanpa akun tampil nol
+
+- **WHEN** peran `super_admin` ada tetapi belum memiliki akun
+- **THEN** peran itu tampil dengan angka nol, bukan hilang
+
+#### Scenario: Filter periode membatasi kohort pengguna
+
+- **WHEN** Admin menerapkan rentang periode dan dua akun dibuat di luar rentang tersebut
+- **THEN** kedua akun itu tidak ikut dihitung pada chart pengguna
+
+### Requirement: Dashboard Admin dapat disaring menurut periode
+
+Dashboard SHALL menerima parameter `dari` dan `sampai` berformat `YYYY-MM-DD`. Bila salah satunya valid, kost, aduan, dan pengguna SHALL dihitung hanya dari baris yang `created_at`-nya berada di dalam rentang inklusif tersebut, dikelompokkan menurut nilai kolomnya saat ini. Nilai yang tidak valid SHALL diabaikan tanpa menampilkan galat, dan dashboard tanpa parameter SHALL menghitung seluruh data.
+
+#### Scenario: Kost dihitung menurut tanggal pengajuan
+
+- **WHEN** Admin menerapkan rentang 1–30 November dan sebuah kost diajukan 5 November
+- **THEN** kost itu ikut dihitung pada kelompok statusnya saat ini
+
+#### Scenario: Kost di luar rentang tidak dihitung
+
+- **WHEN** Admin menerapkan rentang 1–30 November dan sebuah kost diajukan 2 Desember
+- **THEN** kost itu tidak ikut dihitung pada kelompok mana pun
+
+#### Scenario: Tanggal tidak valid diabaikan
+
+- **WHEN** Admin mengirim `dari=2026-13-45`
+- **THEN** dashboard tampil tanpa galat dan menghitung seluruh data
+
+#### Scenario: Rentang terbalik diabaikan
+
+- **WHEN** Admin mengirim `dari` lebih akhir daripada `sampai`
+- **THEN** kedua nilai diabaikan dan dashboard menghitung seluruh data
+
+#### Scenario: Rentang berlaku pada KPI
+
+- **WHEN** Admin menerapkan rentang yang tidak memuat kost menunggu verifikasi mana pun
+- **THEN** KPI kost menunggu verifikasi menampilkan nol
+
 ### Requirement: Data dashboard Admin disajikan sebagai chart interaktif yang aksesibel
 
 Ketiga kelompok data SHALL disajikan sebagai chart yang dapat dioperasikan dengan papan ketik. Setiap segmen atau batang SHALL menampilkan label dan angka melalui tooltip saat ditunjuk atau difokuskan, dan setiap chart SHALL memiliki nama aksesibel serta ringkasan teks untuk pembaca layar.
