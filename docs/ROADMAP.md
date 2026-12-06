@@ -25,12 +25,12 @@
 | M1.1 | Skema domain, model, relasi | — | Selesai |
 | M1.2 | Autentikasi, verifikasi dua langkah, otorisasi per peran | FR-AUT-01 s.d. FR-AUT-13 | Selesai |
 | M2.1 | Profil dan keamanan akun | FR-PRF-01, FR-PRF-02, FR-PRF-03 | Sebagian |
-| M2.2 | Pemilik Kost: pengelolaan kost dan kamar | FR-KOS-01 s.d. FR-KOS-10, FR-DSH-01 | Belum |
-| M3.1 | Admin: verifikasi dan penangguhan kost | FR-ADM-VER-01 s.d. FR-ADM-VER-03, FR-ADM-KOS-01, FR-DSH-02 | Belum |
-| M3.2 | Publik: pencarian, detail, kontak WhatsApp | FR-SRC-01 s.d. FR-SRC-09, FR-KTK-01 s.d. FR-KTK-06 | Belum |
-| M3.3 | Customer: favorit tipe kamar | FR-FAV-01 s.d. FR-FAV-05 | Sebagian |
+| M2.2 | Pemilik Kost: pengelolaan kost dan kamar | FR-KOS-01 s.d. FR-KOS-10, FR-DSH-01 | Selesai |
+| M3.1 | Admin: verifikasi dan penangguhan kost | FR-ADM-VER-01 s.d. FR-ADM-VER-03, FR-ADM-KOS-01, FR-DSH-02 | Selesai |
+| M3.2 | Publik: pencarian, detail, kontak WhatsApp | FR-SRC-01 s.d. FR-SRC-09, FR-KTK-01 s.d. FR-KTK-06 | Selesai |
+| M3.3 | Customer: favorit tipe kamar | FR-FAV-01 s.d. FR-FAV-05 | Selesai |
 | M4.1 | Aduan | FR-ADU-01 s.d. FR-ADU-05 | Belum |
-| M4.2 | Notifikasi in-app | FR-NTF-01, FR-NTF-02 | Belum |
+| M4.2 | Notifikasi in-app | FR-NTF-01, FR-NTF-02 | Sebagian |
 | M4.3 | Admin: pengguna dan laporan | FR-ADM-USR-01, FR-ADM-REP-01, FR-ADM-REP-02 | Belum |
 | M5 | Pengerasan: audit otorisasi, cakupan tes, gate mutu | — | Belum |
 

@@ -1,8 +1,8 @@
 # Functional Requirement AYGKOS
 
-## Versi V004
+## Versi V005
 
-Dibuat: 05-12-2026:18:14 WIB
+Dibuat: 06-12-2026:11:58 WIB
 Dipensiunkan: -
 
 | Kode | Aktor | Fitur | Requirement | Prioritas |
@@ -22,7 +22,7 @@ Dipensiunkan: -
 | FR-AUT-13 | Customer, Pemilik Kost, Admin | Kontrol Akses | Sistem harus membatasi akses halaman dan aksi sesuai peran, dan menolak akses oleh peran yang tidak berwenang. | Tinggi |
 | FR-PRF-01 | Customer, Pemilik Kost | Profil | Sistem harus memungkinkan pengguna melihat dan mengubah nama lengkap. | Sedang |
 | FR-PRF-02 | Customer, Pemilik Kost, Admin | Ubah Password | Sistem harus memungkinkan pengguna mengubah password dengan memasukkan password lama dan password baru. | Rendah |
-| FR-PRF-03 | Pemilik Kost | Nomor WhatsApp | Sistem harus memungkinkan Pemilik Kost mengubah nomor WhatsApp, dan nomor baru berlaku setelah diverifikasi melalui kode OTP. | Rendah |
+| FR-PRF-03 | Customer, Pemilik Kost | Nomor WhatsApp | Sistem harus memungkinkan Customer menyimpan atau mengosongkan nomor WhatsAppnya tanpa verifikasi, dan Pemilik Kost mengubah nomor WhatsAppnya dengan nomor baru berlaku setelah diverifikasi melalui kode OTP. | Rendah |
 | FR-PRF-04 | Customer, Pemilik Kost, Admin | Foto Profil | Sistem harus memungkinkan pengguna mengunggah foto profil (JPG, PNG, atau WebP maksimal 3 MB), menyimpannya sebagai berkas 400×400 piksel, dan menampilkan foto itu pada halaman profil, header, dan menu pengguna. | Rendah |
 | FR-DSH-01 | Pemilik Kost | Dashboard Pemilik Kost | Sistem harus menampilkan pada dashboard Pemilik Kost jumlah kost per status verifikasi, jumlah kamar tersedia, dan jumlah kamar terisi per tipe kamar. | Sedang |
 | FR-DSH-02 | Admin | Dashboard Admin | Sistem harus menampilkan pada dashboard Admin jumlah kost menunggu verifikasi dan jumlah aduan baru. | Sedang |
