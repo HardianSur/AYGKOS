@@ -29,8 +29,8 @@
 | M3.1 | Admin: verifikasi dan penangguhan kost | FR-ADM-VER-01 s.d. FR-ADM-VER-03, FR-ADM-KOS-01, FR-DSH-02 | Selesai |
 | M3.2 | Publik: pencarian, detail, kontak WhatsApp | FR-SRC-01 s.d. FR-SRC-09, FR-KTK-01 s.d. FR-KTK-06 | Selesai |
 | M3.3 | Customer: favorit tipe kamar | FR-FAV-01 s.d. FR-FAV-05 | Selesai |
-| M4.1 | Aduan | FR-ADU-01 s.d. FR-ADU-05 | Belum |
-| M4.2 | Notifikasi in-app | FR-NTF-01, FR-NTF-02 | Sebagian |
+| M4.1 | Aduan | FR-ADU-01 s.d. FR-ADU-05 | Selesai |
+| M4.2 | Notifikasi in-app | FR-NTF-01, FR-NTF-02 | Selesai |
 | M4.3 | Admin: pengguna dan laporan | FR-ADM-USR-01, FR-ADM-USR-02, FR-ADM-REP-01, FR-ADM-REP-02 | Sebagian |
 | M5 | Pengerasan: audit otorisasi, cakupan tes, gate mutu | — | Belum |
 
@@ -297,7 +297,7 @@ Kode FR merujuk `docs/FunctionalRequirment/functional_requirment.md` (67 FR, 13 
 
 **Deliverable**
 
-- Form aduan: kategori (Laporan Kost, Laporan Pengguna, Kendala Teknis), judul, deskripsi, kost terkait opsional (FR-ADU-01).
+- Form aduan: kategori (Laporan Kost, Laporan Pengguna, Kendala Sistem, Lainnya), judul, deskripsi, kost terkait opsional (FR-ADU-01).
 - Lampiran maksimal 3 foto atau dokumen, disimpan pada disk privat (FR-ADU-02).
 - Riwayat dan detail aduan bagi pengguna, beserta status Baru/Diproses/Selesai dan tanggapan Admin (FR-ADU-03).
 - Daftar aduan Admin dengan filter status dan kategori, detail beserta lampiran (FR-ADU-04).
@@ -306,11 +306,11 @@ Kode FR merujuk `docs/FunctionalRequirment/functional_requirment.md` (67 FR, 13 
 
 **Exit criteria**
 
-- [ ] Lampiran keempat ditolak validasi; berkas melebihi 5 MB ditolak.
-- [ ] Pengguna hanya melihat aduannya sendiri; aduan pengguna lain menghasilkan 403, bukan halaman kosong.
-- [ ] Lampiran hanya dapat dibuka lewat tautan bertanda tangan; akses tanpa tanda tangan menghasilkan 403.
-- [ ] Admin mengubah status dan menulis tanggapan; perubahan langsung terlihat pada halaman pengguna.
-- [ ] Penghapusan aduan tidak tersedia; aduan diakhiri dengan status Selesai.
+- [x] Lampiran keempat ditolak validasi; berkas melebihi 5 MB ditolak.
+- [x] Pengguna hanya melihat aduannya sendiri; aduan pengguna lain menghasilkan 403, bukan halaman kosong.
+- [x] Lampiran hanya dapat dibuka lewat tautan bertanda tangan; akses tanpa tanda tangan menghasilkan 403.
+- [x] Admin mengubah status dan menulis tanggapan; perubahan langsung terlihat pada halaman pengguna.
+- [x] Penghapusan aduan tidak tersedia; aduan diakhiri dengan status Selesai.
 
 **Prasyarat:** M2 (rujukan kost) dan M1 (identitas pelaku).
 
@@ -326,12 +326,14 @@ Kode FR merujuk `docs/FunctionalRequirment/functional_requirment.md` (67 FR, 13 
 
 - Halaman notifikasi dengan penanda belum dibaca (FR-NTF-01); `NotificationController` dan `MarkNotificationRead`.
 - Notifikasi otomatis bagi Pemilik Kost ketika kost disetujui, ditolak, atau ditangguhkan (FR-NTF-02), dibuat di dalam Action verifikasi.
+- Notifikasi aduan bagi pengadu saat Admin menanggapi (`aduan_diperbarui`), yang membuka langsung detail aduan (selesai bersama M4.1).
 
 **Exit criteria**
 
-- [ ] Notifikasi muncul setelah Admin menyetujui, menolak, atau menangguhkan kost.
-- [ ] Penanda belum dibaca hilang setelah notifikasi dibuka; menandai notifikasi pengguna lain ditolak.
-- [ ] Notifikasi tetap ada setelah sesi berakhir (tersimpan di basis data, bukan state klien).
+- [x] Notifikasi muncul setelah Admin menyetujui, menolak, atau menangguhkan kost.
+- [x] Penanda belum dibaca hilang setelah notifikasi dibuka; menandai notifikasi pengguna lain ditolak.
+- [x] Notifikasi tetap ada setelah sesi berakhir (tersimpan di basis data, bukan state klien).
+- [x] Notifikasi aduan membuka langsung detail aduan pengadu yang bersangkutan.
 
 **Prasyarat:** M4 (pemicu notifikasi) dan M4.1 (bila notifikasi aduan disertakan).
 
