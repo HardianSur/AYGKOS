@@ -86,12 +86,12 @@ test('role name is shared with the frontend on the dashboard', function () {
     ]);
 
     $this->actingAs($admin)
-        ->get(route('dashboard'))
+        ->get(route('admin.dashboard'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page->where('auth.user.role', 'admin'));
 
     $this->actingAs($owner)
-        ->get(route('dashboard'))
+        ->get(route('owner.dashboard'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page->where('auth.user.role', 'pemilik_kost'));
 });
