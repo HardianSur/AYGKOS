@@ -9,13 +9,13 @@ use App\Http\Controllers\Auth\WhatsappVerificationController;
 use App\Http\Controllers\Customer\FavoriteController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\Owner\DashboardController as OwnerDashboardController;
 use App\Http\Controllers\Owner\KostController;
 use App\Http\Controllers\Owner\RoomTypeController;
 use App\Http\Controllers\Search\KostSearchController;
 use App\Http\Controllers\Search\RoomTypeDetailController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
 
 Route::get('/', LandingController::class)->name('home');
 
@@ -29,9 +29,12 @@ Route::get('kosts/{kost}/tipe/{roomType}', RoomTypeDetailController::class)
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', function (Request $request) {
-        return $request->user()?->role?->name === 'customer'
-            ? to_route('home')
-            : Inertia::render('dashboard');
+        return match ($request->user()?->role?->name) {
+            'customer' => to_route('home'),
+            'pemilik_kost' => to_route('owner.dashboard'),
+            'admin' => to_route('admin.dashboard'),
+            default => abort(403),
+        };
     })->name('dashboard');
 
     Route::get('notifications', [NotificationController::class, 'index'])
@@ -79,6 +82,8 @@ Route::middleware(['auth', 'verified', 'role:pemilik_kost'])
     ->prefix('owner')
     ->name('owner.')
     ->group(function () {
+        Route::get('dashboard', OwnerDashboardController::class)->name('dashboard');
+
         Route::get('kosts', [KostController::class, 'index'])->name('kosts.index');
         Route::get('kosts/create', [KostController::class, 'create'])->name('kosts.create');
         Route::post('kosts', [KostController::class, 'store'])->name('kosts.store');

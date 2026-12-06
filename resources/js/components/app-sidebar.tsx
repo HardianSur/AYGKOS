@@ -23,6 +23,7 @@ import {
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
 import { dashboard as adminDashboard } from '@/routes/admin';
+import { dashboard as ownerDashboard } from '@/routes/owner';
 import { index as facilities } from '@/routes/admin/facilities';
 import { index as adminKosts } from '@/routes/admin/kosts';
 import { index as rules } from '@/routes/admin/rules';
@@ -45,11 +46,16 @@ const footerNavItems: NavItem[] = [
 export function AppSidebar() {
     const isAdmin = usePage().props.auth.user?.role === 'admin';
     const isOwner = usePage().props.auth.user?.role === 'pemilik_kost';
+    const dashboardHref = isAdmin
+        ? adminDashboard()
+        : isOwner
+          ? ownerDashboard()
+          : dashboard();
 
     const mainNavItems: NavItem[] = [
         {
             title: 'Dashboard',
-            href: dashboard(),
+            href: dashboardHref,
             icon: LayoutGrid,
         },
         ...(isOwner
