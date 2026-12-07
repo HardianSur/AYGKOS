@@ -19,8 +19,10 @@ test('email verification screen can be rendered', function () {
     $response->assertOk();
 });
 
-test('unverified users are redirected to the email verification prompt', function () {
-    $user = User::factory()->unverified()->create();
+test('unverified non-customer users are redirected to the email verification prompt', function () {
+    $user = User::factory()->unverified()->create([
+        'role_id' => Role::firstOrCreate(['name' => 'admin'])->id,
+    ]);
 
     $response = $this->actingAs($user)->get(route('appearance.edit'));
 

@@ -7,8 +7,19 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
 
+/**
+ * Settings belong to Pemilik Kost and Admin; Customer is redirected to
+ * `/profile` by `RedirectCustomerFromSettings`.
+ */
+function settingsProfileUser(): User
+{
+    return User::factory()->create([
+        'role_id' => Role::where('name', 'admin')->value('id'),
+    ]);
+}
+
 test('profile page is displayed', function () {
-    $user = User::factory()->create();
+    $user = settingsProfileUser();
 
     $response = $this
         ->actingAs($user)
@@ -18,7 +29,7 @@ test('profile page is displayed', function () {
 });
 
 test('profile information can be updated', function () {
-    $user = User::factory()->create();
+    $user = settingsProfileUser();
 
     $response = $this
         ->actingAs($user)
@@ -39,7 +50,7 @@ test('profile information can be updated', function () {
 });
 
 test('email is stored in lowercase so the user can still log in', function () {
-    $user = User::factory()->create();
+    $user = settingsProfileUser();
 
     $this
         ->actingAs($user)
@@ -68,7 +79,7 @@ test('email is stored in lowercase so the user can still log in', function () {
 test('email must be unique regardless of case', function () {
     User::factory()->create(['email' => 'taken@example.com']);
 
-    $user = User::factory()->create();
+    $user = settingsProfileUser();
 
     $response = $this
         ->actingAs($user)
@@ -84,7 +95,7 @@ test('email must be unique regardless of case', function () {
 });
 
 test('email verification status is unchanged when the email address is unchanged', function () {
-    $user = User::factory()->create();
+    $user = settingsProfileUser();
 
     $response = $this
         ->actingAs($user)
@@ -101,7 +112,7 @@ test('email verification status is unchanged when the email address is unchanged
 });
 
 test('user can delete their account', function () {
-    $user = User::factory()->create();
+    $user = settingsProfileUser();
 
     $response = $this
         ->actingAs($user)
@@ -118,7 +129,7 @@ test('user can delete their account', function () {
 });
 
 test('correct password must be provided to delete account', function () {
-    $user = User::factory()->create();
+    $user = settingsProfileUser();
 
     $response = $this
         ->actingAs($user)
@@ -137,7 +148,7 @@ test('correct password must be provided to delete account', function () {
 test('an uploaded photo is stored as a 400x400 webp file', function () {
     Storage::fake('public');
 
-    $user = User::factory()->create();
+    $user = settingsProfileUser();
 
     $response = $this
         ->actingAs($user)
@@ -164,7 +175,7 @@ test('an uploaded photo is stored as a 400x400 webp file', function () {
 test('an uploaded photo becomes the avatar url', function () {
     Storage::fake('public');
 
-    $user = User::factory()->create();
+    $user = settingsProfileUser();
 
     $this
         ->actingAs($user)
@@ -184,7 +195,7 @@ test('an uploaded photo becomes the avatar url', function () {
 test('replacing the photo deletes the previous file', function () {
     Storage::fake('public');
 
-    $user = User::factory()->create();
+    $user = settingsProfileUser();
     Storage::disk('public')->put('avatars/lama.webp', 'old');
     $user->forceFill(['avatar_path' => 'avatars/lama.webp'])->save();
 
@@ -206,7 +217,7 @@ test('replacing the photo deletes the previous file', function () {
 test('a failed photo replacement keeps the previous file', function () {
     Storage::fake('public');
 
-    $user = User::factory()->create();
+    $user = settingsProfileUser();
     Storage::disk('public')->put('avatars/lama.webp', 'old');
     $user->forceFill(['avatar_path' => 'avatars/lama.webp'])->save();
 
@@ -231,7 +242,7 @@ test('a failed photo replacement keeps the previous file', function () {
 test('a profile update without a photo keeps the existing photo', function () {
     Storage::fake('public');
 
-    $user = User::factory()->create();
+    $user = settingsProfileUser();
     Storage::disk('public')->put('avatars/lama.webp', 'old');
     $user->forceFill(['avatar_path' => 'avatars/lama.webp'])->save();
 
@@ -250,7 +261,7 @@ test('a profile update without a photo keeps the existing photo', function () {
 test('a photo larger than 3 MB is rejected', function () {
     Storage::fake('public');
 
-    $user = User::factory()->create();
+    $user = settingsProfileUser();
 
     $this
         ->actingAs($user)
@@ -268,7 +279,7 @@ test('a photo larger than 3 MB is rejected', function () {
 test('a photo that is not an allowed image type is rejected', function () {
     Storage::fake('public');
 
-    $user = User::factory()->create();
+    $user = settingsProfileUser();
 
     $this
         ->actingAs($user)
@@ -305,7 +316,7 @@ test('a whatsapp number sent with the profile form is ignored', function () {
 test('deleting the account removes its avatar file', function () {
     Storage::fake('public');
 
-    $user = User::factory()->create();
+    $user = settingsProfileUser();
     Storage::disk('public')->put('avatars/hapus.webp', 'foto');
     $user->forceFill(['avatar_path' => 'avatars/hapus.webp'])->save();
 

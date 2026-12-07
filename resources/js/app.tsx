@@ -17,6 +17,7 @@ void createInertiaApp({
             case name.startsWith('kosts/'):
             case name === 'customer/favorites/index':
             case name.startsWith('customer/complaints/'):
+            case name.startsWith('customer/profile'):
                 return null;
             case name.startsWith('auth/'):
                 return AuthLayout;

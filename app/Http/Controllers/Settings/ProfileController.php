@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Settings;
 
-use App\Actions\StoreImage;
+use App\Actions\Profile\UpdateProfile;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\ProfileDeleteRequest;
 use App\Http\Requests\Settings\ProfileUpdateRequest;
@@ -14,10 +14,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
-use Throwable;
 
 class ProfileController extends Controller
 {
@@ -43,38 +41,24 @@ class ProfileController extends Controller
     /**
      * Update the user's profile information.
      */
-    public function update(ProfileUpdateRequest $request, StoreImage $storeImage): RedirectResponse
+    public function update(ProfileUpdateRequest $request, UpdateProfile $updateProfile): RedirectResponse
     {
-        $user = $request->user();
-        $user->fill($request->safe()->except('avatar'));
+        /** @var UploadedFile|null $avatar */
+        $avatar = $request->file('avatar');
 
-        if ($user->isDirty('email')) {
-            $user->email_verified_at = null;
-        }
+        $stored = $updateProfile->handle(
+            $request->user(),
+            $request->safe()->except('avatar'),
+            $avatar,
+        );
 
-        $user->save();
+        if (! $stored) {
+            Inertia::flash('toast', [
+                'type' => 'error',
+                'message' => __('Your profile photo could not be saved.'),
+            ]);
 
-        if ($request->hasFile('avatar')) {
-            $oldPath = $user->avatar_path;
-
-            try {
-                /** @var UploadedFile $file */
-                $file = $request->file('avatar');
-                $user->forceFill(['avatar_path' => $storeImage->square($file)])->save();
-
-                if ($oldPath !== null) {
-                    Storage::disk('public')->delete($oldPath);
-                }
-            } catch (Throwable $e) {
-                report($e);
-
-                Inertia::flash('toast', [
-                    'type' => 'error',
-                    'message' => __('Your profile photo could not be saved.'),
-                ]);
-
-                return to_route('profile.edit');
-            }
+            return to_route('profile.edit');
         }
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Profile updated.')]);
