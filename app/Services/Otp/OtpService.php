@@ -23,13 +23,13 @@ final class OtpService
     /**
      * Terbitkan kode baru dan kirimkan ke nomor tujuan.
      *
-     * Permintaan yang masih berada di jeda kirim ulang atau sudah mencapai
-     * batas pengiriman per jam diabaikan tanpa mengubah kode aktif.
+     * Mengembalikan `false` bila permintaan masih berada di jeda kirim ulang
+     * atau sudah mencapai batas pengiriman per jam, tanpa mengubah kode aktif.
      */
-    public function issue(User $user, string $number): void
+    public function issue(User $user, string $number): bool
     {
         if (! $this->canResend($user)) {
-            return;
+            return false;
         }
 
         $now = now();
@@ -49,21 +49,51 @@ final class OtpService
         ]);
 
         $this->sender->send($number, $code);
+
+        return true;
+    }
+
+    /**
+     * Nomor tujuan yang masih menunggu verifikasi.
+     *
+     * Akun belum terverifikasi memakai nomor tujuan apa pun. Akun terverifikasi
+     * hanya punya nomor tertunda bila nomor tujuan berbeda dari nomor sekarang.
+     */
+    public function pendingNumber(User $user): ?string
+    {
+        $verification = $this->activeVerification($user);
+
+        if (! $verification instanceof WhatsappVerification) {
+            return null;
+        }
+
+        $target = $verification->target_number;
+
+        if ($user->whatsapp_verified_at === null) {
+            return $target;
+        }
+
+        return $target === $user->whatsapp_number ? null : $target;
     }
 
     /**
      * Periksa kode yang dimasukkan pengguna.
+     *
+     * Kode yang benar menukar `users.whatsapp_number` ke nomor tujuan baris
+     * aktif. Nomor yang sudah dipakai akun lain ditolak tanpa mengubah nomor
+     * lama.
      */
     public function verify(User $user, string $code): OtpResult
     {
-        if ($user->whatsapp_verified_at !== null) {
-            return OtpResult::AlreadyVerified;
-        }
-
         $verification = $this->activeVerification($user);
 
         if (! $verification instanceof WhatsappVerification) {
             return OtpResult::Invalid;
+        }
+
+        if ($user->whatsapp_verified_at !== null
+            && $verification->target_number === $user->whatsapp_number) {
+            return OtpResult::AlreadyVerified;
         }
 
         if ($verification->attempt_count >= (int) config('otp.max_attempts')) {
@@ -82,8 +112,20 @@ final class OtpService
             return OtpResult::Invalid;
         }
 
+        $taken = User::query()
+            ->where('whatsapp_number', $verification->target_number)
+            ->whereKeyNot($user->getKey())
+            ->exists();
+
+        if ($taken) {
+            return OtpResult::NumberTaken;
+        }
+
         $verification->forceFill(['consumed_at' => now()])->save();
-        $user->forceFill(['whatsapp_verified_at' => now()])->save();
+        $user->forceFill([
+            'whatsapp_number' => $verification->target_number,
+            'whatsapp_verified_at' => now(),
+        ])->save();
 
         return OtpResult::Verified;
     }

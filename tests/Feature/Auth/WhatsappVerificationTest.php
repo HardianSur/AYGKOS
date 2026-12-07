@@ -45,6 +45,7 @@ test('halaman verifikasi whatsapp tampil untuk pemilik kost', function () {
         ->assertInertia(fn (Assert $page) => $page
             ->component('auth/verify-whatsapp')
             ->where('whatsappNumber', '6281****890')
+            ->where('changingNumber', false)
             ->where('resendIn', 0));
 });
 

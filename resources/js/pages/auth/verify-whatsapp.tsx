@@ -12,6 +12,7 @@ import { send, store } from '@/routes/verification/whatsapp';
 type Props = {
     status?: string;
     whatsappNumber?: string | null;
+    changingNumber?: boolean;
     canResend: boolean;
     resendIn: number;
 };
@@ -30,6 +31,7 @@ function formatWait(seconds: number): string {
 export default function VerifyWhatsapp({
     status,
     whatsappNumber,
+    changingNumber = false,
     canResend,
     resendIn,
 }: Props) {
@@ -79,11 +81,24 @@ export default function VerifyWhatsapp({
             )}
 
             <div className="mb-6 rounded-lg border border-hairline bg-canvas px-4 py-3 text-sm leading-[1.6] text-ink-soft">
-                Kode 6 digit dikirim ke WhatsApp{' '}
-                <span className="font-semibold text-ink">
-                    {whatsappNumber ?? 'nomor terdaftar'}
-                </span>
-                . Kode berlaku 5 menit.
+                {changingNumber ? (
+                    <>
+                        Kode 6 digit dikirim ke WhatsApp baru{' '}
+                        <span className="font-semibold text-ink">
+                            {whatsappNumber ?? 'nomor terdaftar'}
+                        </span>
+                        . Nomor lama tetap aktif sampai kode ini diverifikasi.
+                        Kode berlaku 5 menit.
+                    </>
+                ) : (
+                    <>
+                        Kode 6 digit dikirim ke WhatsApp{' '}
+                        <span className="font-semibold text-ink">
+                            {whatsappNumber ?? 'nomor terdaftar'}
+                        </span>
+                        . Kode berlaku 5 menit.
+                    </>
+                )}
             </div>
 
             <form onSubmit={submitCode} className="flex flex-col gap-5">
@@ -132,7 +147,9 @@ export default function VerifyWhatsapp({
                     className="h-11 w-full rounded-lg bg-ember text-base font-semibold text-ink shadow-none hover:bg-ember/90 focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
                 >
                     {codeForm.processing && <Spinner />}
-                    Verifikasi nomor
+                    {changingNumber
+                        ? 'Aktifkan nomor baru'
+                        : 'Verifikasi nomor'}
                 </Button>
             </form>
 
@@ -164,10 +181,22 @@ export default function VerifyWhatsapp({
 }
 
 function VerifyWhatsappLayout({ children }: { children: ReactNode }) {
+    const { changingNumber } = usePage<{
+        changingNumber?: boolean;
+    }>().props;
+
     return (
         <AuthLoginLayout
-            title="Verifikasi nomor WhatsApp"
-            description="Masukkan kode yang kami kirim untuk mengaktifkan akun pemilik kost."
+            title={
+                changingNumber
+                    ? 'Verifikasi nomor baru'
+                    : 'Verifikasi nomor WhatsApp'
+            }
+            description={
+                changingNumber
+                    ? 'Masukkan kode yang kami kirim ke nomor WhatsApp baru Anda. Nomor lama tetap berlaku sampai verifikasi selesai.'
+                    : 'Masukkan kode yang kami kirim untuk mengaktifkan akun pemilik kost.'
+            }
         >
             {children}
         </AuthLoginLayout>

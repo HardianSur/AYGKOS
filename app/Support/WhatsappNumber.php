@@ -3,12 +3,12 @@
 namespace App\Support;
 
 /**
- * Normalisasi nomor WhatsApp Indonesia ke awalan `62`.
+ * Normalisasi nomor WhatsApp Indonesia.
  */
 final class WhatsappNumber
 {
     /**
-     * Buang karakter nonangka dan samakan awalan nomor menjadi `62`.
+     * Ubah nomor Indonesia apa pun ke bentuk `62` tanpa tanda baca.
      */
     public static function normalize(?string $number): ?string
     {
@@ -18,7 +18,7 @@ final class WhatsappNumber
 
         $digits = preg_replace('/\D/', '', $number);
 
-        if ($digits === null || $digits === '') {
+        if (! is_string($digits) || $digits === '') {
             return null;
         }
 
