@@ -18,6 +18,8 @@ return [
     'too_many_attempts' => 'Percobaan memasukkan kode terlalu banyak. Minta kode OTP baru.',
     'resend_cooldown' => 'Tunggu :seconds detik sebelum meminta kode baru.',
     'resend_limit' => 'Batas pengiriman kode per jam tercapai. Coba lagi nanti.',
-    'missing_number' => 'Akun ini belum memiliki nomor WhatsApp.',
+    'missing_pending_number' => 'Tidak ada nomor WhatsApp yang menunggu verifikasi.',
+    'number_changed' => 'Nomor WhatsApp berhasil diperbarui.',
+    'number_taken' => 'Nomor WhatsApp sudah dipakai akun lain. Nomor lama Anda tetap berlaku.',
 
 ];

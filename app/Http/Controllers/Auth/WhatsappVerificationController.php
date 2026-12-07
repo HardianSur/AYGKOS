@@ -21,14 +21,16 @@ class WhatsappVerificationController extends Controller
     public function show(Request $request): Response|RedirectResponse
     {
         $user = $this->currentUser($request);
+        $pendingNumber = $this->otpService->pendingNumber($user);
 
-        if ($user->whatsapp_verified_at !== null) {
+        if ($pendingNumber === null && $user->whatsapp_verified_at !== null) {
             return redirect()->route('dashboard');
         }
 
         return Inertia::render('auth/verify-whatsapp', [
             'status' => $request->session()->get('status'),
-            'whatsappNumber' => $this->maskNumber($user->whatsapp_number),
+            'whatsappNumber' => $this->maskNumber($pendingNumber ?? $user->whatsapp_number),
+            'changingNumber' => $pendingNumber !== null && $user->whatsapp_verified_at !== null,
             'canResend' => $this->otpService->canResend($user),
             'resendIn' => $this->otpService->resendWaitSeconds($user),
         ]);
@@ -48,7 +50,20 @@ class WhatsappVerificationController extends Controller
             $validated['code'],
         );
 
-        if ($result === OtpResult::Verified || $result === OtpResult::AlreadyVerified) {
+        if ($result === OtpResult::Verified) {
+            if ($request->session()->pull('whatsapp.change', false) === true) {
+                Inertia::flash('toast', [
+                    'type' => 'success',
+                    'message' => trans('verification.number_changed'),
+                ]);
+
+                return to_route('profile.edit');
+            }
+
+            return redirect()->route('dashboard')->with('status', trans('verification.verified'));
+        }
+
+        if ($result === OtpResult::AlreadyVerified) {
             return redirect()->route('dashboard')->with('status', trans('verification.verified'));
         }
 
@@ -56,6 +71,7 @@ class WhatsappVerificationController extends Controller
             'code' => trans(match ($result) {
                 OtpResult::Expired => 'verification.expired_code',
                 OtpResult::TooManyAttempts => 'verification.too_many_attempts',
+                OtpResult::NumberTaken => 'verification.number_taken',
                 default => 'verification.invalid_code',
             }),
         ]);
@@ -67,6 +83,11 @@ class WhatsappVerificationController extends Controller
     public function resend(Request $request): RedirectResponse
     {
         $user = $this->currentUser($request);
+        $target = $this->otpService->pendingNumber($user);
+
+        if ($target === null) {
+            return back()->withErrors(['resend' => trans('verification.missing_pending_number')]);
+        }
 
         if (! $this->otpService->canResend($user)) {
             $reachedLimit = $this->otpService->sendsInLastHour($user) >= (int) config('otp.max_sends_per_hour');
@@ -80,11 +101,7 @@ class WhatsappVerificationController extends Controller
             ]);
         }
 
-        if ($user->whatsapp_number === null) {
-            return back()->withErrors(['resend' => trans('verification.missing_number')]);
-        }
-
-        $this->otpService->issue($user, $user->whatsapp_number);
+        $this->otpService->issue($user, $target);
 
         return back()->with('status', trans('verification.code_sent'));
     }
