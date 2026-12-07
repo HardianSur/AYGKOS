@@ -1,11 +1,23 @@
 <?php
 
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Inertia\Testing\AssertableInertia as Assert;
 
+/**
+ * Settings belong to Pemilik Kost and Admin; Customer is redirected to
+ * `/profile` by `RedirectCustomerFromSettings`.
+ */
+function settingsSecurityUser(): User
+{
+    return User::factory()->create([
+        'role_id' => Role::where('name', 'admin')->value('id'),
+    ]);
+}
+
 test('security page is displayed without password confirmation', function () {
-    $user = User::factory()->create();
+    $user = settingsSecurityUser();
 
     $this->actingAs($user)
         ->get(route('security.edit'))
@@ -17,7 +29,7 @@ test('security page is displayed without password confirmation', function () {
 });
 
 test('password can be updated', function () {
-    $user = User::factory()->create();
+    $user = settingsSecurityUser();
 
     $response = $this
         ->actingAs($user)
@@ -36,7 +48,7 @@ test('password can be updated', function () {
 });
 
 test('correct password must be provided to update password', function () {
-    $user = User::factory()->create();
+    $user = settingsSecurityUser();
 
     $response = $this
         ->actingAs($user)

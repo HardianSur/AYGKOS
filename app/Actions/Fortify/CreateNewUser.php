@@ -7,6 +7,7 @@ use App\Concerns\ProfileValidationRules;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\Otp\OtpService;
+use App\Support\WhatsappNumber;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
@@ -24,7 +25,7 @@ class CreateNewUser implements CreatesNewUsers
      */
     public function create(array $input): User
     {
-        $input['whatsapp_number'] = $this->normalizeWhatsappNumber($input['whatsapp_number'] ?? null);
+        $input['whatsapp_number'] = WhatsappNumber::normalize($input['whatsapp_number'] ?? null);
 
         Validator::make($input, [
             ...$this->profileRules(),
@@ -58,27 +59,5 @@ class CreateNewUser implements CreatesNewUsers
         }
 
         return $user;
-    }
-
-    /**
-     * Normalisasi nomor WhatsApp Indonesia ke awalan `62`.
-     */
-    private function normalizeWhatsappNumber(?string $number): ?string
-    {
-        if ($number === null) {
-            return null;
-        }
-
-        $digits = preg_replace('/\D/', '', $number);
-
-        if ($digits === null || $digits === '') {
-            return null;
-        }
-
-        return match (true) {
-            str_starts_with($digits, '0') => '62'.substr($digits, 1),
-            str_starts_with($digits, '8') => '62'.$digits,
-            default => $digits,
-        };
     }
 }

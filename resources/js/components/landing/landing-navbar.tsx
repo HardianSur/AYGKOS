@@ -6,6 +6,7 @@ import {
     MessagesSquare,
     Moon,
     Sun,
+    UserRound,
 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import AppLogoIcon from '@/components/app-logo-icon';
@@ -30,6 +31,7 @@ import { isAdminRole } from '@/lib/roles';
 import { cn } from '@/lib/utils';
 import { dashboard, home, login, register } from '@/routes';
 import { index as complaintsIndex } from '@/routes/complaints';
+import { edit as customerProfile } from '@/routes/customer/profile';
 import { index as favorites } from '@/routes/favorites';
 import { index } from '@/routes/kosts';
 import type { User } from '@/types';
@@ -177,15 +179,30 @@ export function LandingNavbar() {
                                             </DropdownMenuItem>
                                         )}
                                         {user.role === 'customer' && (
-                                            <DropdownMenuItem asChild>
-                                                <Link href={complaintsIndex()}>
-                                                    <MessagesSquare
-                                                        className="size-4"
-                                                        aria-hidden="true"
-                                                    />
-                                                    Aduan Saya
-                                                </Link>
-                                            </DropdownMenuItem>
+                                            <>
+                                                <DropdownMenuItem asChild>
+                                                    <Link
+                                                        href={complaintsIndex()}
+                                                    >
+                                                        <MessagesSquare
+                                                            className="size-4"
+                                                            aria-hidden="true"
+                                                        />
+                                                        Aduan Saya
+                                                    </Link>
+                                                </DropdownMenuItem>
+                                                <DropdownMenuItem asChild>
+                                                    <Link
+                                                        href={customerProfile()}
+                                                    >
+                                                        <UserRound
+                                                            className="size-4"
+                                                            aria-hidden="true"
+                                                        />
+                                                        Profil
+                                                    </Link>
+                                                </DropdownMenuItem>
+                                            </>
                                         )}
                                         <DropdownMenuItem asChild>
                                             <button

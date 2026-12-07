@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\WhatsappVerificationController;
 use App\Http\Controllers\ComplaintController;
 use App\Http\Controllers\Customer\FavoriteController;
+use App\Http\Controllers\Customer\ProfileController as CustomerProfileController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Owner\DashboardController as OwnerDashboardController;
@@ -56,6 +57,16 @@ Route::middleware(['auth', 'verified', 'role:customer'])
         Route::post('favorites/{roomType}', [FavoriteController::class, 'store'])->name('favorites.store');
         Route::delete('favorites', [FavoriteController::class, 'destroyAll'])->name('favorites.destroyAll');
         Route::delete('favorites/{favorite}', [FavoriteController::class, 'destroy'])->name('favorites.destroy');
+    });
+
+Route::middleware(['auth', 'verified', 'role:customer'])
+    ->prefix('profile')
+    ->name('customer.profile.')
+    ->group(function () {
+        Route::get('/', [CustomerProfileController::class, 'edit'])->name('edit');
+        Route::patch('/', [CustomerProfileController::class, 'update'])->name('update');
+        Route::put('password', [CustomerProfileController::class, 'updatePassword'])->name('password.update');
+        Route::delete('/', [CustomerProfileController::class, 'destroy'])->name('destroy');
     });
 
 Route::middleware(['auth', 'verified', 'role:customer,pemilik_kost'])
