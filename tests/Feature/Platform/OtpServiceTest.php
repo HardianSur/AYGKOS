@@ -127,8 +127,10 @@ it('menolak kode yang sudah terpakai', function () {
     expect($service->verify($user, $codes()[0]))->toBe(OtpResult::Invalid);
 });
 
-it('mengembalikan AlreadyVerified bila nomor sudah terverifikasi', function () {
+it('mengembalikan AlreadyVerified bila kode aktif menunjuk nomor yang sudah terverifikasi', function () {
     [$user, $service] = otpFixture();
+
+    $service->issue($user, '6281234567890');
 
     $user->forceFill(['whatsapp_verified_at' => now()])->save();
 

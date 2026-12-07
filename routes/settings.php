@@ -23,3 +23,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::inertia('settings/appearance', 'settings/appearance')->name('appearance.edit');
 });
+
+Route::post('settings/profile/whatsapp', [ProfileController::class, 'requestWhatsappChange'])
+    ->middleware(['auth', 'verified', 'role:pemilik_kost', 'throttle:6,1'])
+    ->name('profile.whatsapp');

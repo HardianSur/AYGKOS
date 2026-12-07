@@ -12,4 +12,5 @@ enum OtpResult
     case Expired;
     case TooManyAttempts;
     case AlreadyVerified;
+    case NumberTaken;
 }
