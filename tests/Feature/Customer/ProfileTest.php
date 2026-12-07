@@ -141,12 +141,55 @@ test('guests are redirected to login from the customer profile page', function (
         ->assertRedirect(route('login'));
 });
 
-test('unverified customers are redirected to email verification', function () {
+test('unverified customers can open the profile page to correct their email', function () {
     $user = User::factory()->unverified()->create();
 
     $this->actingAs($user)
         ->get(route('customer.profile.edit'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('customer/profile')
+            ->where('mustVerifyEmail', true)
+            ->where('status', null)
+            ->has('passwordRules'),
+        );
+});
+
+test('unverified customers can correct their email from the profile page', function () {
+    $user = User::factory()->unverified()->create(['email' => 'salah@example.com']);
+
+    $this
+        ->actingAs($user)
+        ->patch(route('customer.profile.update'), [
+            'name' => $user->name,
+            'email' => 'benar@example.com',
+        ])
+        ->assertSessionHasNoErrors()
+        ->assertRedirect(route('customer.profile.edit'));
+
+    $user->refresh();
+
+    expect($user->email)->toBe('benar@example.com')
+        ->and($user->email_verified_at)->toBeNull();
+});
+
+test('unverified customers cannot change their password or delete their account', function () {
+    $user = User::factory()->unverified()->create();
+
+    $this->actingAs($user)
+        ->put(route('customer.profile.password.update'), [
+            'current_password' => 'password',
+            'password' => 'new-password',
+            'password_confirmation' => 'new-password',
+        ])
         ->assertRedirect(route('verification.notice'));
+
+    $this->actingAs($user)
+        ->delete(route('customer.profile.destroy'), ['password' => 'password'])
+        ->assertRedirect(route('verification.notice'));
+
+    expect(Hash::check('password', $user->refresh()->password))->toBeTrue();
+    expect($user->fresh())->not->toBeNull();
 });
 
 test('owners and admins are forbidden from the customer profile page', function (string $role) {

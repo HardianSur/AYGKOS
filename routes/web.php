@@ -59,13 +59,23 @@ Route::middleware(['auth', 'verified', 'role:customer'])
         Route::delete('favorites/{favorite}', [FavoriteController::class, 'destroy'])->name('favorites.destroy');
     });
 
-Route::middleware(['auth', 'verified', 'role:customer'])
+// Profil tetap terbuka untuk Customer yang belum terverifikasi agar email
+// yang salah ketik masih bisa diperbaiki. Aksi sensitif tetap butuh verifikasi.
+Route::middleware(['auth', 'role:customer'])
     ->prefix('profile')
     ->name('customer.profile.')
     ->group(function () {
         Route::get('/', [CustomerProfileController::class, 'edit'])->name('edit');
         Route::patch('/', [CustomerProfileController::class, 'update'])->name('update');
-        Route::put('password', [CustomerProfileController::class, 'updatePassword'])->name('password.update');
+    });
+
+Route::middleware(['auth', 'verified', 'role:customer'])
+    ->prefix('profile')
+    ->name('customer.profile.')
+    ->group(function () {
+        Route::put('password', [CustomerProfileController::class, 'updatePassword'])
+            ->middleware('throttle:6,1')
+            ->name('password.update');
         Route::delete('/', [CustomerProfileController::class, 'destroy'])->name('destroy');
     });
 

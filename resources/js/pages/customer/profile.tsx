@@ -1,6 +1,6 @@
 import { Form, Head, Link, usePage } from '@inertiajs/react';
 import { AlertTriangle, ShieldCheck, Trash2 } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import CustomerProfileController from '@/actions/App/Http/Controllers/Customer/ProfileController';
 import InputError from '@/components/input-error';
 import {
@@ -49,6 +49,7 @@ export default function CustomerProfile({
     passwordRules,
 }: Props) {
     const { auth } = usePage<PageProps>().props;
+    const canManageSensitiveActions = auth.user.email_verified_at !== null;
 
     return (
         <div className="flex min-h-screen flex-col bg-canvas font-brand">
@@ -84,8 +85,12 @@ export default function CustomerProfile({
                         status={status}
                     />
 
-                    <SecurityCard passwordRules={passwordRules} />
-                    <DeleteAccountCard />
+                    {canManageSensitiveActions && (
+                        <>
+                            <SecurityCard passwordRules={passwordRules} />
+                            <DeleteAccountCard />
+                        </>
+                    )}
                 </div>
             </main>
 
@@ -117,6 +122,14 @@ function ProfileCard({
     const nameInput = useRef<HTMLInputElement>(null);
     const emailInput = useRef<HTMLInputElement>(null);
     const whatsappInput = useRef<HTMLInputElement>(null);
+
+    useEffect(() => {
+        if (preview === null) {
+            return;
+        }
+
+        return () => URL.revokeObjectURL(preview);
+    }, [preview]);
 
     return (
         <section className="rounded-lg border border-hairline bg-surface p-6">
@@ -180,7 +193,12 @@ function ProfileCard({
                                     type="file"
                                     name="avatar"
                                     accept="image/jpeg,image/png,image/webp"
-                                    aria-describedby="avatar-hint"
+                                    aria-describedby={
+                                        errors.avatar
+                                            ? 'avatar-hint avatar-error'
+                                            : 'avatar-hint'
+                                    }
+                                    aria-invalid={Boolean(errors.avatar)}
                                     className={cn(
                                         'h-auto w-full cursor-pointer rounded-lg border-field bg-surface py-2 text-sm text-ink file:font-medium focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-surface',
                                     )}
@@ -202,7 +220,10 @@ function ProfileCard({
                                     JPG, PNG, atau WebP maksimal 3 MB.
                                 </p>
 
-                                <InputError message={errors.avatar} />
+                                <InputError
+                                    id="avatar-error"
+                                    message={errors.avatar}
+                                />
                             </div>
                         </div>
 
@@ -218,9 +239,13 @@ function ProfileCard({
                                 autoComplete="name"
                                 autoCapitalize="words"
                                 className={fieldClass}
+                                aria-describedby={
+                                    errors.name ? 'name-error' : undefined
+                                }
+                                aria-invalid={Boolean(errors.name)}
                             />
 
-                            <InputError message={errors.name} />
+                            <InputError id="name-error" message={errors.name} />
                         </div>
 
                         <div className="grid gap-2">
@@ -235,7 +260,12 @@ function ProfileCard({
                                 required
                                 autoComplete="username"
                                 className={fieldClass}
-                                aria-describedby="email-hint"
+                                aria-describedby={
+                                    errors.email
+                                        ? 'email-hint email-error'
+                                        : 'email-hint'
+                                }
+                                aria-invalid={Boolean(errors.email)}
                             />
 
                             <p
@@ -246,7 +276,10 @@ function ProfileCard({
                                 saat ini.
                             </p>
 
-                            <InputError message={errors.email} />
+                            <InputError
+                                id="email-error"
+                                message={errors.email}
+                            />
                         </div>
 
                         <div className="grid gap-2">
@@ -264,7 +297,12 @@ function ProfileCard({
                                 placeholder="081234567890"
                                 autoComplete="tel"
                                 className={fieldClass}
-                                aria-describedby="whatsapp-hint"
+                                aria-describedby={
+                                    errors.whatsapp_number
+                                        ? 'whatsapp-hint whatsapp-error'
+                                        : 'whatsapp-hint'
+                                }
+                                aria-invalid={Boolean(errors.whatsapp_number)}
                             />
 
                             <p
@@ -275,7 +313,10 @@ function ProfileCard({
                                 Kosongkan kolom untuk menghapus nomor.
                             </p>
 
-                            <InputError message={errors.whatsapp_number} />
+                            <InputError
+                                id="whatsapp-error"
+                                message={errors.whatsapp_number}
+                            />
                         </div>
 
                         {mustVerifyEmail && user.email_verified_at === null && (
@@ -294,6 +335,11 @@ function ProfileCard({
                                         emailmu.
                                     </p>
                                 )}
+                                <p className="mt-2">
+                                    Perbaiki email di atas bila alamatnya salah.
+                                    Kartu Keamanan dan Hapus akun tersedia
+                                    setelah email terverifikasi.
+                                </p>
                             </div>
                         )}
 
@@ -371,11 +417,20 @@ function SecurityCard({ passwordRules }: { passwordRules: string }) {
                                 name="current_password"
                                 autoComplete="current-password"
                                 className={fieldClass}
+                                aria-describedby={
+                                    errors.current_password
+                                        ? 'current-password-error'
+                                        : undefined
+                                }
+                                aria-invalid={Boolean(errors.current_password)}
                                 showLabel="Tampilkan password saat ini"
                                 hideLabel="Sembunyikan password saat ini"
                             />
 
-                            <InputError message={errors.current_password} />
+                            <InputError
+                                id="current-password-error"
+                                message={errors.current_password}
+                            />
                         </div>
 
                         <div className="grid gap-2">
@@ -388,16 +443,28 @@ function SecurityCard({ passwordRules }: { passwordRules: string }) {
                                 autoComplete="new-password"
                                 className={fieldClass}
                                 passwordrules={passwordRules}
+                                aria-describedby={
+                                    errors.password
+                                        ? 'password-hint password-error'
+                                        : 'password-hint'
+                                }
+                                aria-invalid={Boolean(errors.password)}
                                 showLabel="Tampilkan password baru"
                                 hideLabel="Sembunyikan password baru"
                             />
 
-                            <p className="text-sm leading-[22px] text-ink-soft">
+                            <p
+                                id="password-hint"
+                                className="text-sm leading-[22px] text-ink-soft"
+                            >
                                 Gunakan password panjang yang tidak dipakai di
                                 layanan lain.
                             </p>
 
-                            <InputError message={errors.password} />
+                            <InputError
+                                id="password-error"
+                                message={errors.password}
+                            />
                         </div>
 
                         <div className="grid gap-2">
@@ -411,11 +478,20 @@ function SecurityCard({ passwordRules }: { passwordRules: string }) {
                                 autoComplete="new-password"
                                 className={fieldClass}
                                 passwordrules={passwordRules}
+                                aria-describedby={
+                                    errors.password_confirmation
+                                        ? 'password-confirmation-error'
+                                        : undefined
+                                }
+                                aria-invalid={Boolean(
+                                    errors.password_confirmation,
+                                )}
                                 showLabel="Tampilkan konfirmasi password"
                                 hideLabel="Sembunyikan konfirmasi password"
                             />
 
                             <InputError
+                                id="password-confirmation-error"
                                 message={errors.password_confirmation}
                             />
                         </div>
@@ -506,11 +582,20 @@ function DeleteAccountCard() {
                                         name="password"
                                         autoComplete="current-password"
                                         className={fieldClass}
+                                        aria-describedby={
+                                            errors.password
+                                                ? 'delete-password-error'
+                                                : undefined
+                                        }
+                                        aria-invalid={Boolean(errors.password)}
                                         showLabel="Tampilkan password"
                                         hideLabel="Sembunyikan password"
                                     />
 
-                                    <InputError message={errors.password} />
+                                    <InputError
+                                        id="delete-password-error"
+                                        message={errors.password}
+                                    />
                                 </div>
 
                                 <DialogFooter className="gap-2">
