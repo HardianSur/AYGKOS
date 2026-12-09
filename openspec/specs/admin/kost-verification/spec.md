@@ -32,7 +32,7 @@ Halaman master dan detail verifikasi kost SHALL hanya dapat dibuka akun yang sud
 
 ### Requirement: Master menampilkan seluruh kost berpaginasi sepuluh baris
 
-Halaman master SHALL menampilkan seluruh kost yang belum dihapus secara lunak tanpa memandang statusnya, sepuluh baris per halaman, terurut dari pengajuan terbaru. Setiap baris SHALL memuat nomor urut, nama kost, nama pemilik, status verifikasi, dan tanggal pengajuan, serta menyediakan tautan menuju halaman detail kost tersebut.
+Halaman master SHALL menampilkan seluruh kost yang belum dihapus secara lunak tanpa memandang statusnya, sepuluh baris per halaman, terurut dari pengajuan terbaru. Setiap baris SHALL memuat nomor urut, nama kost, nama pemilik, status verifikasi, tanggal pengajuan, dan penanda bila permintaan hapusnya menunggu, serta menyediakan tautan menuju halaman detail kost tersebut.
 
 #### Scenario: Halaman memuat sepuluh baris
 
@@ -58,6 +58,11 @@ Halaman master SHALL menampilkan seluruh kost yang belum dihapus secara lunak ta
 
 - **WHEN** sebuah kost dihapus secara lunak
 - **THEN** kost tersebut tidak muncul pada tabel maupun dihitung dalam jumlah baris
+
+#### Scenario: Baris menampilkan permintaan hapus
+
+- **WHEN** sebuah kost memiliki permintaan hapus yang menunggu
+- **THEN** baris kost tersebut menampilkan penanda permintaan hapus
 
 #### Scenario: Baris menuju detail
 
@@ -364,3 +369,22 @@ Tabel pada halaman master `/admin/kosts` SHALL NOT menyediakan kendali yang meng
 
 - **WHEN** Admin membuka detail kost berstatus `ditangguhkan`
 - **THEN** halaman tidak menampilkan kendali keputusan apa pun
+
+### Requirement: Master dapat disaring menurut permintaan hapus
+
+Halaman master SHALL menerima penyaring permintaan hapus bernilai `1` untuk menampilkan hanya kost dengan permintaan menunggu, dan mengabaikan nilai lain. Penyaring SHALL dapat digabung dengan penyaring status dan tanggal, serta bertahan pada tautan paginasi.
+
+#### Scenario: Hanya permintaan menunggu tampil
+
+- **WHEN** Admin membuka master dengan `permintaan_hapus=1`
+- **THEN** tabel hanya memuat kost yang permintaan hapusnya belum diputuskan
+
+#### Scenario: Penyaring digabung status
+
+- **WHEN** Admin membuka master dengan `permintaan_hapus=1` dan `status=disetujui`
+- **THEN** tabel hanya memuat kost `disetujui` yang permintaan hapusnya menunggu
+
+#### Scenario: Nilai penyaring lain diabaikan
+
+- **WHEN** Admin membuka master dengan `permintaan_hapus=0`
+- **THEN** tidak ada penyaringan permintaan hapus yang diterapkan dan halaman tampil tanpa galat

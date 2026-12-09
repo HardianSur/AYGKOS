@@ -25,7 +25,7 @@
 | M1.1 | Skema domain, model, relasi | — | Selesai |
 | M1.2 | Autentikasi, verifikasi dua langkah, otorisasi per peran | FR-AUT-01 s.d. FR-AUT-13 | Selesai |
 | M2.1 | Profil dan keamanan akun | FR-PRF-01, FR-PRF-02, FR-PRF-03 | Sebagian |
-| M2.2 | Pemilik Kost: pengelolaan kost dan kamar | FR-KOS-01 s.d. FR-KOS-10, FR-DSH-01 | Selesai |
+| M2.2 | Pemilik Kost: pengelolaan kost dan kamar | FR-KOS-01 s.d. FR-KOS-10, FR-DSH-01, FR-NTF-02 | Selesai |
 | M3.1 | Admin: verifikasi dan penangguhan kost | FR-ADM-VER-01 s.d. FR-ADM-VER-03, FR-ADM-KOS-01, FR-DSH-02 | Selesai |
 | M3.2 | Publik: pencarian, detail, kontak WhatsApp | FR-SRC-01 s.d. FR-SRC-09, FR-KTK-01 s.d. FR-KTK-06 | Selesai |
 | M3.3 | Customer: favorit tipe kamar | FR-FAV-01 s.d. FR-FAV-05 | Selesai |
@@ -155,17 +155,20 @@ Kode FR merujuk `docs/FunctionalRequirment/functional_requirment.md` (67 FR, 13 
 
 ## 7. M2.2 — Pemilik Kost: Kost dan Tipe Kamar
 
-**FR:** FR-KOS-01 s.d. FR-KOS-10, FR-DSH-01.
+**FR:** FR-KOS-01 s.d. FR-KOS-10, FR-DSH-01, FR-NTF-02.
 
 **Deliverable**
 
 - Dashboard Pemilik Kost: jumlah kost per status verifikasi, jumlah kamar tersedia, dan jumlah kamar terisi per tipe kamar (FR-DSH-01).
 - Daftar kost milik Pemilik beserta status dan alasan penolakan atau penangguhan (FR-KOS-09).
 - Form tambah kost: nama, alamat, kota, titik lokasi, tipe, deskripsi, fasilitas umum dari master, peraturan kost dari master, foto berkategori, dan dokumen izin wajib `nib` serta `surat_pernyataan` (FR-KOS-01); status awal selalu Menunggu Verifikasi (FR-KOS-02).
-- Form ubah kost (FR-KOS-03), nonaktifkan dan aktifkan kembali (FR-KOS-04), hapus kost beserta tipe kamar dan dokumennya (FR-KOS-05).
+- Ubah kost hanya pada nama, tipe, deskripsi, fasilitas, peraturan, dan foto; alamat serta koordinat tetap. Dokumen izin hanya dapat diganti saat kost berstatus Ditolak (FR-KOS-03).
+- Pemilik Kost dapat mengubah status Disetujui menjadi Nonaktif dan mengaktifkan kembali kost Nonaktif (FR-KOS-04).
+- Kost Menunggu Verifikasi, Ditolak, dan Nonaktif dapat dihapus langsung. Kost Disetujui dan Ditangguhkan hanya dihapus setelah Admin atau Super Admin menyetujui permintaan; Pemilik Kost dapat membatalkan permintaan yang menunggu (FR-KOS-05).
 - Pengelolaan tipe kamar: tambah dengan status awal Nonaktif (FR-KOS-06), ubah serta aktifkan/nonaktifkan (FR-KOS-07), hapus (FR-KOS-08).
-- Perbaikan dan pengajuan ulang kost yang ditolak (FR-KOS-10).
-- Action `SubmitKost`, `UpdateKost`, `DeactivateKost`, `DeleteKost`, `CreateRoomType`, `UpdateRoomType`, `DeleteRoomType`; `KostPolicy` dan `RoomTypePolicy`.
+- Perbaikan dan pengajuan ulang kost yang ditolak, dengan status kembali Menunggu Verifikasi (FR-KOS-10).
+- Notifikasi pengajuan kost baru dan pengajuan ulang dikirim kepada setiap Admin dan Super Admin aktif (FR-NTF-02).
+- Action `SubmitKost`, `UpdateKost`, `DeactivateKost`, `ActivateKost`, `ResubmitKost`, `RequestKostDeletion`, `CancelKostDeletion`, `DeleteKost`, `CreateRoomType`, `UpdateRoomType`, `DeleteRoomType`; `KostPolicy` dan `RoomTypePolicy`.
 - Pemilih titik koordinat dengan validasi rentang wilayah Indonesia (tugas 3.4 tertunda dari M0).
 
 **Exit criteria**

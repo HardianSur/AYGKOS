@@ -1,0 +1,50 @@
+<?php
+
+namespace App\Actions\Kost;
+
+use App\Actions\Notification\NotifyAdmins;
+use App\Models\Kost;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+class RequestKostDeletion
+{
+    public function __construct(private readonly NotifyAdmins $notifyAdmins) {}
+
+    /**
+     * Record a deletion request for an approved or suspended kost.
+     */
+    public function handle(Kost $kost, ?string $reason = null): Kost
+    {
+        return DB::transaction(function () use ($kost, $reason): Kost {
+            $updated = Kost::query()
+                ->whereKey($kost->getKey())
+                ->whereIn('status', ['disetujui', 'ditangguhkan'])
+                ->whereNull('deletion_requested_at')
+                ->update([
+                    'deletion_requested_at' => now(),
+                    'deletion_reason' => $reason,
+                    'deletion_rejection_reason' => null,
+                ]);
+
+            if ($updated === 0) {
+                throw ValidationException::withMessages([
+                    'deletion_reason' => 'Permintaan hapus tidak dapat diajukan karena status kost sudah berubah atau permintaan masih menunggu.',
+                ]);
+            }
+
+            $message = $reason !== null && $reason !== ''
+                ? "Permintaan hapus kost \"{$kost->name}\" diajukan. Alasan: {$reason}"
+                : "Permintaan hapus kost \"{$kost->name}\" diajukan.";
+
+            $this->notifyAdmins->handle(
+                'permintaan_hapus_kost',
+                $message,
+                'kost',
+                (string) $kost->getKey(),
+            );
+
+            return $kost->refresh();
+        });
+    }
+}

@@ -1,6 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
 import { ArrowLeft } from 'lucide-react';
 import { DetailActions } from '@/components/admin/kost/detail-actions';
+import { KostDeletionRequest } from '@/components/admin/kost/kost-deletion-request';
 import { DetailDocuments } from '@/components/admin/kost/detail-documents';
 import { DetailFacilities } from '@/components/admin/kost/detail-facilities';
 import { DetailIdentity } from '@/components/admin/kost/detail-identity';
@@ -20,6 +21,9 @@ type KostDetail = {
     description: string | null;
     status: string;
     status_reason: string | null;
+    deletion_requested_at: string | null;
+    deletion_reason: string | null;
+    deletion_rejection_reason: string | null;
     submitted_at: string | null;
     latitude: number | null;
     longitude: number | null;
@@ -77,6 +81,17 @@ export default function AdminKostShow({
                 </header>
 
                 <DetailActions kost={kost} />
+
+                {kost.deletion_requested_at !== null && (
+                    <KostDeletionRequest
+                        kost={{
+                            id: kost.id,
+                            name: kost.name,
+                            requestedAt: kost.deletion_requested_at,
+                            reason: kost.deletion_reason,
+                        }}
+                    />
+                )}
 
                 <div className="grid gap-6 lg:grid-cols-2">
                     <DetailIdentity kost={kost} />

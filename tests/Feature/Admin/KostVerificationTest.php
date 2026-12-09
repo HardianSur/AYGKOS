@@ -191,6 +191,83 @@ test('date filters use submission dates and ignore malformed values', function (
             ->where('kosts.total', 0));
 });
 
+test('pending deletion filter combines with status and dates and survives pagination', function () {
+    $admin = verificationUser('admin');
+    $owner = verificationUser('pemilik_kost');
+
+    for ($index = 1; $index <= 12; $index++) {
+        $kost = verificationKost($owner, [
+            'name' => "Permintaan hapus {$index}",
+            'status' => 'ditolak',
+            'deletion_requested_at' => now(),
+        ]);
+        $kost->created_at = '2026-12-01 09:00:00';
+        $kost->save();
+    }
+
+    for ($index = 1; $index <= 2; $index++) {
+        $kost = verificationKost($owner, [
+            'name' => "Tanpa permintaan {$index}",
+            'status' => 'ditolak',
+        ]);
+        $kost->created_at = '2026-12-01 09:00:00';
+        $kost->save();
+    }
+
+    $approvedRequest = verificationKost($owner, [
+        'name' => 'Permintaan pada status lain',
+        'status' => 'disetujui',
+        'deletion_requested_at' => now(),
+    ]);
+    $approvedRequest->created_at = '2026-12-01 09:00:00';
+    $approvedRequest->save();
+
+    $response = $this->actingAs($admin)
+        ->get(route('admin.kosts.index', [
+            'status' => 'ditolak',
+            'dari' => '2026-12-01',
+            'sampai' => '2026-12-01',
+            'permintaan_hapus' => '1',
+        ]));
+
+    $response->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('kosts.data', 10)
+            ->where('kosts.total', 12)
+            ->where('kosts.data.0.deletion_requested', true)
+            ->where('filters.status', 'ditolak')
+            ->where('filters.dari', '2026-12-01')
+            ->where('filters.sampai', '2026-12-01')
+            ->where('filters.permintaan_hapus', '1'));
+
+    $props = verificationPageProps($response);
+    $nextPageUrl = $props['kosts']['next_page_url'] ?? null;
+
+    expect($nextPageUrl)->toContain('status=ditolak')
+        ->toContain('dari=2026-12-01')
+        ->toContain('sampai=2026-12-01')
+        ->toContain('permintaan_hapus=1');
+
+    $this->actingAs($admin)
+        ->get($nextPageUrl)
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('kosts.current_page', 2)
+            ->has('kosts.data', 2)
+            ->where('kosts.data.0.deletion_requested', true)
+            ->where('filters.permintaan_hapus', '1'));
+
+    $this->actingAs($admin)
+        ->get(route('admin.kosts.index', [
+            'status' => 'ditolak',
+            'permintaan_hapus' => 'invalid',
+        ]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('kosts.total', 14)
+            ->where('filters.permintaan_hapus', null));
+});
+
 test('filters stay on the navigation links to the second page', function () {
     $admin = verificationUser('admin');
     $owner = verificationUser('pemilik_kost');
@@ -224,6 +301,25 @@ test('filters stay on the navigation links to the second page', function () {
             ->where('kosts.current_page', 2)
             ->has('kosts.data', 2)
             ->where('kosts.data.0.status', 'ditolak'));
+});
+
+test('detail exposes a pending deletion request for admin review', function () {
+    $admin = verificationUser('admin');
+    $owner = verificationUser('pemilik_kost');
+    $kost = verificationKost($owner, [
+        'status' => 'disetujui',
+        'deletion_requested_at' => '2026-12-01 10:30:00',
+        'deletion_reason' => 'Pemilik tidak lagi mengelola kost ini.',
+    ]);
+
+    $this->actingAs($admin)
+        ->get(route('admin.kosts.show', $kost))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/kosts/show')
+            ->where('kost.deletion_requested_at', '2026-12-01 10:30')
+            ->where('kost.deletion_reason', 'Pemilik tidak lagi mengelola kost ini.')
+            ->where('kost.deletion_rejection_reason', null));
 });
 
 test('detail shows identity owner facilities rules photos documents and review history', function () {
