@@ -1,8 +1,8 @@
 # Functional Requirement AYGKOS
 
-## Versi V006
+## Versi V007
 
-Dibuat: 06-12-2026:14:05 WIB
+Dibuat: 08-12-2026:17:49 WIB
 Dipensiunkan: -
 
 | Kode | Aktor | Fitur | Requirement | Prioritas |
@@ -25,7 +25,7 @@ Dipensiunkan: -
 | FR-PRF-03 | Customer, Pemilik Kost | Nomor WhatsApp | Sistem harus memungkinkan Customer menyimpan atau mengosongkan nomor WhatsAppnya tanpa verifikasi, dan Pemilik Kost mengubah nomor WhatsAppnya dengan nomor baru berlaku setelah diverifikasi melalui kode OTP. | Rendah |
 | FR-PRF-04 | Customer, Pemilik Kost, Admin | Foto Profil | Sistem harus memungkinkan pengguna mengunggah foto profil (JPG, PNG, atau WebP maksimal 3 MB), menyimpannya sebagai berkas 400×400 piksel, dan menampilkan foto itu pada halaman profil, header, dan menu pengguna. | Rendah |
 | FR-DSH-01 | Pemilik Kost | Dashboard Pemilik Kost | Sistem harus menampilkan pada dashboard Pemilik Kost jumlah kost per status verifikasi, jumlah kamar tersedia, dan jumlah kamar terisi per tipe kamar. | Sedang |
-| FR-DSH-02 | Admin, Super Admin | Dashboard Admin | Sistem harus menampilkan pada dashboard Admin jumlah kost menunggu verifikasi dan jumlah aduan baru. | Sedang |
+| FR-DSH-02 | Admin, Super Admin | Dashboard Admin | Sistem harus menampilkan pada dashboard Admin jumlah kost menunggu verifikasi, jumlah aduan baru, dan jumlah kamar tersedia sebagai penjumlahan `available_rooms` tipe kamar aktif pada kost yang belum dihapus, serta ringkasan kost per status verifikasi, aduan per status dan kategori, dan pengguna per peran yang dibaca dari tabel peran, seluruhnya dari data seluruh pengguna. Ringkasan dapat disaring berdasarkan rentang tanggal pengajuan atau pembuatan, sedangkan kamar tersedia tetap menggambarkan keadaan saat halaman dimuat. | Sedang |
 | FR-KOS-01 | Pemilik Kost | Pengajuan Kost | Sistem harus memungkinkan Pemilik Kost menambahkan kost dengan data nama, alamat lengkap, kota, titik lokasi (latitude dan longitude), tipe kost (Putra, Putri, atau Campur), deskripsi, fasilitas umum, peraturan kost dari master, minimal satu foto, dan dokumen izin berupa NIB serta surat pernyataan pemilik bangunan sebagai dokumen wajib, dengan surat keterangan domisili usaha, izin lingkungan RT/RW, dan izin kelurahan/kecamatan sebagai dokumen opsional. | Tinggi |
 | FR-KOS-02 | Pemilik Kost | Pengajuan Kost | Sistem harus menetapkan kost baru berstatus Menunggu Verifikasi dan tidak menampilkannya kepada publik hingga disetujui Admin. | Tinggi |
 | FR-KOS-03 | Pemilik Kost | Pengelolaan Kost | Sistem harus memungkinkan Pemilik Kost mengubah informasi kost, dan perubahan berlaku segera setelah disimpan. | Tinggi |
