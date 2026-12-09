@@ -3,19 +3,19 @@
 namespace App\Actions\Kost;
 
 use App\Models\Kost;
+use App\Models\KostFileCleanup;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
-use Throwable;
 
 class DeleteKost
 {
+    public function __construct(private readonly CleanupKostFile $cleanupKostFile) {}
+
     /**
      * Permanently remove a kost and its dependent rows, then remove its files.
      * Storage failures are logged because the database deletion has committed.
      *
-     * @return array{kost_id: string, photo_paths: list<string>, document_paths: list<string>}
+     * @return array{kost_id: string, cleanup_ids: list<string>}
      */
     public function handle(
         Kost $kost,
@@ -24,9 +24,17 @@ class DeleteKost
     ): array {
         $photoPaths = [];
         $documentPaths = [];
+        $cleanupIds = [];
         $kostId = (string) $kost->getKey();
 
-        DB::transaction(function () use ($kost, $approvedDeletionRequest, &$photoPaths, &$documentPaths): void {
+        DB::transaction(function () use (
+            $kost,
+            $approvedDeletionRequest,
+            $kostId,
+            &$photoPaths,
+            &$documentPaths,
+            &$cleanupIds,
+        ): void {
             $lockedKost = Kost::query()
                 ->whereKey($kost->getKey())
                 ->lockForUpdate()
@@ -55,13 +63,13 @@ class DeleteKost
                 static fn (mixed $path): bool => is_string($path),
             ));
 
+            $cleanupIds = $this->storeCleanupEntries($kostId, $photoPaths, $documentPaths);
             $lockedKost->forceDelete();
         });
 
         $deletedFiles = [
             'kost_id' => $kostId,
-            'photo_paths' => $photoPaths,
-            'document_paths' => $documentPaths,
+            'cleanup_ids' => $cleanupIds,
         ];
 
         if ($cleanupFiles) {
@@ -72,36 +80,44 @@ class DeleteKost
     }
 
     /**
-     * @param  array{kost_id: string, photo_paths: list<string>, document_paths: list<string>}  $deletedFiles
+     * @param  array{kost_id: string, cleanup_ids: list<string>}  $deletedFiles
      */
     public function cleanupFiles(array $deletedFiles): void
     {
-        $this->deleteFiles('public', $deletedFiles['photo_paths'], $deletedFiles['kost_id']);
-        $this->deleteFiles('local', $deletedFiles['document_paths'], $deletedFiles['kost_id']);
+        foreach ($deletedFiles['cleanup_ids'] as $cleanupId) {
+            try {
+                $this->cleanupKostFile->handle($cleanupId);
+            } catch (\Throwable $exception) {
+                report($exception);
+            }
+        }
     }
 
     /**
-     * @param  list<string>  $paths
+     * @param  list<string>  $photoPaths
+     * @param  list<string>  $documentPaths
+     * @return list<string>
      */
-    private function deleteFiles(string $disk, array $paths, string $kostId): void
+    private function storeCleanupEntries(string $kostId, array $photoPaths, array $documentPaths): array
     {
-        foreach ($paths as $path) {
-            try {
-                if (! Storage::disk($disk)->delete($path)) {
-                    Log::warning('Berkas kost tidak berhasil dihapus setelah data dihapus.', [
-                        'kost_id' => $kostId,
-                        'disk' => $disk,
-                        'path' => $path,
-                    ]);
-                }
-            } catch (Throwable $exception) {
-                Log::warning('Berkas kost gagal dihapus setelah data dihapus.', [
-                    'kost_id' => $kostId,
-                    'disk' => $disk,
-                    'path' => $path,
-                    'exception' => $exception->getMessage(),
-                ]);
-            }
-        }
+        $files = [
+            ...array_map(
+                fn (string $path): array => ['disk' => 'public', 'path' => $path],
+                $photoPaths,
+            ),
+            ...array_map(
+                fn (string $path): array => ['disk' => 'local', 'path' => $path],
+                $documentPaths,
+            ),
+        ];
+
+        return array_map(
+            fn (array $file): string => (string) KostFileCleanup::query()->create([
+                'kost_id' => $kostId,
+                'disk' => $file['disk'],
+                'path' => $file['path'],
+            ])->getKey(),
+            $files,
+        );
     }
 }
