@@ -68,7 +68,7 @@ export function DocumentsSection({
                         key={document.key}
                         id={`document-${document.key}`}
                         label={document.label}
-                        required={required}
+                        required={false}
                         file={form.data.documents[document.key]}
                         error={form.errors[`documents.${document.key}`]}
                         onChange={(file) =>

@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 beforeEach(function () {
     Storage::fake('public');
@@ -31,7 +32,7 @@ function deletionReviewUser(string $role, array $attributes = []): User
  */
 function deletionReviewKost(User $owner, array $attributes = []): Kost
 {
-    return Kost::create(array_merge([
+    $attributes = array_merge([
         'owner_id' => $owner->id,
         'name' => 'Kost Hapus Admin',
         'address' => 'Jl. Hapus No. 1',
@@ -40,7 +41,14 @@ function deletionReviewKost(User $owner, array $attributes = []): Kost
         'longitude' => 107.6,
         'type' => 'putra',
         'status' => 'disetujui',
-    ], $attributes));
+    ], $attributes);
+
+    if (($attributes['deletion_requested_at'] ?? null) !== null
+        && ! array_key_exists('deletion_request_id', $attributes)) {
+        $attributes['deletion_request_id'] = (string) Str::uuid();
+    }
+
+    return Kost::create($attributes);
 }
 
 test('admin has no direct deletion route without an owner request', function () {
@@ -64,7 +72,9 @@ test('admin cannot approve a kost without a waiting deletion request', function 
     $kost = deletionReviewKost($owner);
 
     $this->actingAs($admin)
-        ->post(route('admin.kosts.deletion.approve', $kost))
+        ->post(route('admin.kosts.deletion.approve', $kost), [
+            'deletion_request_id' => '00000000-0000-0000-0000-000000000000',
+        ])
         ->assertSessionHasErrors('deletion_requested_at');
 
     expect(DB::table('kosts')->where('id', $kost->id)->exists())->toBeTrue()
@@ -96,7 +106,9 @@ test('admin approval deletes a pending kost and its files and notifies the owner
     ]);
 
     $this->actingAs($admin)
-        ->post(route('admin.kosts.deletion.approve', $kost))
+        ->post(route('admin.kosts.deletion.approve', $kost), [
+            'deletion_request_id' => $kost->deletion_request_id,
+        ])
         ->assertRedirect(route('admin.kosts.index'));
 
     expect(DB::table('kosts')->where('id', $kost->id)->exists())->toBeFalse()
@@ -135,7 +147,10 @@ test('admin rejection clears the request, saves its reason, and restores owner m
     $reason = 'Kost masih memiliki penghuni aktif.';
 
     $this->actingAs($admin)
-        ->post(route('admin.kosts.deletion.reject', $kost), ['reason' => $reason])
+        ->post(route('admin.kosts.deletion.reject', $kost), [
+            'deletion_request_id' => $kost->deletion_request_id,
+            'reason' => $reason,
+        ])
         ->assertRedirect(route('admin.kosts.show', $kost));
 
     $kost->refresh();
@@ -163,7 +178,10 @@ test('admin rejection requires a reason between 10 and 500 characters', function
     $kost = deletionReviewKost($owner, ['deletion_requested_at' => now()]);
 
     $this->actingAs($admin)
-        ->post(route('admin.kosts.deletion.reject', $kost), ['reason' => $reason])
+        ->post(route('admin.kosts.deletion.reject', $kost), [
+            'deletion_request_id' => $kost->deletion_request_id,
+            'reason' => $reason,
+        ])
         ->assertSessionHasErrors('reason');
 
     expect($kost->fresh()->deletion_requested_at)->not->toBeNull()

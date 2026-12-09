@@ -29,6 +29,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $status_reason
  * @property Carbon|null $reviewed_at
  * @property Carbon|null $deletion_requested_at
+ * @property string|null $deletion_request_id
  * @property string|null $deletion_reason
  * @property string|null $deletion_rejection_reason
  * @property Carbon|null $created_at
@@ -38,7 +39,7 @@ use Illuminate\Support\Carbon;
 #[Fillable([
     'owner_id', 'reviewed_by', 'name', 'address', 'city', 'latitude', 'longitude',
     'type', 'description', 'status', 'status_reason', 'reviewed_at',
-    'deletion_requested_at', 'deletion_reason', 'deletion_rejection_reason',
+    'deletion_requested_at', 'deletion_request_id', 'deletion_reason', 'deletion_rejection_reason',
 ])]
 class Kost extends Model
 {

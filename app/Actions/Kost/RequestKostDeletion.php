@@ -5,6 +5,7 @@ namespace App\Actions\Kost;
 use App\Actions\Notification\NotifyAdmins;
 use App\Models\Kost;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class RequestKostDeletion
@@ -16,13 +17,16 @@ class RequestKostDeletion
      */
     public function handle(Kost $kost, ?string $reason = null): Kost
     {
-        return DB::transaction(function () use ($kost, $reason): Kost {
+        $requestId = (string) Str::uuid();
+
+        return DB::transaction(function () use ($kost, $reason, $requestId): Kost {
             $updated = Kost::query()
                 ->whereKey($kost->getKey())
                 ->whereIn('status', ['disetujui', 'ditangguhkan'])
                 ->whereNull('deletion_requested_at')
                 ->update([
                     'deletion_requested_at' => now(),
+                    'deletion_request_id' => $requestId,
                     'deletion_reason' => $reason,
                     'deletion_rejection_reason' => null,
                 ]);

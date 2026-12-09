@@ -167,6 +167,7 @@ class KostController extends Controller
                 'status' => $kost->status,
                 'status_reason' => $kost->status_reason,
                 'deletion_requested_at' => $kost->deletion_requested_at?->format('Y-m-d H:i'),
+                'deletion_request_id' => $kost->deletion_request_id,
                 'deletion_reason' => $kost->deletion_reason,
                 'deletion_rejection_reason' => $kost->deletion_rejection_reason,
                 'submitted_at' => $kost->created_at?->format('Y-m-d H:i'),

@@ -17,6 +17,7 @@ class RejectKostDeletionRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'deletion_request_id' => ['required', 'uuid'],
             'reason' => ['required', 'string', 'min:10', 'max:500'],
         ];
     }

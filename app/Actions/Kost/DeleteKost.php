@@ -14,9 +14,14 @@ class DeleteKost
     /**
      * Permanently remove a kost and its dependent rows, then remove its files.
      * Storage failures are logged because the database deletion has committed.
+     *
+     * @return array{kost_id: string, photo_paths: list<string>, document_paths: list<string>}
      */
-    public function handle(Kost $kost, bool $approvedDeletionRequest = false): void
-    {
+    public function handle(
+        Kost $kost,
+        bool $approvedDeletionRequest = false,
+        bool $cleanupFiles = true,
+    ): array {
         $photoPaths = [];
         $documentPaths = [];
         $kostId = (string) $kost->getKey();
@@ -53,8 +58,26 @@ class DeleteKost
             $lockedKost->forceDelete();
         });
 
-        $this->deleteFiles('public', $photoPaths, $kostId);
-        $this->deleteFiles('local', $documentPaths, $kostId);
+        $deletedFiles = [
+            'kost_id' => $kostId,
+            'photo_paths' => $photoPaths,
+            'document_paths' => $documentPaths,
+        ];
+
+        if ($cleanupFiles) {
+            $this->cleanupFiles($deletedFiles);
+        }
+
+        return $deletedFiles;
+    }
+
+    /**
+     * @param  array{kost_id: string, photo_paths: list<string>, document_paths: list<string>}  $deletedFiles
+     */
+    public function cleanupFiles(array $deletedFiles): void
+    {
+        $this->deleteFiles('public', $deletedFiles['photo_paths'], $deletedFiles['kost_id']);
+        $this->deleteFiles('local', $deletedFiles['document_paths'], $deletedFiles['kost_id']);
     }
 
     /**

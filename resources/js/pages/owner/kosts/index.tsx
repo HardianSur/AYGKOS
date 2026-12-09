@@ -140,7 +140,9 @@ function KostCard({ kost }: { kost: Kost }) {
     const resubmitForm = useForm({});
     const deleteForm = useForm({});
     const deletionForm = useForm({ reason: '' });
-    const cancelDeletionForm = useForm({});
+    const cancelDeletionForm = useForm<{
+        deletion_requested_at?: string;
+    }>({});
     const [confirmation, setConfirmation] = useState<
         'delete' | 'request' | 'cancel' | null
     >(null);
@@ -289,41 +291,54 @@ function KostCard({ kost }: { kost: Kost }) {
                     {!kost.deletion_requested &&
                         (kost.status === 'disetujui' ||
                             kost.status === 'nonaktif') && (
-                            <Button
-                                type="button"
-                                variant="secondary"
-                                disabled={statusForm.processing}
-                                onClick={() => {
-                                    statusForm.setData(
-                                        'status',
-                                        kost.status === 'disetujui'
-                                            ? 'nonaktif'
-                                            : 'disetujui',
-                                    );
-                                    statusForm.patch(
-                                        changeKostStatus.url(kost.id),
-                                        { preserveScroll: true },
-                                    );
-                                }}
-                                className="min-h-11 rounded-lg"
-                            >
-                                {statusForm.processing
-                                    ? 'Menyimpan…'
-                                    : kost.status === 'disetujui'
-                                      ? 'Nonaktifkan'
-                                      : 'Aktifkan'}
-                            </Button>
+                            <div className="grid gap-1">
+                                <Button
+                                    type="button"
+                                    variant="secondary"
+                                    disabled={statusForm.processing}
+                                    onClick={() => {
+                                        statusForm.setData(
+                                            'status',
+                                            kost.status === 'disetujui'
+                                                ? 'nonaktif'
+                                                : 'disetujui',
+                                        );
+                                        statusForm.patch(
+                                            changeKostStatus.url(kost.id),
+                                            { preserveScroll: true },
+                                        );
+                                    }}
+                                    className="min-h-11 rounded-lg"
+                                >
+                                    {statusForm.processing
+                                        ? 'Menyimpan…'
+                                        : kost.status === 'disetujui'
+                                          ? 'Nonaktifkan'
+                                          : 'Aktifkan'}
+                                </Button>
+                                <InputError
+                                    message={statusForm.errors.status}
+                                />
+                            </div>
                         )}
 
                     {kost.deletion_requested ? (
-                        <Button
-                            type="button"
-                            variant="secondary"
-                            onClick={() => setConfirmation('cancel')}
-                            className="min-h-11 rounded-lg"
-                        >
-                            Batalkan permintaan
-                        </Button>
+                        <div className="grid gap-1">
+                            <Button
+                                type="button"
+                                variant="secondary"
+                                onClick={() => setConfirmation('cancel')}
+                                className="min-h-11 rounded-lg"
+                            >
+                                Batalkan permintaan
+                            </Button>
+                            <InputError
+                                message={
+                                    cancelDeletionForm.errors
+                                        .deletion_requested_at
+                                }
+                            />
+                        </div>
                     ) : (
                         <>
                             {needsAdminApproval && (

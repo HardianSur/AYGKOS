@@ -22,6 +22,7 @@ type KostDetail = {
     status: string;
     status_reason: string | null;
     deletion_requested_at: string | null;
+    deletion_request_id: string | null;
     deletion_reason: string | null;
     deletion_rejection_reason: string | null;
     submitted_at: string | null;
@@ -82,16 +83,18 @@ export default function AdminKostShow({
 
                 <DetailActions kost={kost} />
 
-                {kost.deletion_requested_at !== null && (
-                    <KostDeletionRequest
-                        kost={{
-                            id: kost.id,
-                            name: kost.name,
-                            requestedAt: kost.deletion_requested_at,
-                            reason: kost.deletion_reason,
-                        }}
-                    />
-                )}
+                {kost.deletion_requested_at !== null &&
+                    kost.deletion_request_id !== null && (
+                        <KostDeletionRequest
+                            kost={{
+                                id: kost.id,
+                                name: kost.name,
+                                requestedAt: kost.deletion_requested_at,
+                                requestId: kost.deletion_request_id,
+                                reason: kost.deletion_reason,
+                            }}
+                        />
+                    )}
 
                 <div className="grid gap-6 lg:grid-cols-2">
                     <DetailIdentity kost={kost} />

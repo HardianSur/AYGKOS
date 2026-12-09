@@ -1,5 +1,6 @@
 import { useForm } from '@inertiajs/react';
 import { type FormEvent, useState } from 'react';
+import { toast } from 'sonner';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import {
@@ -21,11 +22,15 @@ export function KostDeletionRequest({
         id: string;
         name: string;
         requestedAt: string;
+        requestId: string;
         reason: string | null;
     };
 }) {
-    const approveForm = useForm({});
-    const rejectForm = useForm({ reason: '' });
+    const approveForm = useForm({ deletion_request_id: kost.requestId });
+    const rejectForm = useForm({
+        deletion_request_id: kost.requestId,
+        reason: '',
+    });
     const [confirmApproval, setConfirmApproval] = useState(false);
 
     function submitRejection(event: FormEvent<HTMLFormElement>): void {
@@ -36,6 +41,11 @@ export function KostDeletionRequest({
     function confirmDeletion(): void {
         approveForm.post(approve.url(kost.id), {
             onSuccess: () => setConfirmApproval(false),
+            onError: (errors) => {
+                if (errors.deletion_requested_at) {
+                    toast.error(errors.deletion_requested_at);
+                }
+            },
         });
     }
 

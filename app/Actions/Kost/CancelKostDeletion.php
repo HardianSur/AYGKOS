@@ -17,6 +17,7 @@ class CancelKostDeletion
             ->whereNotNull('deletion_requested_at')
             ->update([
                 'deletion_requested_at' => null,
+                'deletion_request_id' => null,
                 'deletion_reason' => null,
                 'deletion_rejection_reason' => null,
             ]);

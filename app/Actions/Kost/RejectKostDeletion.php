@@ -11,14 +11,16 @@ class RejectKostDeletion
     /**
      * Clear a pending deletion request, record the rejection, and notify owner.
      */
-    public function handle(Kost $kost, string $reason): Kost
+    public function handle(Kost $kost, string $reason, string $requestId): Kost
     {
-        return DB::transaction(function () use ($kost, $reason): Kost {
+        return DB::transaction(function () use ($kost, $reason, $requestId): Kost {
             $updated = Kost::query()
                 ->whereKey($kost->getKey())
                 ->whereNotNull('deletion_requested_at')
+                ->where('deletion_request_id', $requestId)
                 ->update([
                     'deletion_requested_at' => null,
+                    'deletion_request_id' => null,
                     'deletion_reason' => null,
                     'deletion_rejection_reason' => $reason,
                 ]);

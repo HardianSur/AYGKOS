@@ -67,6 +67,13 @@ class UpdateKost
                 }
 
                 $kost = $lockedKost;
+
+                if ($newDocumentPaths !== [] && $kost->status !== 'ditolak') {
+                    throw ValidationException::withMessages([
+                        'documents' => 'Dokumen izin hanya dapat diganti saat kost berstatus ditolak.',
+                    ]);
+                }
+
                 $kost->update([
                     'name' => $data['name'],
                     'type' => $data['type'],
@@ -89,6 +96,12 @@ class UpdateKost
                         ->whereNull('room_type_id')
                         ->whereKey($removeIds)
                         ->delete();
+                }
+
+                if ($kost->photos()->whereNull('room_type_id')->count() + count($newPhotoPaths) > 10) {
+                    throw ValidationException::withMessages([
+                        'photos' => 'Maksimal 10 foto.',
+                    ]);
                 }
 
                 $nextOrder = (int) $kost->photos()
@@ -127,15 +140,6 @@ class UpdateKost
                 }
             });
 
-            if ($removedPhotoPaths !== []) {
-                Storage::disk('public')->delete($removedPhotoPaths);
-            }
-
-            if ($removedDocumentPaths !== []) {
-                Storage::disk('local')->delete($removedDocumentPaths);
-            }
-
-            return $kost->refresh();
         } catch (Throwable $exception) {
             Storage::disk('public')->delete($newPhotoPaths);
 
@@ -145,6 +149,16 @@ class UpdateKost
 
             throw $exception;
         }
+
+        if ($removedPhotoPaths !== []) {
+            Storage::disk('public')->delete($removedPhotoPaths);
+        }
+
+        if ($removedDocumentPaths !== []) {
+            Storage::disk('local')->delete($removedDocumentPaths);
+        }
+
+        return $kost->refresh();
     }
 
     /**
