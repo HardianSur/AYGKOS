@@ -2,12 +2,15 @@
 
 namespace App\Actions\RoomType;
 
+use App\Actions\RoomType\Concerns\GuardsRoomTypeFreeze;
 use App\Models\RoomType;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
 class UpdateRoomTypeStatus
 {
+    use GuardsRoomTypeFreeze;
+
     /**
      * Change only the status of a room type.
      */
@@ -18,6 +21,8 @@ class UpdateRoomTypeStatus
         }
 
         return DB::transaction(function () use ($roomType, $status): RoomType {
+            $this->ensureKostNotFrozen($roomType->kost_id);
+
             $roomType->update(['status' => $status]);
 
             return $roomType;

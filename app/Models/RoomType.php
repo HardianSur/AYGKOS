@@ -21,12 +21,14 @@ use Illuminate\Support\Carbon;
  * @property int $available_rooms
  * @property string|null $notes
  * @property string $status
+ * @property string|null $status_before_freeze
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property Carbon|null $deleted_at
  */
 #[Fillable([
     'kost_id', 'name', 'price_per_month', 'total_rooms', 'available_rooms', 'notes', 'status',
+    'status_before_freeze',
 ])]
 class RoomType extends Model
 {

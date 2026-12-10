@@ -21,7 +21,8 @@ class RoomTypePolicy
      */
     public function create(User $user, Kost $kost): bool
     {
-        return $this->ownsKost($user, $kost);
+        return $this->ownsKost($user, $kost)
+            && $kost->deletion_requested_at === null;
     }
 
     /**
@@ -29,7 +30,7 @@ class RoomTypePolicy
      */
     public function update(User $user, RoomType $roomType): bool
     {
-        return $this->ownsRoomType($user, $roomType);
+        return $this->ownsEditableRoomType($user, $roomType);
     }
 
     /**
@@ -37,7 +38,7 @@ class RoomTypePolicy
      */
     public function delete(User $user, RoomType $roomType): bool
     {
-        return $this->ownsRoomType($user, $roomType);
+        return $this->ownsEditableRoomType($user, $roomType);
     }
 
     /**
@@ -45,14 +46,14 @@ class RoomTypePolicy
      */
     public function changeStatus(User $user, RoomType $roomType): bool
     {
-        return $this->ownsRoomType($user, $roomType);
+        return $this->ownsEditableRoomType($user, $roomType);
     }
 
-    private function ownsRoomType(User $user, RoomType $roomType): bool
+    private function ownsEditableRoomType(User $user, RoomType $roomType): bool
     {
         $kost = $roomType->kost;
 
-        if (! $kost instanceof Kost) {
+        if (! $kost instanceof Kost || $kost->deletion_requested_at !== null) {
             return false;
         }
 

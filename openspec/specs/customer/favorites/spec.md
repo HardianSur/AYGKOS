@@ -108,7 +108,7 @@ Daftar favorit SHALL dapat disaring berdasarkan tipe kost `putra`, `putri`, atau
 
 ### Requirement: Status ketersediaan ditentukan oleh tipe kamar dan kost
 
-Status SHALL bernilai `tersedia` ketika tipe kamar `aktif`, `available_rooms` lebih besar dari nol, dan kost publik. Status SHALL bernilai `penuh` ketika tipe kamar `aktif` dan kost publik tetapi `available_rooms` nol. Status SHALL bernilai `tidak tersedia` ketika tipe kamar nonaktif atau terhapus lunak, kost tidak publik atau terhapus lunak, atau pemilik nonaktif.
+Status SHALL bernilai `tersedia` ketika tipe kamar `aktif`, `available_rooms` lebih besar dari nol, dan kost publik. Status SHALL bernilai `penuh` ketika tipe kamar `aktif` dan kost publik tetapi `available_rooms` nol. Status SHALL bernilai `tidak tersedia` ketika tipe kamar berstatus selain `aktif` termasuk `ditangguhkan`, tipe kamar terhapus lunak, kost tidak publik atau terhapus lunak, atau pemilik nonaktif.
 
 #### Scenario: Tipe kamar penuh tetap tampil
 
@@ -119,6 +119,11 @@ Status SHALL bernilai `tersedia` ketika tipe kamar `aktif`, `available_rooms` le
 
 - **WHEN** tipe kamar favorit dinonaktifkan Pemilik Kost
 - **THEN** baris tetap tampil dengan status `tidak tersedia` dan hanya dapat dihapus dari favorit
+
+#### Scenario: Tipe kamar ditangguhkan tampil sebagai tidak tersedia
+
+- **WHEN** tipe kamar favorit dibekukan menjadi `ditangguhkan` karena kostnya menunggu keputusan permintaan hapus
+- **THEN** baris tetap tampil dengan status `tidak tersedia` dan tidak dihitung sebagai kamar tersedia
 
 #### Scenario: Kost yang berhenti publik menandai favorit tidak tersedia
 

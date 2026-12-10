@@ -90,7 +90,7 @@ Setiap fasilitas SHALL berasal dari master `facilities` dengan `name` unik dan `
 
 ### Requirement: Hanya kost disetujui milik akun aktif yang tampil kepada publik
 
-Kost SHALL tampil kepada publik hanya ketika berstatus `disetujui`, belum dihapus secara lunak, dan pemiliknya berstatus aktif. Setiap tipe kamar SHALL tampil hanya ketika berstatus `aktif`; tipe kamar berstatus `nonaktif` SHALL NOT tampil pada daftar publik maupun halaman detail. Kost berstatus lain SHALL tetap tersimpan dan tetap dapat dikelola pemiliknya.
+Kost SHALL tampil kepada publik hanya ketika berstatus `disetujui`, belum dihapus secara lunak, dan pemiliknya berstatus aktif. Setiap tipe kamar SHALL tampil hanya ketika berstatus `aktif`; tipe kamar berstatus `nonaktif` atau `ditangguhkan` SHALL NOT tampil pada daftar publik maupun halaman detail. Kost berstatus lain SHALL tetap tersimpan dan tetap dapat dikelola pemiliknya.
 
 #### Scenario: Kost menunggu verifikasi tidak tampil
 
@@ -111,6 +111,11 @@ Kost SHALL tampil kepada publik hanya ketika berstatus `disetujui`, belum dihapu
 
 - **WHEN** kost berstatus `disetujui` memiliki satu tipe kamar berstatus `nonaktif`
 - **THEN** tipe kamar tersebut tidak tampil pada halaman detail maupun dihitung pada jumlah kamar tersedia
+
+#### Scenario: Tipe kamar ditangguhkan tidak tampil
+
+- **WHEN** sebuah kost sedang menunggu keputusan permintaan hapus sehingga tipe kamarnya berstatus `ditangguhkan`
+- **THEN** tipe kamar tersebut tidak tampil pada daftar publik maupun halaman detail dan tidak dihitung sebagai kamar tersedia, sehingga kost tanpa tipe kamar aktif tidak muncul pada pencarian
 
 ### Requirement: Menghapus kost menghapus kamarnya dan menyembunyikan kost
 
@@ -133,12 +138,17 @@ Penghapusan kost SHALL mengikuti dua jalur: langsung oleh Pemilik Kost untuk sta
 
 ### Requirement: Tipe kamar menyimpan nama, harga, dan ketersediaan
 
-Setiap baris `room_types` SHALL menyimpan `kost_id`, `name` unik dalam satu kost di antara tipe kamar yang belum dihapus, `price_per_month` dalam rupiah, `total_rooms`, `available_rooms`, `notes` yang boleh kosong, dan `status`. `status` SHALL berupa `aktif` atau `nonaktif` dengan nilai awal `nonaktif`. `available_rooms` SHALL NOT melebihi `total_rooms`, dan `total_rooms` SHALL lebih besar dari nol. Tipe kamar yang sudah dihapus secara lunak SHALL NOT menahan pemakaian namanya kembali.
+Setiap baris `room_types` SHALL menyimpan `kost_id`, `name` unik per kost di antara baris belum dihapus, `price_per_month`, `total_rooms`, `available_rooms`, `notes` opsional, `status`, dan `status_before_freeze` opsional. `status` SHALL `aktif`, `nonaktif`, atau `ditangguhkan` (awal `nonaktif`); `ditangguhkan` hanya ditulis sistem saat pembekuan. `available_rooms` SHALL NOT melebihi `total_rooms`; `total_rooms` SHALL lebih dari nol. Nama tipe terhapus lunak bebas dipakai lagi.
 
 #### Scenario: Tipe kamar baru berstatus nonaktif
 
 - **WHEN** sebuah tipe kamar dibuat tanpa menyebut status
 - **THEN** `status` bernilai `nonaktif`
+
+#### Scenario: Status sebelumnya tersimpan saat beku
+
+- **WHEN** sistem membekukan tipe kamar berstatus `aktif`
+- **THEN** `status` menjadi `ditangguhkan` dan `status_before_freeze` berisi `aktif`
 
 #### Scenario: Nama tipe kamar boleh sama pada kost berbeda
 
