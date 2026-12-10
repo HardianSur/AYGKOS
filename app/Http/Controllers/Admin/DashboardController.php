@@ -11,7 +11,6 @@ use Carbon\Carbon;
 use Carbon\Exceptions\InvalidFormatException;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -36,34 +35,41 @@ class DashboardController extends Controller
     ];
 
     /**
-     * Show the admin dashboard with totals filtered by an optional period.
+     * Show the admin dashboard, where every chart carries its own period.
      */
     public function __invoke(Request $request): Response
     {
         Gate::authorize('viewAnyAsAdmin', Kost::class);
 
-        $dari = $this->parseDate($request->input('dari'));
-        $sampai = $this->parseDate($request->input('sampai'))?->endOfDay();
+        /** @var array<string, array{0: ?Carbon, 1: ?Carbon}> $periods */
+        $periods = [
+            'kost' => $this->period($request, 'kost'),
+            'aduan' => $this->period($request, 'aduan'),
+            'kategori' => $this->period($request, 'kategori'),
+            'pengguna' => $this->period($request, 'pengguna'),
+        ];
 
-        if ($dari !== null && $sampai !== null && $dari->greaterThan($sampai)) {
-            $dari = null;
-            $sampai = null;
-        }
+        [$kostDari, $kostSampai] = $periods['kost'];
+        [$aduanDari, $aduanSampai] = $periods['aduan'];
+        [$kategoriDari, $kategoriSampai] = $periods['kategori'];
+        [$penggunaDari, $penggunaSampai] = $periods['pengguna'];
 
-        $kostStatusCounts = $this->kostStatusCounts($dari, $sampai);
-        [$complaintStatusCounts, $complaintCategoryCounts] = $this->complaintCounts($dari, $sampai);
+        $kostStatusCounts = $this->kostStatusCounts($kostDari, $kostSampai);
+        $complaintStatusCounts = $this->complaintStatusCounts($aduanDari, $aduanSampai);
 
         return Inertia::render('dashboard', [
             'kostStatusCounts' => $kostStatusCounts,
             'complaintStatusCounts' => $complaintStatusCounts,
-            'complaintCategoryCounts' => $complaintCategoryCounts,
-            'userRoleCounts' => $this->userRoleCounts($dari, $sampai),
+            'complaintCategoryCounts' => $this->complaintCategoryCounts($kategoriDari, $kategoriSampai),
+            'userRoleCounts' => $this->userRoleCounts($penggunaDari, $penggunaSampai),
             'availableRooms' => $this->availableRooms(),
             'pendingKosts' => $this->countOf($kostStatusCounts, 'status', 'menunggu_verifikasi'),
             'newComplaints' => $this->countOf($complaintStatusCounts, 'status', 'baru'),
             'filters' => [
-                'dari' => $dari?->toDateString(),
-                'sampai' => $sampai?->toDateString(),
+                'kost' => $this->periodPayload($periods['kost']),
+                'aduan' => $this->periodPayload($periods['aduan']),
+                'kategori' => $this->periodPayload($periods['kategori']),
+                'pengguna' => $this->periodPayload($periods['pengguna']),
             ],
         ]);
     }
@@ -94,45 +100,53 @@ class DashboardController extends Controller
     }
 
     /**
-     * Count complaints per status and per category in one grouped query.
+     * Count complaints per status within the period of the status chart.
      *
-     * @return array{0: list<array{status: string, count: int}>, 1: list<array{category: string, count: int}>}
+     * @return list<array{status: string, count: int}>
      */
-    private function complaintCounts(?Carbon $dari, ?Carbon $sampai): array
+    private function complaintStatusCounts(?Carbon $dari, ?Carbon $sampai): array
     {
         $query = Complaint::query();
         $this->applyPeriod($query, $dari, $sampai);
 
-        /** @var Collection<int, object{status: string, category: string, total: int|string}> $rows */
-        $rows = $query
+        /** @var array<string, int> $counts */
+        $counts = $query
             ->toBase()
-            ->selectRaw('status, category, count(*) as total')
-            ->groupBy('status', 'category')
-            ->get();
+            ->selectRaw('status, count(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status')
+            ->map(fn (mixed $total): int => (int) $total)
+            ->all();
 
-        /** @var array<string, int> $statusTotals */
-        $statusTotals = [];
-        /** @var array<string, int> $categoryTotals */
-        $categoryTotals = [];
-
-        foreach ($rows as $row) {
-            $total = (int) $row->total;
-
-            $statusTotals[$row->status] = ($statusTotals[$row->status] ?? 0) + $total;
-            $categoryTotals[$row->category] = ($categoryTotals[$row->category] ?? 0) + $total;
-        }
-
-        $statusCounts = array_map(fn (string $status): array => [
+        return array_map(fn (string $status): array => [
             'status' => $status,
-            'count' => $statusTotals[$status] ?? 0,
+            'count' => $counts[$status] ?? 0,
         ], Complaint::STATUSES);
+    }
 
-        $categoryCounts = array_map(fn (string $category): array => [
+    /**
+     * Count complaints per category within the period of the category chart.
+     *
+     * @return list<array{category: string, count: int}>
+     */
+    private function complaintCategoryCounts(?Carbon $dari, ?Carbon $sampai): array
+    {
+        $query = Complaint::query();
+        $this->applyPeriod($query, $dari, $sampai);
+
+        /** @var array<string, int> $counts */
+        $counts = $query
+            ->toBase()
+            ->selectRaw('category, count(*) as total')
+            ->groupBy('category')
+            ->pluck('total', 'category')
+            ->map(fn (mixed $total): int => (int) $total)
+            ->all();
+
+        return array_map(fn (string $category): array => [
             'category' => $category,
-            'count' => $categoryTotals[$category] ?? 0,
+            'count' => $counts[$category] ?? 0,
         ], self::COMPLAINT_CATEGORIES);
-
-        return [$statusCounts, $categoryCounts];
     }
 
     /**
@@ -206,6 +220,35 @@ class DashboardController extends Controller
         }
 
         return 0;
+    }
+
+    /**
+     * Read the period belonging to one chart from `<prefix>_dari`/`<prefix>_sampai`.
+     *
+     * @return array{0: ?Carbon, 1: ?Carbon}
+     */
+    private function period(Request $request, string $prefix): array
+    {
+        $dari = $this->parseDate($request->input($prefix.'_dari'));
+        $sampai = $this->parseDate($request->input($prefix.'_sampai'))?->endOfDay();
+
+        if ($dari !== null && $sampai !== null && $dari->greaterThan($sampai)) {
+            return [null, null];
+        }
+
+        return [$dari, $sampai];
+    }
+
+    /**
+     * @param  array{0: ?Carbon, 1: ?Carbon}  $period
+     * @return array{dari: ?string, sampai: ?string}
+     */
+    private function periodPayload(array $period): array
+    {
+        return [
+            'dari' => $period[0]?->toDateString(),
+            'sampai' => $period[1]?->toDateString(),
+        ];
     }
 
     /**
