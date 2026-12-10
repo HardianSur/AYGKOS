@@ -8,6 +8,7 @@ import {
     YAxis,
 } from 'recharts';
 import { ChartCard } from './chart-card';
+import { chartTooltipProps } from './chart-theme';
 
 export type RoomTotals = {
     total: number;
@@ -55,7 +56,7 @@ export function RoomAvailabilityChart({ data }: { data: RoomTotals }) {
                         />
                         <YAxis type="category" dataKey="label" hide />
                         <Tooltip
-                            cursor={{ fill: 'var(--brand-ember-wash)' }}
+                            {...chartTooltipProps}
                             formatter={(value, name) => [value, name]}
                         />
                         <Bar

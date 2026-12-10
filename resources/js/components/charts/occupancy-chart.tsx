@@ -10,6 +10,7 @@ import {
 } from 'recharts';
 import { index as typeIndex } from '@/routes/owner/kosts/types';
 import { ChartCard } from './chart-card';
+import { chartTooltipProps } from './chart-theme';
 
 export type OccupancyRow = {
     kost_id: string;
@@ -57,7 +58,7 @@ export function OccupancyChart({ data }: { data: OccupancyRow[] }) {
                         tickLine={false}
                     />
                     <Tooltip
-                        cursor={{ fill: 'var(--brand-ember-wash)' }}
+                        {...chartTooltipProps}
                         formatter={(value, name) => [
                             `${typeof value === 'number' || typeof value === 'string' ? value : ''} kamar`,
                             name === 'occupied' ? 'Terisi' : 'Tersedia',
