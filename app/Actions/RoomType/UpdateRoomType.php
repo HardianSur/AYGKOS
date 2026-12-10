@@ -2,6 +2,7 @@
 
 namespace App\Actions\RoomType;
 
+use App\Actions\RoomType\Concerns\GuardsRoomTypeFreeze;
 use App\Actions\RoomType\Concerns\NormalizesRoomTypeData;
 use App\Actions\StoreImage;
 use App\Models\RoomType;
@@ -11,7 +12,7 @@ use Throwable;
 
 class UpdateRoomType
 {
-    use NormalizesRoomTypeData;
+    use GuardsRoomTypeFreeze, NormalizesRoomTypeData;
 
     public function __construct(private readonly StoreImage $storeImage) {}
 
@@ -32,6 +33,8 @@ class UpdateRoomType
             }
 
             DB::transaction(function () use ($roomType, $data, $newPaths, &$removedPaths): void {
+                $this->ensureKostNotFrozen($roomType->kost_id);
+
                 $roomType->update([
                     'name' => $data['name'],
                     'price_per_month' => (int) $data['price_per_month'],

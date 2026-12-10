@@ -185,7 +185,7 @@ function KostCard({ kost }: { kost: Kost }) {
         confirmation === 'delete'
             ? 'Kost dan data turunannya akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.'
             : confirmation === 'request'
-              ? 'Kost tetap tersimpan sampai Admin memutuskan permintaan ini.'
+              ? 'Kost tetap tersimpan sampai Admin memutuskan permintaan ini. Selama menunggu, semua tipe kamar berstatus ditangguhkan dan tidak dapat dikelola.'
               : 'Kost dapat dikelola kembali setelah permintaan dibatalkan.';
     const confirmationProcessing =
         deleteForm.processing ||

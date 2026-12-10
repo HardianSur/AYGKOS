@@ -1,8 +1,8 @@
 # ERD AYGKOS
 
-## Versi V011
+## Versi V012
 
-Dibuat: 09-12-2026:17:40 WIB
+Dibuat: 10-12-2026:13:17 WIB
 Dipensiunkan: -
 
 ## Daftar Entitas
@@ -107,7 +107,8 @@ Dipensiunkan: -
 | total_rooms | int | | Tidak | Jumlah kamar pada tipe ini, lebih besar dari 0 |
 | available_rooms | int | | Tidak | Default 0; jumlah kamar tersedia, antara 0 dan total_rooms |
 | notes | text | | Ya | Catatan Pemilik Kost untuk tipe kamar |
-| status | varchar(20) | | Tidak | Default nonaktif; aktif atau nonaktif |
+| status | varchar(20) | | Tidak | Default nonaktif; aktif, nonaktif, atau ditangguhkan |
+| status_before_freeze | varchar(20) | | Ya | Status sebelum dibekukan permintaan hapus kost; kosong bila tipe kamar tidak sedang beku |
 | created_at | timestamp | | Tidak | |
 | updated_at | timestamp | | Tidak | |
 | deleted_at | timestamp | | Ya | Penghapusan lunak |
@@ -287,7 +288,7 @@ Dipensiunkan: -
 | roles.name | customer, pemilik_kost, admin |
 | kosts.type | putra, putri, campur |
 | kosts.status | menunggu_verifikasi, disetujui, ditolak, nonaktif, ditangguhkan |
-| room_types.status | aktif, nonaktif |
+| room_types.status | aktif, nonaktif, ditangguhkan |
 | photos.category | bangunan, kamar, kamar_mandi, fasilitas_umum |
 | kost_documents.type | domisili_usaha, izin_lingkungan, izin_kelurahan, nib, surat_pernyataan |
 | facilities.scope | umum, kamar |
@@ -310,6 +311,7 @@ Dipensiunkan: -
 | kosts | Check latitude antara -90 dan 90, longitude antara -180 dan 180 | Validitas koordinat |
 | kosts | Hanya kost berstatus disetujui milik pengguna dengan is_active true yang tampil kepada publik | FR-SRC-09 |
 | room_types | Indeks unik parsial (kost_id, name) where deleted_at is null; indeks (kost_id, status); check price_per_month lebih dari 0, total_rooms lebih dari 0, available_rooms antara 0 dan total_rooms | Nama tipe tidak ganda di antara baris belum dihapus pada satu kost, nama bekas tipe terhapus dapat dipakai lagi, dan angka valid |
+| room_types | Permintaan hapus kost mengisi `status_before_freeze` dari `status` lalu mengubah `status` menjadi `ditangguhkan`; pembatalan atau penolakan mengembalikan `status` dan mengosongkan kolom | FR-KOS-05 |
 | photos | Check kategori bangunan/fasilitas_umum wajib room_type_id kosong, kategori kamar/kamar_mandi wajib room_type_id terisi | Keterkaitan kategori dan tipe kamar |
 | photos | Indeks unik parsial (kost_id) where is_primary and room_type_id is null; indeks unik parsial (room_type_id) where is_primary and room_type_id is not null | Paling banyak satu foto utama per kost dan per tipe kamar |
 | kost_documents | Unique (kost_id, type); check lima jenis dokumen | Satu berkas per jenis pada satu kost |

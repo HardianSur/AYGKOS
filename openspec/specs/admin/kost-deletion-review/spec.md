@@ -41,7 +41,7 @@ Menyetujui permintaan hapus SHALL menghilangkan baris kost beserta foto, tipe ka
 
 ### Requirement: Penolakan memerlukan alasan dan mengembalikan kost
 
-Menolak permintaan hapus SHALL mewajibkan alasan 10 sampai 500 karakter, menghapus penanda permintaan, menyimpan alasan penolakan, dan mengembalikan kost ke keadaan dapat dikelola Pemilik Kost.
+Menolak permintaan hapus SHALL mewajibkan alasan 10 sampai 500 karakter, menghapus penanda permintaan, menyimpan alasan penolakan, mengembalikan setiap tipe kamar ke status sebelum beku lalu mengosongkan status sebelum beku, dan mengembalikan kost ke keadaan dapat dikelola Pemilik Kost.
 
 #### Scenario: Tolak dengan alasan
 
@@ -57,6 +57,11 @@ Menolak permintaan hapus SHALL mewajibkan alasan 10 sampai 500 karakter, menghap
 
 - **WHEN** permintaan hapus ditolak Admin
 - **THEN** Pemilik Kost dapat mengubah, menonaktifkan, atau mengajukan ulang kost sesuai statusnya
+
+#### Scenario: Tipe kamar kembali ke status sebelumnya
+
+- **WHEN** Admin menolak permintaan hapus pada kost yang tipe kamarnya dibekukan
+- **THEN** setiap tipe kamar kembali ke status `aktif` atau `nonaktif` sebelum beku dan dapat dikelola kembali
 
 ### Requirement: Keputusan permintaan tidak dapat diulang
 

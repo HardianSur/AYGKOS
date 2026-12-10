@@ -10,7 +10,10 @@ use Illuminate\Validation\ValidationException;
 
 class RequestKostDeletion
 {
-    public function __construct(private readonly NotifyAdmins $notifyAdmins) {}
+    public function __construct(
+        private readonly NotifyAdmins $notifyAdmins,
+        private readonly FreezeKostRoomTypes $freezeKostRoomTypes,
+    ) {}
 
     /**
      * Record a deletion request for an approved or suspended kost.
@@ -36,6 +39,8 @@ class RequestKostDeletion
                     'deletion_reason' => 'Permintaan hapus tidak dapat diajukan karena status kost sudah berubah atau permintaan masih menunggu.',
                 ]);
             }
+
+            $this->freezeKostRoomTypes->handle($kost);
 
             $message = $reason !== null && $reason !== ''
                 ? "Permintaan hapus kost \"{$kost->name}\" diajukan. Alasan: {$reason}"

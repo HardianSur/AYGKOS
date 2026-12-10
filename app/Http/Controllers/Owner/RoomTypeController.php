@@ -49,6 +49,7 @@ class RoomTypeController extends Controller
         return Inertia::render('owner/kosts/types/index', [
             'kost' => ['id' => $kost->id, 'name' => $kost->name],
             'roomTypes' => $roomTypes,
+            'isFrozen' => $kost->deletion_requested_at !== null,
         ]);
     }
 

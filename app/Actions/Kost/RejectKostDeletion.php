@@ -8,8 +8,11 @@ use Illuminate\Validation\ValidationException;
 
 class RejectKostDeletion
 {
+    public function __construct(private readonly RestoreKostRoomTypes $restoreKostRoomTypes) {}
+
     /**
-     * Clear a pending deletion request, record the rejection, and notify owner.
+     * Clear a pending deletion request, restore its room types, record the
+     * rejection, and notify the owner.
      */
     public function handle(Kost $kost, string $reason, string $requestId): Kost
     {
@@ -30,6 +33,8 @@ class RejectKostDeletion
                     'deletion_requested_at' => 'Permintaan hapus sudah diputuskan atau tidak lagi menunggu.',
                 ]);
             }
+
+            $this->restoreKostRoomTypes->handle($kost);
 
             $kost->owner->notifications()->create([
                 'type' => 'permintaan_hapus_ditolak',
