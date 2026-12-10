@@ -161,7 +161,7 @@ test('users per role come from the roles table including new roles', function ()
             ->where('userRoleCounts.4.count', 0));
 });
 
-test('each chart period limits only its own data and leaves available rooms alone', function () {
+test('the period limits kosts, complaints, and users but not available rooms', function () {
     $admin = dashboardAdmin();
     $owner = complaintOwner();
     $customerIn = complaintCustomer();
@@ -176,16 +176,10 @@ test('each chart period limits only its own data and leaves available rooms alon
     $kostOut = complaintKost($owner, ['status' => 'disetujui']);
     dashboardSetCreatedAt($kostOut, '2026-12-02 10:00:00');
 
-    $complaintIn = complaintRow($customerIn, [
-        'status' => 'baru',
-        'category' => 'laporan_kost',
-    ]);
+    $complaintIn = complaintRow($customerIn, ['status' => 'baru']);
     dashboardSetCreatedAt($complaintIn, '2026-11-10 11:00:00');
 
-    $complaintOut = complaintRow($customerIn, [
-        'status' => 'baru',
-        'category' => 'kendala_sistem',
-    ]);
+    $complaintOut = complaintRow($customerIn, ['status' => 'baru']);
     dashboardSetCreatedAt($complaintOut, '2026-12-05 11:00:00');
 
     complaintRoomType($kostIn, [
@@ -197,94 +191,53 @@ test('each chart period limits only its own data and leaves available rooms alon
 
     $this->actingAs($admin)
         ->get(route('admin.dashboard', [
-            'kost_dari' => '2026-11-01',
-            'kost_sampai' => '2026-11-30',
-            'aduan_dari' => '2026-12-01',
-            'aduan_sampai' => '2026-12-31',
-            'kategori_dari' => '2026-11-01',
-            'kategori_sampai' => '2026-11-30',
-            'pengguna_dari' => '2026-11-01',
-            'pengguna_sampai' => '2026-11-30',
+            'dari' => '2026-11-01',
+            'sampai' => '2026-11-30',
         ]))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->where('kostStatusCounts.1.count', 1)
             ->where('complaintStatusCounts.0.count', 1)
-            ->where('complaintCategoryCounts.0.category', 'laporan_kost')
-            ->where('complaintCategoryCounts.0.count', 1)
-            ->where('complaintCategoryCounts.2.category', 'kendala_sistem')
-            ->where('complaintCategoryCounts.2.count', 0)
             ->where('userRoleCounts.1.role', 'customer')
             ->where('userRoleCounts.1.count', 1)
             ->where('pendingKosts', 0)
             ->where('newComplaints', 1)
             ->where('availableRooms', 7)
-            ->where('filters.kost.dari', '2026-11-01')
-            ->where('filters.kost.sampai', '2026-11-30')
-            ->where('filters.aduan.dari', '2026-12-01')
-            ->where('filters.aduan.sampai', '2026-12-31')
-            ->where('filters.kategori.dari', '2026-11-01')
-            ->where('filters.kategori.sampai', '2026-11-30')
-            ->where('filters.pengguna.dari', '2026-11-01')
-            ->where('filters.pengguna.sampai', '2026-11-30'));
+            ->where('filters.dari', '2026-11-01')
+            ->where('filters.sampai', '2026-11-30'));
 });
 
-test('a chart period may use only one boundary', function () {
-    $admin = dashboardAdmin();
-    $owner = complaintOwner();
-
-    $kostOld = complaintKost($owner, ['status' => 'disetujui']);
-    dashboardSetCreatedAt($kostOld, '2026-11-05 10:00:00');
-
-    $kostNew = complaintKost($owner, ['status' => 'disetujui']);
-    dashboardSetCreatedAt($kostNew, '2026-12-05 10:00:00');
-
-    $this->actingAs($admin)
-        ->get(route('admin.dashboard', ['kost_dari' => '2026-12-01']))
-        ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
-            ->where('kostStatusCounts.1.count', 1)
-            ->where('filters.kost.dari', '2026-12-01')
-            ->where('filters.kost.sampai', null));
-});
-
-test('invalid chart dates are ignored without an error', function () {
+test('invalid dates are ignored without an error', function () {
     $admin = dashboardAdmin();
     $owner = complaintOwner();
     complaintKost($owner, ['status' => 'disetujui']);
     complaintRow(complaintCustomer(), ['status' => 'baru']);
 
     $this->actingAs($admin)
-        ->get(route('admin.dashboard', ['kost_dari' => '2026-13-45']))
+        ->get(route('admin.dashboard', ['dari' => '2026-13-45']))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->where('kostStatusCounts.1.count', 1)
             ->where('complaintStatusCounts.0.count', 1)
-            ->where('filters.kost.dari', null)
-            ->where('filters.kost.sampai', null));
+            ->where('filters.dari', null)
+            ->where('filters.sampai', null));
 });
 
-test('a reversed chart period is ignored while other charts keep their range', function () {
+test('a reversed period is ignored and all data is counted', function () {
     $admin = dashboardAdmin();
     $owner = complaintOwner();
     complaintKost($owner, ['status' => 'disetujui']);
-
-    $complaint = complaintRow(complaintCustomer(), ['status' => 'baru']);
-    dashboardSetCreatedAt($complaint, '2026-11-10 11:00:00');
+    complaintRow(complaintCustomer(), ['status' => 'baru']);
 
     $this->actingAs($admin)
         ->get(route('admin.dashboard', [
-            'kost_dari' => '2026-12-01',
-            'kost_sampai' => '2026-11-01',
-            'aduan_dari' => '2026-11-01',
-            'aduan_sampai' => '2026-11-30',
+            'dari' => '2026-12-01',
+            'sampai' => '2026-11-01',
         ]))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->where('kostStatusCounts.1.count', 1)
             ->where('complaintStatusCounts.0.count', 1)
-            ->where('filters.kost.dari', null)
-            ->where('filters.kost.sampai', null)
-            ->where('filters.aduan.dari', '2026-11-01')
-            ->where('filters.aduan.sampai', '2026-11-30'));
+            ->where('filters.dari', null)
+            ->where('filters.sampai', null));
 });

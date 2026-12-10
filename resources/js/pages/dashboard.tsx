@@ -1,9 +1,8 @@
-import { Head, router } from '@inertiajs/react';
+import { Head } from '@inertiajs/react';
 import {
-    ChartPeriodFilter,
+    PeriodFilter,
     type DashboardFilters,
-    type PeriodRange,
-} from '@/components/admin/dashboard/chart-period-filter';
+} from '@/components/admin/dashboard/period-filter';
 import {
     ComplaintCategoryChart,
     type ComplaintCategoryCount,
@@ -32,32 +31,6 @@ type DashboardProps = {
     newComplaints: number;
     filters: DashboardFilters;
 };
-
-type FilterGroup = keyof DashboardFilters;
-
-const filterGroups: FilterGroup[] = ['kost', 'aduan', 'kategori', 'pengguna'];
-
-function periodQuery(filters: DashboardFilters): Record<string, string> {
-    const query: Record<string, string> = {};
-
-    for (const group of filterGroups) {
-        const range = filters[group];
-
-        if (range.dari !== null) {
-            query[`${group}_dari`] = range.dari;
-        }
-
-        if (range.sampai !== null) {
-            query[`${group}_sampai`] = range.sampai;
-        }
-    }
-
-    return query;
-}
-
-function isPeriodActive(range: PeriodRange): boolean {
-    return range.dari !== null || range.sampai !== null;
-}
 
 function KpiCard({
     label,
@@ -100,17 +73,7 @@ export default function Dashboard({
     newComplaints,
     filters,
 }: DashboardProps) {
-    function applyPeriod(group: FilterGroup, range: PeriodRange): void {
-        router.get(
-            dashboard.url(),
-            periodQuery({ ...filters, [group]: range }),
-            { preserveState: true, replace: true },
-        );
-    }
-
-    function filterKey(group: FilterGroup): string {
-        return `${group}-${filters[group].dari ?? ''}-${filters[group].sampai ?? ''}`;
-    }
+    const periodActive = filters.dari !== null || filters.sampai !== null;
 
     return (
         <>
@@ -123,10 +86,11 @@ export default function Dashboard({
                     </h1>
                     <p className="max-w-[70ch] text-sm leading-[22px] text-ink-soft">
                         Pantau antrean verifikasi kost dan penanganan aduan.
-                        Setiap diagram punya rentang tanggal sendiri, dan angka
-                        dihitung ulang setiap halaman dimuat.
+                        Angka dihitung ulang setiap halaman dimuat.
                     </p>
                 </header>
+
+                <PeriodFilter filters={filters} />
 
                 <section
                     aria-label="Ringkasan utama"
@@ -136,27 +100,17 @@ export default function Dashboard({
                         label="Kost menunggu verifikasi"
                         value={pendingKosts}
                         detail="Pengajuan yang menunggu keputusan Admin."
-                        chip={
-                            isPeriodActive(filters.kost)
-                                ? 'Sesuai filter'
-                                : undefined
-                        }
                     />
                     <KpiCard
                         label="Aduan baru"
                         value={newComplaints}
                         detail="Aduan yang belum memasuki penanganan."
-                        chip={
-                            isPeriodActive(filters.aduan)
-                                ? 'Sesuai filter'
-                                : undefined
-                        }
                     />
                     <KpiCard
                         label="Kamar tersedia"
                         value={availableRooms}
                         detail="Penjumlahan kamar tersedia pada tipe kamar aktif."
-                        chip="Saat ini"
+                        chip={periodActive ? 'Saat ini' : undefined}
                     />
                 </section>
 
@@ -164,56 +118,10 @@ export default function Dashboard({
                     aria-label="Rincian data"
                     className="grid gap-4 lg:grid-cols-2"
                 >
-                    <StatusBarChart
-                        counts={kostStatusCounts}
-                        action={
-                            <ChartPeriodFilter
-                                key={filterKey('kost')}
-                                label="kost per status verifikasi"
-                                filters={filters.kost}
-                                onSubmit={(range) => applyPeriod('kost', range)}
-                            />
-                        }
-                    />
-                    <ComplaintStatusChart
-                        counts={complaintStatusCounts}
-                        action={
-                            <ChartPeriodFilter
-                                key={filterKey('aduan')}
-                                label="aduan per status"
-                                filters={filters.aduan}
-                                onSubmit={(range) =>
-                                    applyPeriod('aduan', range)
-                                }
-                            />
-                        }
-                    />
-                    <ComplaintCategoryChart
-                        counts={complaintCategoryCounts}
-                        action={
-                            <ChartPeriodFilter
-                                key={filterKey('kategori')}
-                                label="aduan per kategori"
-                                filters={filters.kategori}
-                                onSubmit={(range) =>
-                                    applyPeriod('kategori', range)
-                                }
-                            />
-                        }
-                    />
-                    <RoleBarChart
-                        counts={userRoleCounts}
-                        action={
-                            <ChartPeriodFilter
-                                key={filterKey('pengguna')}
-                                label="pengguna per peran"
-                                filters={filters.pengguna}
-                                onSubmit={(range) =>
-                                    applyPeriod('pengguna', range)
-                                }
-                            />
-                        }
-                    />
+                    <StatusBarChart counts={kostStatusCounts} />
+                    <ComplaintStatusChart counts={complaintStatusCounts} />
+                    <ComplaintCategoryChart counts={complaintCategoryCounts} />
+                    <RoleBarChart counts={userRoleCounts} />
                 </section>
             </div>
         </>

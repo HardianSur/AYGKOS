@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import {
     Bar,
     BarChart,
@@ -11,8 +10,8 @@ import {
 import { ChartCard } from '@/components/charts/chart-card';
 import { ChartEmpty } from '@/components/charts/chart-empty';
 import {
-    ChartFocusCanvas,
-    chartBarProps,
+    ChartFocusTooltip,
+    useChartFocus,
 } from '@/components/charts/chart-focus';
 import { ChartSummary } from '@/components/charts/chart-summary';
 import {
@@ -40,11 +39,10 @@ const categoryLabels: Record<string, string> = {
 
 export function ComplaintCategoryChart({
     counts,
-    action,
 }: {
     counts: ComplaintCategoryCount[];
-    action?: ReactNode;
 }) {
+    const { focus, barProps } = useChartFocus();
     const hasData = counts.some((row) => row.count > 0);
     const data = counts.map((row) => ({
         ...row,
@@ -55,12 +53,11 @@ export function ComplaintCategoryChart({
         <ChartCard
             title={chartTitle}
             description={chartDescription}
-            action={action}
             empty={
                 hasData ? undefined : <ChartEmpty message="Belum ada aduan." />
             }
         >
-            <ChartFocusCanvas className={chartCanvasClass}>
+            <div className={chartCanvasClass} data-chart-canvas>
                 <ResponsiveContainer width="100%" height="100%">
                     <BarChart
                         data={data}
@@ -89,7 +86,10 @@ export function ComplaintCategoryChart({
                             axisLine={false}
                             tickLine={false}
                         />
-                        <Tooltip {...chartTooltipProps} />
+                        <Tooltip
+                            {...chartTooltipProps}
+                            active={focus === null ? undefined : false}
+                        />
                         <Bar
                             dataKey="count"
                             name="Aduan"
@@ -108,7 +108,7 @@ export function ComplaintCategoryChart({
                                         tabIndex={0}
                                         role="img"
                                         aria-label={`${row.label}: ${row.count} aduan`}
-                                        {...chartBarProps(
+                                        {...barProps(
                                             row.label,
                                             `${row.count} aduan`,
                                         )}
@@ -128,7 +128,8 @@ export function ComplaintCategoryChart({
                         />
                     </BarChart>
                 </ResponsiveContainer>
-            </ChartFocusCanvas>
+                <ChartFocusTooltip focus={focus} />
+            </div>
             <ChartSummary
                 label="Ringkasan aduan per kategori"
                 items={data.map((row) => ({

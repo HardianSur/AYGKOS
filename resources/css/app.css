@@ -239,13 +239,6 @@
     background-color: var(--brand-surface-raised);
 }
 
-/* Fokus batang chart memakai tooltip sendiri; sembunyikan tooltip Recharts
-   yang tersisa dari hover agar tidak tampil ganda saat pengguna berpindah
-   dari mouse ke papan ketik. */
-[data-chart-canvas]:has([data-chart-bar]:focus) .recharts-tooltip-wrapper {
-    visibility: hidden !important;
-}
-
 @layer base {
     * {
         @apply border-border outline-ring/50;

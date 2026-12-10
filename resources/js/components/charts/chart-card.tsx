@@ -17,8 +17,8 @@ export function ChartCard({
 }: ChartCardProps) {
     return (
         <figure className="flex flex-col gap-4 rounded-xl border border-hairline bg-surface p-4">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-                <h2 className="min-w-0 font-brand text-base leading-6 font-bold text-ink">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+                <h2 className="font-brand text-base leading-6 font-bold text-ink">
                     {title}
                 </h2>
                 {action}

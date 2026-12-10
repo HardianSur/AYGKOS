@@ -8,15 +8,14 @@
 
 - Mengisi halaman `/admin/dashboard` yang sudah disediakan fondasi dengan tiga KPI: kost menunggu verifikasi, aduan baru, dan kamar tersedia (penjumlahan `available_rooms` tipe kamar aktif pada kost yang belum dihapus, tanpa memandang status verifikasi).
 - Menambah empat chart interaktif: kost per status verifikasi, aduan per status, aduan per kategori, dan pengguna per peran yang dibaca dari tabel `roles` sehingga peran baru ikut tampil tanpa perubahan halaman.
-- Menambah query agregat di `Admin\DashboardController`: kost per status, aduan per status, aduan per kategori, kamar tersedia, serta pengguna per peran, masing-masing dengan periode chart-nya sendiri.
+- Menambah empat query agregat di `Admin\DashboardController`: kost per status, aduan per status dan kategori, kamar tersedia, serta pengguna per peran.
 - Klik batang status kost membuka `/admin/kosts?status=...` yang sudah menerima filter.
-- Menambah penyaring periode pada setiap chart: kost, aduan per status, aduan per kategori, dan pengguna per peran masing-masing memakai rentang `created_at` sendiri lewat satu tombol di kanan atas kartu yang membuka pilihan rentang cepat dan kalender; kamar tersedia tetap snapshot saat ini dan diberi label.
-- Menghapus item sidebar "Admin" karena dashboard Admin dapat dibuka dari menu Dashboard.
+- Menambah penyaring periode `dari`/`sampai` pada dashboard: kost, aduan, dan pengguna dihitung sebagai kohort `created_at` dalam rentang; kamar tersedia tetap snapshot saat ini dan diberi label.
 - Menutup `FR-ADM-REP-01` dan `FR-ADM-REP-02` lewat halaman dashboard, tanpa halaman laporan terpisah.
 - **BREAKING**: memperluas `FR-DSH-02` dari dua angka menjadi dua angka ditambah lima kelompok ringkasan dalam bentuk KPI dan chart.
-- Menaikkan `docs/FunctionalRequirment/functional_requirment.md` ke **V009**: versi lama diarsipkan ke `logs/V008-functional_requirment.md` dan `release.md` mendapat baris V009.
+- Menaikkan `docs/FunctionalRequirment/functional_requirment.md` ke **V008**: versi lama diarsipkan ke `logs/V007-functional_requirment.md` dan `release.md` mendapat baris V008.
 
-Di luar scope change ini: halaman penanganan aduan (FR-ADU-04, M4.1), halaman laporan terpisah (ringkasan disajikan di dashboard), riwayat perubahan status sebagai dasar filter, dashboard Pemilik Kost, `/admin/reports`, rute, `recharts`, dan struktur `ChartCard` (fondasi).
+Di luar scope change ini: halaman penanganan aduan (FR-ADU-04, M4.1), halaman laporan terpisah (ringkasan disajikan di dashboard), riwayat perubahan status sebagai dasar filter, dashboard Pemilik Kost, `/admin/reports`, rute, sidebar, `recharts`, dan `ChartCard` (fondasi).
 
 ## Capabilities
 
@@ -30,18 +29,14 @@ Di luar scope change ini: halaman penanganan aduan (FR-ADU-04, M4.1), halaman la
 
 ## Impact
 
-- `app/Http/Controllers/Admin/DashboardController.php`: query agregat per chart (kost per status, aduan per status, aduan per kategori, kamar tersedia, pengguna per peran), parsing periode per prefix, dan props halaman.
-- `resources/js/pages/dashboard.tsx`: halaman Admin dengan tiga KPI, empat chart, penyaring periode per chart melalui prop `action`, dan keadaan kosong.
-- `resources/js/components/admin/dashboard/chart-period-filter.tsx`: tombol rentang di kepala kartu dengan panel rentang cepat dan kalender (popover di desktop, dialog di ponsel).
-- `resources/js/components/ui/popover.tsx`, `resources/js/components/ui/calendar.tsx`: komponen shadcn untuk panel dan kalender.
-- `resources/js/components/charts/chart-focus.tsx`: fokus batang dan tooltip papan ketik dipindahkan ke `ChartFocusCanvas` agar fokus tidak hilang saat tooltip dirender.
+- `app/Http/Controllers/Admin/DashboardController.php`: empat query agregat (kost per status, aduan per status dan kategori, kamar tersedia, pengguna per peran), parsing `dari`/`sampai`, dan props halaman.
+- `resources/js/pages/dashboard.tsx`: halaman Admin dengan tiga KPI, empat chart, penyaring periode, dan keadaan kosong.
 - `resources/js/components/charts/status-bar-chart.tsx`, `complaint-status-chart.tsx`, `complaint-category-chart.tsx`, `role-bar-chart.tsx`: chart khusus Admin, memakai `ChartCard` dari fondasi.
-- `resources/js/components/app-sidebar.tsx`: hapus item "Admin".
-- `tests/Feature/Admin/DashboardTest.php`: test akses, angka, dan periode per chart.
-- `docs/FunctionalRequirment/functional_requirment.md`: **target V009**.
-- `docs/FunctionalRequirment/logs/V008-functional_requirment.md`: arsip versi lama.
-- `docs/FunctionalRequirment/release.md`: baris V009.
-- Tidak ada perubahan `routes/web.php`, `package.json`, `package-lock.json`, maupun `dashboard/role-home`.
+- `tests/Feature/Admin/DashboardTest.php`: test akses dan angka.
+- `docs/FunctionalRequirment/functional_requirment.md`: **target V008**.
+- `docs/FunctionalRequirment/logs/V007-functional_requirment.md`: arsip versi lama.
+- `docs/FunctionalRequirment/release.md`: baris V008.
+- Tidak ada perubahan `routes/web.php`, `app-sidebar.tsx`, `package.json`, `package-lock.json`, maupun `dashboard/role-home`.
 - Tidak ada perubahan `docs/ERD/erd.md`.
 
 ## Dependency
