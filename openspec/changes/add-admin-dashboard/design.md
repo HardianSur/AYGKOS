@@ -17,7 +17,7 @@ Lihat `proposal.md` untuk alasan perubahan.
 - Tiga KPI dan empat chart dengan empat query agregat.
 - Klik chart kost menuju daftar verifikasi tersaring.
 - Penyaring periode `dari`/`sampai` yang memakai kohort `created_at`.
-- `FR-DSH-02` diperluas ke V005 beserta arsip versi lama dan baris `release.md`.
+- `FR-DSH-02` diperluas ke V008 beserta arsip versi lama dan baris `release.md`.
 
 **Non-Goals:**
 
@@ -108,9 +108,9 @@ Penyaring periode tampil di atas KPI sebagai dua input tanggal dan tombol terapk
 - Aduan tanpa data: panel aduan memakai `empty` `ChartCard` berisi pesan, bukan chart kosong.
 - Halaman tanpa data sama sekali: KPI tetap tampil bernilai nol.
 
-### Dokumen FR V005
+### Dokumen FR V008
 
-`docs/FunctionalRequirment/functional_requirment.md` dinaikkan ke V005 dengan teks `FR-DSH-02` yang diperluas. Versi V004 dipensiunkan ke `logs/V004-functional_requirment.md` dan baris V005 ditambahkan ke `release.md` pada change yang sama, sesuai aturan `openspec/config.yaml`. ERD tidak berubah.
+`docs/FunctionalRequirment/functional_requirment.md` dinaikkan ke V008 dengan teks `FR-DSH-02` yang diperluas. Versi V007 dipensiunkan ke `logs/V007-functional_requirment.md` dan baris V008 ditambahkan ke `release.md` pada change yang sama, sesuai aturan `openspec/config.yaml`. ERD tidak berubah.
 
 ## Risks / Trade-offs
 
@@ -123,7 +123,7 @@ Penyaring periode tampil di atas KPI sebagai dua input tanggal dan tombol terapk
 
 ## Migration Plan
 
-Tidak ada migrasi data. Urutan: query controller beserta parsing filter, empat komponen chart, halaman dan penyaring, test, dokumen V005. Rollback: kembalikan halaman ke kerangka fondasi, hapus komponen chart, dan kembalikan FR ke V004; data tidak terpengaruh.
+Tidak ada migrasi data. Urutan: query controller beserta parsing filter, empat komponen chart, halaman dan penyaring, test, dokumen V008. Rollback: kembalikan halaman ke kerangka fondasi, hapus komponen chart, dan kembalikan FR ke V007; data tidak terpengaruh.
 
 ## Open Questions
 

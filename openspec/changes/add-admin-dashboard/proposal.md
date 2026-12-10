@@ -13,7 +13,7 @@
 - Menambah penyaring periode `dari`/`sampai` pada dashboard: kost, aduan, dan pengguna dihitung sebagai kohort `created_at` dalam rentang; kamar tersedia tetap snapshot saat ini dan diberi label.
 - Menutup `FR-ADM-REP-01` dan `FR-ADM-REP-02` lewat halaman dashboard, tanpa halaman laporan terpisah.
 - **BREAKING**: memperluas `FR-DSH-02` dari dua angka menjadi dua angka ditambah lima kelompok ringkasan dalam bentuk KPI dan chart.
-- Menaikkan `docs/FunctionalRequirment/functional_requirment.md` ke **V005**: versi lama diarsipkan ke `logs/V004-functional_requirment.md` dan `release.md` mendapat baris V005.
+- Menaikkan `docs/FunctionalRequirment/functional_requirment.md` ke **V008**: versi lama diarsipkan ke `logs/V007-functional_requirment.md` dan `release.md` mendapat baris V008.
 
 Di luar scope change ini: halaman penanganan aduan (FR-ADU-04, M4.1), halaman laporan terpisah (ringkasan disajikan di dashboard), riwayat perubahan status sebagai dasar filter, dashboard Pemilik Kost, `/admin/reports`, rute, sidebar, `recharts`, dan `ChartCard` (fondasi).
 
@@ -33,9 +33,9 @@ Di luar scope change ini: halaman penanganan aduan (FR-ADU-04, M4.1), halaman la
 - `resources/js/pages/dashboard.tsx`: halaman Admin dengan tiga KPI, empat chart, penyaring periode, dan keadaan kosong.
 - `resources/js/components/charts/status-bar-chart.tsx`, `complaint-status-chart.tsx`, `complaint-category-chart.tsx`, `role-bar-chart.tsx`: chart khusus Admin, memakai `ChartCard` dari fondasi.
 - `tests/Feature/Admin/DashboardTest.php`: test akses dan angka.
-- `docs/FunctionalRequirment/functional_requirment.md`: **target V005**.
-- `docs/FunctionalRequirment/logs/V004-functional_requirment.md`: arsip versi lama.
-- `docs/FunctionalRequirment/release.md`: baris V005.
+- `docs/FunctionalRequirment/functional_requirment.md`: **target V008**.
+- `docs/FunctionalRequirment/logs/V007-functional_requirment.md`: arsip versi lama.
+- `docs/FunctionalRequirment/release.md`: baris V008.
 - Tidak ada perubahan `routes/web.php`, `app-sidebar.tsx`, `package.json`, `package-lock.json`, maupun `dashboard/role-home`.
 - Tidak ada perubahan `docs/ERD/erd.md`.
 
