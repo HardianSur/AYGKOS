@@ -12,7 +12,7 @@ import {
     StatusBarChart,
     type StatusCount,
 } from '@/components/charts/status-bar-chart';
-import { create } from '@/routes/owner/kosts';
+import { create, index as kostIndex } from '@/routes/owner/kosts';
 
 const statusLabels: Record<string, string> = {
     menunggu_verifikasi: 'Menunggu verifikasi',
@@ -67,7 +67,16 @@ export default function OwnerDashboard({
                     aria-label="Ringkasan kost dan kamar"
                     className="grid min-w-0 gap-4 lg:grid-cols-2"
                 >
-                    <StatusBarChart data={statusCounts} />
+                    <StatusBarChart
+                        counts={statusCounts}
+                        title="Kost per status"
+                        description="Jumlah kost milik Anda untuk setiap status verifikasi. Pilih batang untuk melihat daftar kost dengan status tersebut."
+                        summaryLabel="Ringkasan kost per status"
+                        barName="Jumlah kost"
+                        hrefFor={(status) =>
+                            kostIndex.url({ query: { status } })
+                        }
+                    />
                     <RoomAvailabilityChart data={roomTotals} />
                 </section>
 

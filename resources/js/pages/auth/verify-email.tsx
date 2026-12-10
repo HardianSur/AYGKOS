@@ -1,10 +1,16 @@
-import { Form, Head } from '@inertiajs/react';
+import { Form, Head, Link, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import AuthLoginLayout from '@/layouts/auth/auth-login-layout';
 import { logout } from '@/routes';
+import { edit as customerProfile } from '@/routes/customer/profile';
 import { send } from '@/routes/verification';
+import type { Auth } from '@/types';
+
+type PageProps = {
+    auth: Auth;
+};
 
 type Props = {
     status?: string;
@@ -12,6 +18,7 @@ type Props = {
 };
 
 export default function VerifyEmail({ status, email }: Props) {
+    const { auth } = usePage<PageProps>().props;
     return (
         <>
             <Head title="Verifikasi email" />
@@ -46,6 +53,18 @@ export default function VerifyEmail({ status, email }: Props) {
                     </Button>
                 )}
             </Form>
+
+            {auth.user.role === 'customer' && (
+                <p className="mt-6 text-center text-sm leading-[22px] text-ink-soft">
+                    Salah alamat email?{' '}
+                    <Link
+                        href={customerProfile()}
+                        className="rounded font-semibold text-ink underline underline-offset-2 focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-surface focus-visible:outline-none"
+                    >
+                        Perbaiki alamat email
+                    </Link>
+                </p>
+            )}
 
             <div className="mt-6 border-t border-hairline pt-5">
                 <Form {...logout.form()}>

@@ -1,125 +1,176 @@
-import { Link, router } from '@inertiajs/react';
-import type { ReactNode } from 'react';
+import { router } from '@inertiajs/react';
 import {
     Bar,
     BarChart,
     CartesianGrid,
-    Cell,
     ResponsiveContainer,
     Tooltip,
     XAxis,
     YAxis,
 } from 'recharts';
-import { index as kostIndex } from '@/routes/owner/kosts';
-import { ChartCard } from './chart-card';
+import { ChartCard } from '@/components/charts/chart-card';
+import {
+    ChartFocusTooltip,
+    useChartFocus,
+} from '@/components/charts/chart-focus';
+import { ChartSummary } from '@/components/charts/chart-summary';
+import {
+    chartAxisTick,
+    chartCanvasClass,
+    chartMargin,
+    chartTooltipProps,
+} from '@/components/charts/chart-theme';
+import { index as adminKostIndex } from '@/routes/admin/kosts';
 
 export type StatusCount = {
     status: string;
     count: number;
 };
 
-const labels: Record<string, string> = {
-    menunggu_verifikasi: 'Menunggu verifikasi',
-    disetujui: 'Disetujui',
-    ditolak: 'Ditolak',
-    ditangguhkan: 'Ditangguhkan',
-    nonaktif: 'Nonaktif',
+export type KostStatusCount = StatusCount;
+
+type ChartRow = StatusCount & {
+    label: string;
+    color: string;
 };
 
-const colors: Record<string, string> = {
-    menunggu_verifikasi: 'var(--status-pending)',
-    disetujui: 'var(--status-approved)',
-    ditolak: 'var(--status-rejected)',
-    ditangguhkan: 'var(--status-rejected)',
-    nonaktif: 'var(--status-inactive)',
+const defaultTitle = 'Kost per status verifikasi';
+const defaultDescription =
+    'Jumlah kost untuk setiap status verifikasi. Pilih batang untuk membuka daftar kost yang tersaring.';
+const defaultSummaryLabel = 'Ringkasan kost per status verifikasi';
+
+const statusMeta: Record<string, { label: string; color: string }> = {
+    menunggu_verifikasi: {
+        label: 'Menunggu Verifikasi',
+        color: 'var(--status-pending)',
+    },
+    disetujui: { label: 'Disetujui', color: 'var(--status-approved)' },
+    ditolak: { label: 'Ditolak', color: 'var(--status-rejected)' },
+    ditangguhkan: { label: 'Ditangguhkan', color: 'var(--status-rejected)' },
+    nonaktif: { label: 'Nonaktif', color: 'var(--status-inactive)' },
 };
 
-export function StatusBarChart({ data }: { data: StatusCount[] }) {
+type StatusBarChartProps = {
+    counts: StatusCount[];
+    title?: string;
+    description?: string;
+    summaryLabel?: string;
+    barName?: string;
+    hrefFor?: (status: string) => string;
+};
+
+export function StatusBarChart({
+    counts,
+    title = defaultTitle,
+    description = defaultDescription,
+    summaryLabel = defaultSummaryLabel,
+    barName = 'Kost',
+    hrefFor = (status) => adminKostIndex.url({ query: { status } }),
+}: StatusBarChartProps) {
+    const { focus, barProps } = useChartFocus();
+    const data: ChartRow[] = counts.map((row) => ({
+        ...row,
+        label: statusMeta[row.status]?.label ?? row.status,
+        color: statusMeta[row.status]?.color ?? 'var(--status-inactive)',
+    }));
+
     return (
-        <ChartCard
-            title="Kost per status"
-            description="Jumlah kost milik Anda untuk setiap status verifikasi. Pilih batang untuk melihat daftar kost dengan status tersebut."
-        >
-            <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-                <BarChart
-                    data={data}
-                    layout="vertical"
-                    margin={{ top: 4, right: 12, bottom: 4, left: 4 }}
-                    accessibilityLayer
-                    aria-label="Grafik jumlah kost per status verifikasi"
-                >
-                    <CartesianGrid
-                        horizontal={false}
-                        stroke="var(--brand-hairline)"
-                    />
-                    <XAxis
-                        type="number"
-                        allowDecimals={false}
-                        tick={{ fill: 'var(--brand-ink-soft)', fontSize: 12 }}
-                        axisLine={false}
-                        tickLine={false}
-                    />
-                    <YAxis
-                        type="category"
-                        dataKey="status"
-                        width={126}
-                        tickFormatter={(status: string) => labels[status]}
-                        tick={{ fill: 'var(--brand-ink)', fontSize: 12 }}
-                        axisLine={false}
-                        tickLine={false}
-                    />
-                    <Tooltip
-                        cursor={{ fill: 'var(--brand-ember-wash)' }}
-                        formatter={(value) => [value, 'Jumlah kost']}
-                        labelFormatter={(status: ReactNode) =>
-                            typeof status === 'string'
-                                ? (labels[status] ?? status)
-                                : ''
-                        }
-                    />
-                    <Bar
-                        dataKey="count"
-                        name="Jumlah kost"
-                        radius={[0, 4, 4, 0]}
-                        minPointSize={4}
-                        isAnimationActive={false}
-                        cursor="pointer"
-                        onClick={(_, index) => {
-                            const status = data[index]?.status;
-
-                            if (status !== undefined) {
-                                router.visit(
-                                    kostIndex.url({ query: { status } }),
-                                );
-                            }
-                        }}
+        <ChartCard title={title} description={description}>
+            <div className={chartCanvasClass} data-chart-canvas>
+                <ResponsiveContainer width="100%" height="100%">
+                    <BarChart
+                        data={data}
+                        layout="vertical"
+                        margin={chartMargin}
+                        title={title}
+                        desc={description}
+                        accessibilityLayer={false}
                     >
-                        {data.map((entry) => (
-                            <Cell
-                                key={entry.status}
-                                fill={colors[entry.status]}
-                                cursor="pointer"
-                            />
-                        ))}
-                    </Bar>
-                </BarChart>
-            </ResponsiveContainer>
-            <nav aria-label="Daftar kost per status" className="sr-only">
-                <ul>
-                    {data.map((entry) => (
-                        <li key={entry.status}>
-                            <Link
-                                href={kostIndex.url({
-                                    query: { status: entry.status },
-                                })}
-                                className="focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-md focus:bg-surface focus:px-4 focus:py-3 focus:text-ink focus:ring-2 focus:ring-ink"
-                            >
-                                {labels[entry.status]}: {entry.count} kost
-                            </Link>
-                        </li>
-                    ))}
-                </ul>
-            </nav>
+                        <CartesianGrid
+                            horizontal={false}
+                            stroke="var(--brand-hairline)"
+                        />
+                        <XAxis
+                            type="number"
+                            allowDecimals={false}
+                            tick={chartAxisTick}
+                            axisLine={false}
+                            tickLine={false}
+                        />
+                        <YAxis
+                            type="category"
+                            dataKey="label"
+                            width={148}
+                            tick={chartAxisTick}
+                            axisLine={false}
+                            tickLine={false}
+                        />
+                        <Tooltip
+                            {...chartTooltipProps}
+                            active={focus === null ? undefined : false}
+                        />
+                        <Bar
+                            dataKey="count"
+                            name={barName}
+                            minPointSize={2}
+                            shape={(props) => {
+                                const row = props.payload as
+                                    | ChartRow
+                                    | undefined;
+
+                                if (row === undefined) {
+                                    return <g />;
+                                }
+
+                                const href = hrefFor(row.status);
+
+                                return (
+                                    <a
+                                        href={href}
+                                        aria-label={`${row.label}: ${row.count} kost. Buka daftar tersaring.`}
+                                        tabIndex={0}
+                                        {...barProps(
+                                            row.label,
+                                            `${row.count} kost`,
+                                        )}
+                                        onClick={(event) => {
+                                            if (
+                                                event.metaKey ||
+                                                event.ctrlKey ||
+                                                event.shiftKey ||
+                                                event.altKey
+                                            ) {
+                                                return;
+                                            }
+
+                                            event.preventDefault();
+                                            router.get(href);
+                                        }}
+                                        className="cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                                    >
+                                        <rect
+                                            x={props.x}
+                                            y={props.y}
+                                            width={props.width}
+                                            height={props.height}
+                                            rx={4}
+                                            fill={row.color}
+                                        />
+                                    </a>
+                                );
+                            }}
+                        />
+                    </BarChart>
+                </ResponsiveContainer>
+                <ChartFocusTooltip focus={focus} />
+            </div>
+            <ChartSummary
+                label={summaryLabel}
+                items={data.map((row) => ({
+                    label: row.label,
+                    value: row.count,
+                }))}
+            />
         </ChartCard>
     );
 }
