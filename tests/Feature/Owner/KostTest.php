@@ -3,6 +3,7 @@
 use App\Actions\StoreImage;
 use App\Models\Facility;
 use App\Models\Kost;
+use App\Models\Notification;
 use App\Models\Photo;
 use App\Models\Role;
 use App\Models\Rule;
@@ -173,6 +174,9 @@ test('customers, admins, and inactive owners are forbidden', function () {
 test('a complete submission is stored as waiting for verification', function () {
     $owner = makeKostOwner();
     $other = makeKostOwner();
+    $admin = makeKostUser('admin');
+    $superAdmin = makeKostUser('super_admin');
+    makeKostUser('admin', ['is_active' => false]);
     $facility = umumFacility();
     $rule = kostRule();
 
@@ -186,6 +190,14 @@ test('a complete submission is stored as waiting for verification', function () 
         ->assertRedirect(route('owner.kosts.index'));
 
     $kost = Kost::query()->sole();
+
+    expect($admin->notifications()->sole()->type)->toBe('pengajuan_kost')
+        ->and($admin->notifications()->sole()->reference_type)->toBe('kost')
+        ->and($admin->notifications()->sole()->reference_id)->toBe($kost->id)
+        ->and($admin->notifications()->sole()->read_at)->toBeNull()
+        ->and($superAdmin->notifications()->sole()->type)->toBe('pengajuan_kost')
+        ->and($owner->notifications()->count())->toBe(0)
+        ->and(Notification::query()->count())->toBe(2);
 
     expect($kost->owner_id)->toBe($owner->id)
         ->and($kost->status)->toBe('menunggu_verifikasi')
@@ -216,6 +228,22 @@ test('a complete submission is stored as waiting for verification', function () 
     foreach ($kost->documents as $document) {
         Storage::disk('local')->assertExists($document->file_path);
     }
+});
+
+test('a new kost has empty deletion request columns', function () {
+    $owner = makeKostOwner();
+    $facility = umumFacility();
+    $rule = kostRule();
+
+    $this->actingAs($owner)
+        ->post(route('owner.kosts.store'), kostPayload($facility, $rule))
+        ->assertSessionHasNoErrors();
+
+    $kost = Kost::query()->sole();
+
+    expect($kost->deletion_requested_at)->toBeNull()
+        ->and($kost->deletion_reason)->toBeNull()
+        ->and($kost->deletion_rejection_reason)->toBeNull();
 });
 
 test('a submission without a description is accepted', function () {
@@ -314,6 +342,33 @@ test('a failed row insert removes every stored file', function () {
     ))->toThrow(RuntimeException::class, 'Penyimpanan gagal.');
 
     expect(Kost::query()->count())->toBe(0)
+        ->and(Storage::disk('public')->allFiles())->toBe([])
+        ->and(Storage::disk('local')->allFiles())->toBe([]);
+});
+
+test('a notification write failure rolls back the submission and removes stored files', function () {
+    $owner = makeKostOwner();
+    makeKostUser('admin');
+    $facility = umumFacility();
+    $rule = kostRule();
+
+    Notification::creating(function (): void {
+        throw new RuntimeException('Notifikasi gagal ditulis.');
+    });
+
+    $this->withoutExceptionHandling();
+
+    try {
+        expect(fn () => $this->actingAs($owner)->post(
+            route('owner.kosts.store'),
+            kostPayload($facility, $rule),
+        ))->toThrow(RuntimeException::class, 'Notifikasi gagal ditulis.');
+    } finally {
+        Notification::flushEventListeners();
+    }
+
+    expect(Kost::query()->count())->toBe(0)
+        ->and(Notification::query()->count())->toBe(0)
         ->and(Storage::disk('public')->allFiles())->toBe([])
         ->and(Storage::disk('local')->allFiles())->toBe([]);
 });

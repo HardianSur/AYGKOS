@@ -4,7 +4,7 @@
 
 ### Requirement: Customer memiliki halaman akun di `/profile`
 
-Halaman `/profile` SHALL menampilkan kartu Profil, kartu Keamanan, dan kartu Hapus akun bagi Customer terverifikasi dalam layout publik dengan navigasi Customer, dan SHALL menolak peran lain.
+Halaman `/profile` SHALL menampilkan kartu Profil bagi setiap Customer, serta kartu Keamanan dan kartu Hapus akun bagi Customer terverifikasi, dalam layout publik dengan navigasi Customer, dan SHALL menolak peran lain.
 
 #### Scenario: Customer membuka halaman akun
 
@@ -21,10 +21,15 @@ Halaman `/profile` SHALL menampilkan kartu Profil, kartu Keamanan, dan kartu Hap
 - **WHEN** pengunjung yang belum masuk membuka `/profile`
 - **THEN** pengguna dialihkan ke halaman masuk
 
-#### Scenario: Customer belum terverifikasi dialihkan
+#### Scenario: Customer belum terverifikasi dapat memperbaiki email
 
 - **WHEN** akun Customer yang emailnya belum terverifikasi membuka `/profile`
-- **THEN** pengguna dialihkan ke halaman verifikasi email
+- **THEN** halaman tetap menampilkan kartu Profil beserta email yang dapat diubah, pemberitahuan email belum terverifikasi, dan tautan kirim ulang verifikasi
+
+#### Scenario: Aksi sensitif Customer belum terverifikasi ditolak
+
+- **WHEN** akun Customer yang emailnya belum terverifikasi mengirim permintaan ubah password atau hapus akun
+- **THEN** pengguna dialihkan ke halaman verifikasi email tanpa mengubah password atau menghapus akun
 
 ### Requirement: Navigasi publik menampilkan tautan Profil untuk Customer
 

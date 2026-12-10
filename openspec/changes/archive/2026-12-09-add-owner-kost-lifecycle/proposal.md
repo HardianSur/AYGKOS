@@ -15,7 +15,7 @@ FR-KOS-03, FR-KOS-04, FR-KOS-05, dan FR-KOS-10 sudah ada di dokumen tetapi belum
 - Mengajukan ulang kost `ditolak` mengembalikannya ke `menunggu_verifikasi` dan membersihkan `status_reason`, `reviewed_by`, serta `reviewed_at`.
 - Menulis notifikasi bagi seluruh Admin aktif saat kost diajukan, diajukan ulang, atau diminta hapus; notifikasi bagi pemilik saat permintaan hapus disetujui atau ditolak.
 - Mengarahkan notifikasi bertipe rujukan `kost` sesuai peran: Admin ke detail verifikasi, Pemilik Kost ke daftar kostnya.
-- Memperbarui `docs/FunctionalRequirment/functional_requirment.md` ke **FR V005** (FR-KOS-03, FR-KOS-04, FR-KOS-05, FR-KOS-10, FR-NTF-02) dan `docs/ERD/erd.md` ke **ERD V010** (tiga kolom baru pada `kosts` serta nilai `notifications.type`). Nilai `notifications.type` pada ERD sekaligus dikoreksi karena kode sudah memakai `kost_disetujui` dan `kost_ditolak`, bukan `hasil_verifikasi_kost`.
+- Memperbarui `docs/FunctionalRequirment/functional_requirment.md` ke **FR V007** (FR-KOS-03, FR-KOS-04, FR-KOS-05, FR-KOS-10, FR-NTF-02) dan `docs/ERD/erd.md` ke **ERD V011** (tiga kolom baru pada `kosts` serta nilai `notifications.type`). Nilai `notifications.type` pada ERD sekaligus dikoreksi karena kode sudah memakai `kost_disetujui` dan `kost_ditolak`, bukan `hasil_verifikasi_kost`.
 - **BREAKING**: penghapusan kost berubah dari hapus lunak menjadi hapus permanen. Baris `kosts`, `room_types`, `photos`, `kost_documents`, dan pivot ikut hilang; aduan yang merujuk kost tetap aman karena `complaints.kost_id` memakai `nullOnDelete`.
 
 Di luar scope: pencabutan penangguhan kost oleh Admin, tautan otomatis aduan ke penangguhan kost, penyuntingan alamat/kota/koordinat, riwayat audit penghapusan, dan perubahan tipe kamar.
@@ -45,5 +45,5 @@ Di luar scope: pencabutan penangguhan kost oleh Admin, tautan otomatis aduan ke 
 - `app/Http/Controllers/NotificationController.php`: pengarahan `kost` sadar peran. File ini juga disentuh `add-complaint-management`, sehingga kedua change tidak boleh di-merge bersamaan tanpa menyelesaikan konflik.
 - `resources/js/pages/owner/kosts/{edit,index}.tsx`, `resources/js/pages/admin/kosts/{index,show}.tsx`.
 - `tests/Feature/Owner/`, `tests/Feature/Admin/`, `tests/Feature/Notification/`.
-- `docs/FunctionalRequirment/functional_requirment.md` (FR V005), `docs/ERD/erd.md` (ERD V010), `logs/` kedua dokumen, dan `release.md` kedua dokumen.
+- `docs/FunctionalRequirment/functional_requirment.md` (FR V007), `docs/ERD/erd.md` (ERD V011), `logs/` kedua dokumen, dan `release.md` kedua dokumen.
 - `docs/ROADMAP.md`: M2.2 menjadi selesai setelah gate hijau.

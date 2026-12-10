@@ -8,6 +8,7 @@ export type KostRow = {
     name: string;
     owner_name: string;
     status: string;
+    deletion_requested: boolean;
     submitted_at: string | null;
 };
 
@@ -74,7 +75,14 @@ export function IndexTable({ kosts }: { kosts: Paginated<KostRow> }) {
                                     {kost.owner_name}
                                 </td>
                                 <td className="px-4 py-3">
-                                    <StatusBadge status={kost.status} />
+                                    <div className="grid justify-items-start gap-1">
+                                        <StatusBadge status={kost.status} />
+                                        {kost.deletion_requested && (
+                                            <span className="text-xs leading-4 font-medium text-status-rejected">
+                                                Permintaan hapus menunggu
+                                            </span>
+                                        )}
+                                    </div>
                                 </td>
                                 <td className="px-4 py-3 text-ink-soft tabular-nums">
                                     {kost.submitted_at ?? '-'}

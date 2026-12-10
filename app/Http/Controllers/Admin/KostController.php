@@ -46,6 +46,7 @@ class KostController extends Controller
             : null;
         $dari = $this->parseDate($request->input('dari'));
         $sampai = $this->parseDate($request->input('sampai'));
+        $deletionRequested = $request->input('permintaan_hapus') === '1';
 
         $query = Kost::query()->with('owner:id,name');
 
@@ -61,6 +62,10 @@ class KostController extends Controller
             $query->whereDate('created_at', '<=', $sampai);
         }
 
+        if ($deletionRequested) {
+            $query->whereNotNull('deletion_requested_at');
+        }
+
         $kosts = $query
             ->latest()
             ->paginate(10)
@@ -73,6 +78,7 @@ class KostController extends Controller
                 'status' => $status,
                 'dari' => $dari?->toDateString(),
                 'sampai' => $sampai?->toDateString(),
+                'permintaan_hapus' => $deletionRequested ? '1' : null,
             ],
         ]);
     }
@@ -160,6 +166,10 @@ class KostController extends Controller
                 'description' => $kost->description,
                 'status' => $kost->status,
                 'status_reason' => $kost->status_reason,
+                'deletion_requested_at' => $kost->deletion_requested_at?->format('Y-m-d H:i'),
+                'deletion_request_id' => $kost->deletion_request_id,
+                'deletion_reason' => $kost->deletion_reason,
+                'deletion_rejection_reason' => $kost->deletion_rejection_reason,
                 'submitted_at' => $kost->created_at?->format('Y-m-d H:i'),
                 'latitude' => $kost->latitude !== '' ? (float) $kost->latitude : null,
                 'longitude' => $kost->longitude !== '' ? (float) $kost->longitude : null,
@@ -188,6 +198,7 @@ class KostController extends Controller
             'name' => $kost->name,
             'owner_name' => $kost->owner->name,
             'status' => $kost->status,
+            'deletion_requested' => $kost->deletion_requested_at !== null,
             'submitted_at' => $kost->created_at?->format('Y-m-d H:i'),
         ];
     }

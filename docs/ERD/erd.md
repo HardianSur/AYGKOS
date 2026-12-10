@@ -1,8 +1,8 @@
 # ERD AYGKOS
 
-## Versi V010
+## Versi V011
 
-Dibuat: 06-12-2026:14:16 WIB
+Dibuat: 09-12-2026:17:40 WIB
 Dipensiunkan: -
 
 ## Daftar Entitas
@@ -89,6 +89,9 @@ Dipensiunkan: -
 | status | varchar(30) | | Tidak | Default menunggu_verifikasi |
 | status_reason | text | | Ya | Alasan penolakan atau penangguhan |
 | reviewed_at | timestamp | | Ya | |
+| deletion_requested_at | timestamp | | Ya | Waktu permintaan hapus menunggu keputusan Admin |
+| deletion_reason | text | | Ya | Alasan opsional dari Pemilik Kost saat mengajukan hapus |
+| deletion_rejection_reason | text | | Ya | Alasan Admin menolak permintaan hapus terakhir |
 | created_at | timestamp | | Tidak | |
 | updated_at | timestamp | | Tidak | |
 | deleted_at | timestamp | | Ya | Penghapusan lunak |
@@ -292,7 +295,7 @@ Dipensiunkan: -
 | specifications.input_type | boolean, number, text |
 | complaints.category | laporan_kost, laporan_pengguna, kendala_sistem, lainnya |
 | complaints.status | baru, diproses, selesai |
-| notifications.type | hasil_verifikasi_kost, kost_ditangguhkan, aduan_diperbarui |
+| notifications.type | kost_disetujui, kost_ditolak, kost_ditangguhkan, pengajuan_kost, permintaan_hapus_kost, kost_dihapus, permintaan_hapus_ditolak, aduan_diperbarui |
 
 ## Constraint, Indeks, dan Catatan
 

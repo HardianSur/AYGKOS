@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\ComplaintController as AdminComplaintController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\FacilityController;
 use App\Http\Controllers\Admin\KostController as AdminKostController;
+use App\Http\Controllers\Admin\KostDeletionController;
 use App\Http\Controllers\Admin\KostReviewController;
 use App\Http\Controllers\Admin\RuleController;
 use App\Http\Controllers\Admin\UserController;
@@ -59,13 +60,23 @@ Route::middleware(['auth', 'verified', 'role:customer'])
         Route::delete('favorites/{favorite}', [FavoriteController::class, 'destroy'])->name('favorites.destroy');
     });
 
-Route::middleware(['auth', 'verified', 'role:customer'])
+// Profil tetap terbuka untuk Customer yang belum terverifikasi agar email
+// yang salah ketik masih bisa diperbaiki. Aksi sensitif tetap butuh verifikasi.
+Route::middleware(['auth', 'role:customer'])
     ->prefix('profile')
     ->name('customer.profile.')
     ->group(function () {
         Route::get('/', [CustomerProfileController::class, 'edit'])->name('edit');
         Route::patch('/', [CustomerProfileController::class, 'update'])->name('update');
-        Route::put('password', [CustomerProfileController::class, 'updatePassword'])->name('password.update');
+    });
+
+Route::middleware(['auth', 'verified', 'role:customer'])
+    ->prefix('profile')
+    ->name('customer.profile.')
+    ->group(function () {
+        Route::put('password', [CustomerProfileController::class, 'updatePassword'])
+            ->middleware('throttle:6,1')
+            ->name('password.update');
         Route::delete('/', [CustomerProfileController::class, 'destroy'])->name('destroy');
     });
 
@@ -97,6 +108,8 @@ Route::middleware(['auth', 'verified', 'role:admin,super_admin'])
         Route::post('kosts/{kost}/approve', [KostReviewController::class, 'approve'])->name('kosts.approve');
         Route::post('kosts/{kost}/reject', [KostReviewController::class, 'reject'])->name('kosts.reject');
         Route::post('kosts/{kost}/suspend', [KostReviewController::class, 'suspend'])->name('kosts.suspend');
+        Route::post('kosts/{kost}/deletion/approve', [KostDeletionController::class, 'approve'])->name('kosts.deletion.approve');
+        Route::post('kosts/{kost}/deletion/reject', [KostDeletionController::class, 'reject'])->name('kosts.deletion.reject');
 
         Route::get('facilities', [FacilityController::class, 'index'])->name('facilities.index');
         Route::post('facilities', [FacilityController::class, 'store'])->name('facilities.store');
@@ -118,6 +131,13 @@ Route::middleware(['auth', 'verified', 'role:pemilik_kost'])
         Route::get('kosts', [KostController::class, 'index'])->name('kosts.index');
         Route::get('kosts/create', [KostController::class, 'create'])->name('kosts.create');
         Route::post('kosts', [KostController::class, 'store'])->name('kosts.store');
+        Route::get('kosts/{kost}/edit', [KostController::class, 'edit'])->name('kosts.edit');
+        Route::put('kosts/{kost}', [KostController::class, 'update'])->name('kosts.update');
+        Route::delete('kosts/{kost}', [KostController::class, 'destroy'])->name('kosts.destroy');
+        Route::patch('kosts/{kost}/status', [KostController::class, 'changeStatus'])->name('kosts.status');
+        Route::post('kosts/{kost}/resubmit', [KostController::class, 'resubmit'])->name('kosts.resubmit');
+        Route::post('kosts/{kost}/deletion-request', [KostController::class, 'requestDeletion'])->name('kosts.deletion.request');
+        Route::delete('kosts/{kost}/deletion-request', [KostController::class, 'cancelDeletion'])->name('kosts.deletion.cancel');
 
         Route::get('kosts/{kost}/types', [RoomTypeController::class, 'index'])->name('kosts.types.index');
         Route::get('kosts/{kost}/types/create', [RoomTypeController::class, 'create'])->name('kosts.types.create');

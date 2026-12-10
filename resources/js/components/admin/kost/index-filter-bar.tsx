@@ -1,6 +1,7 @@
 import { router } from '@inertiajs/react';
 import { type FormEvent, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { index } from '@/routes/admin/kosts';
@@ -9,6 +10,7 @@ export type KostFilters = {
     status: string | null;
     dari: string | null;
     sampai: string | null;
+    permintaan_hapus: string | null;
 };
 
 const statusOptions = [
@@ -28,6 +30,7 @@ export function IndexFilterBar({ filters }: { filters: KostFilters }) {
         status: filters.status ?? '',
         dari: filters.dari ?? '',
         sampai: filters.sampai ?? '',
+        permintaan_hapus: filters.permintaan_hapus ?? '',
     });
 
     function submit(event: FormEvent<HTMLFormElement>): void {
@@ -47,6 +50,10 @@ export function IndexFilterBar({ filters }: { filters: KostFilters }) {
             query.sampai = values.sampai;
         }
 
+        if (values.permintaan_hapus === '1') {
+            query.permintaan_hapus = '1';
+        }
+
         router.get(index.url(), query, {
             preserveState: true,
             replace: true,
@@ -54,7 +61,7 @@ export function IndexFilterBar({ filters }: { filters: KostFilters }) {
     }
 
     function reset(): void {
-        setValues({ status: '', dari: '', sampai: '' });
+        setValues({ status: '', dari: '', sampai: '', permintaan_hapus: '' });
         router.get(index.url(), {}, { preserveState: true, replace: true });
     }
 
@@ -122,7 +129,26 @@ export function IndexFilterBar({ filters }: { filters: KostFilters }) {
                 />
             </div>
 
-            <div className="flex flex-col gap-2 sm:flex-row lg:justify-end">
+            <div className="flex min-h-11 items-center gap-3">
+                <Checkbox
+                    id="filter-deletion-request"
+                    checked={values.permintaan_hapus === '1'}
+                    onCheckedChange={(checked) =>
+                        setValues((current) => ({
+                            ...current,
+                            permintaan_hapus: checked === true ? '1' : '',
+                        }))
+                    }
+                />
+                <Label
+                    htmlFor="filter-deletion-request"
+                    className="cursor-pointer text-sm leading-[22px] text-ink"
+                >
+                    Permintaan hapus menunggu
+                </Label>
+            </div>
+
+            <div className="flex flex-col gap-2 sm:col-span-2 sm:flex-row sm:justify-end lg:col-span-4">
                 <Button
                     type="submit"
                     className="h-10 cursor-pointer rounded-lg bg-ember font-medium text-ink shadow-none hover:bg-ember/90 focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-canvas dark:text-canvas"

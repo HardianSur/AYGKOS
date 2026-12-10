@@ -19,11 +19,11 @@
 - [x] 2.5 Beri label "saat ini" pada KPI kamar tersedia ketika filter aktif, dan teks bantuan yang menyebutkan angka dihitung dari tanggal pengajuan/pembuatan; verifikasi label muncul dan hilang sesuai filter.
 - [x] 2.6 Verifikasi aksesibilitas dan responsif: chart dapat difokuskan dan dioperasikan dengan Tab dan panah, KPI terbaca tanpa grafik, input tanggal berlabel, dan tata letak tidak overflow di ponsel.
 
-## 3. Dokumen Functional Requirement V007
+## 3. Dokumen Functional Requirement V008
 
-- [x] 3.1 Salin `docs/FunctionalRequirment/functional_requirment.md` versi sekarang (V006) ke `docs/FunctionalRequirment/logs/V006-functional_requirment.md` sebagai berkas beku.
-- [x] 3.2 Perluas `FR-DSH-02` di `docs/FunctionalRequirment/functional_requirment.md` sesuai teks di proposal, lalu tandai versi dokumen menjadi V007; pastikan `FR-ADM-REP-01` dan `FR-ADM-REP-02` tetap tanpa perubahan teks karena sudah mencakup isi laporan.
-- [x] 3.3 Tambah baris V007 pada `docs/FunctionalRequirment/release.md` dengan waktu `dd-mm-yyyy:HH:MM WIB`, ringkasan, dan rujukan change ini; verifikasi tidak ada nomor versi lain yang terlewat.
+- [x] 3.1 Salin `docs/FunctionalRequirment/functional_requirment.md` versi sekarang (V007) ke `docs/FunctionalRequirment/logs/V007-functional_requirment.md` sebagai berkas beku.
+- [x] 3.2 Perluas `FR-DSH-02` di `docs/FunctionalRequirment/functional_requirment.md` sesuai teks di proposal, lalu tandai versi dokumen menjadi V008; pastikan `FR-ADM-REP-01` dan `FR-ADM-REP-02` tetap tanpa perubahan teks karena sudah mencakup isi laporan.
+- [x] 3.3 Tambah baris V008 pada `docs/FunctionalRequirment/release.md` dengan waktu `dd-mm-yyyy:HH:MM WIB`, ringkasan, dan rujukan change ini; verifikasi tidak ada nomor versi lain yang terlewat.
 
 ## 4. Pemeriksaan integrasi
 

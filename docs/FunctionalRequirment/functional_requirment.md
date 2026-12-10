@@ -1,8 +1,8 @@
 # Functional Requirement AYGKOS
 
-## Versi V007
+## Versi V008
 
-Dibuat: 08-12-2026:17:49 WIB
+Dibuat: 10-12-2026:00:12 WIB
 Dipensiunkan: -
 
 | Kode | Aktor | Fitur | Requirement | Prioritas |
@@ -28,14 +28,14 @@ Dipensiunkan: -
 | FR-DSH-02 | Admin, Super Admin | Dashboard Admin | Sistem harus menampilkan pada dashboard Admin jumlah kost menunggu verifikasi, jumlah aduan baru, dan jumlah kamar tersedia sebagai penjumlahan `available_rooms` tipe kamar aktif pada kost yang belum dihapus, serta ringkasan kost per status verifikasi, aduan per status dan kategori, dan pengguna per peran yang dibaca dari tabel peran, seluruhnya dari data seluruh pengguna. Ringkasan dapat disaring berdasarkan rentang tanggal pengajuan atau pembuatan, sedangkan kamar tersedia tetap menggambarkan keadaan saat halaman dimuat. | Sedang |
 | FR-KOS-01 | Pemilik Kost | Pengajuan Kost | Sistem harus memungkinkan Pemilik Kost menambahkan kost dengan data nama, alamat lengkap, kota, titik lokasi (latitude dan longitude), tipe kost (Putra, Putri, atau Campur), deskripsi, fasilitas umum, peraturan kost dari master, minimal satu foto, dan dokumen izin berupa NIB serta surat pernyataan pemilik bangunan sebagai dokumen wajib, dengan surat keterangan domisili usaha, izin lingkungan RT/RW, dan izin kelurahan/kecamatan sebagai dokumen opsional. | Tinggi |
 | FR-KOS-02 | Pemilik Kost | Pengajuan Kost | Sistem harus menetapkan kost baru berstatus Menunggu Verifikasi dan tidak menampilkannya kepada publik hingga disetujui Admin. | Tinggi |
-| FR-KOS-03 | Pemilik Kost | Pengelolaan Kost | Sistem harus memungkinkan Pemilik Kost mengubah informasi kost, dan perubahan berlaku segera setelah disimpan. | Tinggi |
-| FR-KOS-04 | Pemilik Kost | Pengelolaan Kost | Sistem harus memungkinkan Pemilik Kost menonaktifkan dan mengaktifkan kembali kost miliknya. Kost nonaktif tidak ditampilkan kepada publik. | Sedang |
-| FR-KOS-05 | Pemilik Kost | Pengelolaan Kost | Sistem harus memungkinkan Pemilik Kost menghapus kost miliknya beserta seluruh tipe kamar dan dokumennya. | Rendah |
+| FR-KOS-03 | Pemilik Kost | Pengelolaan Kost | Sistem harus memungkinkan Pemilik Kost mengubah nama, tipe, deskripsi, fasilitas umum, peraturan kost, dan foto kost. Alamat, kota, lintang, dan bujur tidak dapat diubah melalui fitur ini. Kost harus tetap memiliki minimal satu foto utama. Dokumen izin hanya dapat diganti saat status kost Ditolak; dokumen yang dikirim pada status lain diabaikan. Perubahan segera berlaku tanpa mengubah status verifikasi. | Tinggi |
+| FR-KOS-04 | Pemilik Kost | Pengelolaan Kost | Sistem harus memungkinkan Pemilik Kost mengubah status kost Disetujui menjadi Nonaktif dan Nonaktif menjadi Disetujui. Kost Menunggu Verifikasi, Ditolak, dan Ditangguhkan tidak dapat dinonaktifkan atau diaktifkan oleh Pemilik Kost. Kost nonaktif tidak ditampilkan kepada publik. | Sedang |
+| FR-KOS-05 | Pemilik Kost, Admin, Super Admin | Pengelolaan Kost | Sistem harus memungkinkan Pemilik Kost menghapus langsung kost Menunggu Verifikasi, Ditolak, atau Nonaktif beserta seluruh data turunan dan berkasnya. Kost Disetujui atau Ditangguhkan hanya dapat dihapus setelah Pemilik Kost mengajukan permintaan dan Admin atau Super Admin menyetujuinya. Pemilik Kost dapat membatalkan permintaan yang menunggu; selama menunggu kost tidak dapat diubah, dinonaktifkan, diaktifkan, diajukan ulang, atau dimintakan hapus kembali. Admin atau Super Admin dapat menolak permintaan dengan alasan. | Tinggi |
 | FR-KOS-06 | Pemilik Kost | Pengelolaan Tipe Kamar | Sistem harus memungkinkan Pemilik Kost menambahkan tipe kamar pada kost dengan data nama tipe, harga sewa per bulan, jumlah kamar, jumlah kamar tersedia, dan catatan; tipe kamar baru berstatus Nonaktif. | Tinggi |
 | FR-KOS-07 | Pemilik Kost | Pengelolaan Tipe Kamar | Sistem harus memungkinkan Pemilik Kost mengubah data tipe kamar serta mengaktifkan atau menonaktifkannya. | Tinggi |
 | FR-KOS-08 | Pemilik Kost | Pengelolaan Tipe Kamar | Sistem harus memungkinkan Pemilik Kost menghapus tipe kamar. | Rendah |
 | FR-KOS-09 | Pemilik Kost | Status Verifikasi Kost | Sistem harus menampilkan daftar kost milik Pemilik beserta status verifikasi dan alasan penolakan atau penangguhan apabila ada. | Tinggi |
-| FR-KOS-10 | Pemilik Kost | Pengajuan Kost | Sistem harus memungkinkan Pemilik Kost memperbaiki dan mengajukan ulang kost yang ditolak. | Sedang |
+| FR-KOS-10 | Pemilik Kost | Pengajuan Kost | Sistem harus memungkinkan Pemilik Kost memperbaiki dan mengajukan ulang kost yang ditolak. Pengajuan ulang mengembalikan status ke Menunggu Verifikasi dan mengosongkan alasan penolakan, Admin peninjau, serta waktu peninjauan sebelumnya. | Sedang |
 | FR-SRC-01 | Guest, Customer | Pencarian Kost | Sistem harus mengizinkan penelusuran daftar kost dan pencarian tanpa login. | Tinggi |
 | FR-SRC-02 | Guest, Customer | Pencarian Kost | Sistem harus memungkinkan pengguna memasukkan lokasi atau tempat sebagai dasar pencarian, mengonversinya menjadi koordinat, dan menampilkan kost yang berada dalam radius maksimum yang dipilih (1/2/3/5/10 km, bawaan 1 km) dari lokasi tersebut, serta menandai lokasi pencarian pada peta dengan penanda berbeda dari penanda kost. | Tinggi |
 | FR-SRC-03 | Guest, Customer | Filter Kost | Sistem harus memungkinkan filter berdasarkan rentang harga, tipe kost, dan ketersediaan kamar, yaitu keberadaan tipe kamar aktif dengan kamar tersedia lebih dari nol. | Tinggi |
@@ -73,4 +73,4 @@ Dipensiunkan: -
 | FR-ADM-MST-02 | Admin | Master Peraturan | Sistem harus memungkinkan Admin menambah, mengubah, dan menghapus master peraturan beserta ruang lingkup (Kost atau Kamar) dan ikon dari daftar ikon aplikasi, serta menolak penghapusan peraturan yang masih dipakai kost atau tipe kamar. | Sedang |
 | FR-ADM-MST-03 | Admin | Master Spesifikasi | Sistem harus memungkinkan Admin menambah, mengubah, dan menghapus master spesifikasi beserta jenis masukan (boolean, number, atau text) dan satuan, serta menolak penghapusan spesifikasi yang masih dipakai tipe kamar. | Sedang |
 | FR-NTF-01 | Customer, Pemilik Kost, Admin | Notifikasi | Sistem harus menampilkan daftar notifikasi in-app dengan penanda belum dibaca. | Rendah |
-| FR-NTF-02 | Customer, Pemilik Kost | Notifikasi | Sistem harus membuat notifikasi in-app bagi Pemilik Kost ketika kostnya disetujui, ditolak, atau ditangguhkan, dan bagi pengadu ketika aduannya ditanggapi atau berubah status. | Rendah |
+| FR-NTF-02 | Customer, Pemilik Kost, Admin, Super Admin | Notifikasi | Sistem harus membuat notifikasi in-app bagi Pemilik Kost ketika kostnya disetujui, ditolak, atau ditangguhkan; bagi Admin dan Super Admin aktif ketika kost diajukan atau permintaan hapus dikirim; bagi Pemilik Kost ketika permintaan hapus disetujui atau ditolak; serta bagi pengadu ketika aduannya ditanggapi atau berubah status. | Rendah |
