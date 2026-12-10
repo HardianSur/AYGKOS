@@ -76,9 +76,9 @@ Dashboard SHALL menampilkan jumlah kamar tersedia sebagai penjumlahan `available
 - **WHEN** sebuah kost yang memiliki tipe kamar aktif dihapus
 - **THEN** tipe kamar kost itu tidak lagi menambah angka kamar tersedia
 
-#### Scenario: Angka tetap saat filter periode aktif
+#### Scenario: Angka tetap saat chart disaring
 
-- **WHEN** Admin menerapkan rentang periode satu bulan lalu
+- **WHEN** Admin menerapkan rentang periode satu bulan lalu pada salah satu chart
 - **THEN** angka kamar tersedia tidak berubah dan ditampilkan sebagai keadaan saat ini
 
 ### Requirement: Dashboard menampilkan jumlah pengguna per peran
@@ -95,39 +95,76 @@ Dashboard SHALL menampilkan jumlah akun untuk setiap peran yang ada pada tabel `
 - **WHEN** peran `super_admin` ada tetapi belum memiliki akun
 - **THEN** peran itu tampil dengan angka nol, bukan hilang
 
-#### Scenario: Filter periode membatasi kohort pengguna
+#### Scenario: Filter periode pengguna membatasi kohort pengguna
 
-- **WHEN** Admin menerapkan rentang periode dan dua akun dibuat di luar rentang tersebut
+- **WHEN** Admin menerapkan rentang periode pada chart pengguna dan dua akun dibuat di luar rentang tersebut
 - **THEN** kedua akun itu tidak ikut dihitung pada chart pengguna
 
-### Requirement: Dashboard Admin dapat disaring menurut periode
+### Requirement: Setiap chart dashboard Admin punya periode sendiri
 
-Dashboard SHALL menerima parameter `dari` dan `sampai` berformat `YYYY-MM-DD`. Bila salah satunya valid, kost, aduan, dan pengguna SHALL dihitung hanya dari baris yang `created_at`-nya berada di dalam rentang inklusif tersebut, dikelompokkan menurut nilai kolomnya saat ini. Nilai yang tidak valid SHALL diabaikan tanpa menampilkan galat, dan dashboard tanpa parameter SHALL menghitung seluruh data.
+Setiap chart SHALL memiliki penyaring `{prefix}_dari` dan `{prefix}_sampai` berformat `YYYY-MM-DD`, dengan prefix `kost` untuk chart kost, `aduan` untuk chart aduan per status, `kategori` untuk chart aduan per kategori, dan `pengguna` untuk chart pengguna per peran. Bila salah satu batas valid, hanya chart tersebut yang SHALL dihitung dari baris yang `created_at`-nya berada di dalam rentang inklusif itu, dikelompokkan menurut nilai kolomnya saat ini. Chart lain SHALL tetap dihitung dari seluruh data, dan dashboard SHALL NOT memiliki penyaring periode global. Nilai yang tidak valid atau rentang terbalik SHALL diabaikan pada chart bersangkutan tanpa menampilkan galat, dan chart tanpa parameter SHALL menghitung seluruh data.
+
+Penyaring SHALL berupa satu tombol di kanan atas kepala kartu chart yang menampilkan rentang aktif atau "Semua". Membukanya SHALL menampilkan daftar rentang cepat dan kalender untuk rentang khusus. Terapkan SHALL menulis query hanya untuk chart itu, Batal SHALL menutup panel tanpa mengubah query, dan pilihan "Semua" SHALL menghapus kedua parameter chart itu. Di layar sempit panel SHALL tampil sebagai dialog yang seluruh isinya berada di dalam viewport.
 
 #### Scenario: Kost dihitung menurut tanggal pengajuan
 
-- **WHEN** Admin menerapkan rentang 1–30 November dan sebuah kost diajukan 5 November
+- **WHEN** Admin menerapkan rentang 1–30 November pada chart kost dan sebuah kost diajukan 5 November
 - **THEN** kost itu ikut dihitung pada kelompok statusnya saat ini
 
 #### Scenario: Kost di luar rentang tidak dihitung
 
-- **WHEN** Admin menerapkan rentang 1–30 November dan sebuah kost diajukan 2 Desember
+- **WHEN** Admin menerapkan rentang 1–30 November pada chart kost dan sebuah kost diajukan 2 Desember
 - **THEN** kost itu tidak ikut dihitung pada kelompok mana pun
+
+#### Scenario: Chart lain tidak terpengaruh
+
+- **WHEN** Admin menerapkan rentang pada chart kost
+- **THEN** chart aduan, chart kategori, dan chart pengguna tetap dihitung dari seluruh data
+
+#### Scenario: Chart aduan per status dan per kategori berdiri sendiri
+
+- **WHEN** Admin menerapkan rentang berbeda pada chart aduan per status dan chart aduan per kategori
+- **THEN** masing-masing chart hanya memakai rentangnya sendiri
 
 #### Scenario: Tanggal tidak valid diabaikan
 
-- **WHEN** Admin mengirim `dari=2026-13-45`
-- **THEN** dashboard tampil tanpa galat dan menghitung seluruh data
+- **WHEN** Admin mengirim `kost_dari=2026-13-45`
+- **THEN** dashboard tampil tanpa galat dan chart kost menghitung seluruh data
 
 #### Scenario: Rentang terbalik diabaikan
 
-- **WHEN** Admin mengirim `dari` lebih akhir daripada `sampai`
-- **THEN** kedua nilai diabaikan dan dashboard menghitung seluruh data
+- **WHEN** Admin mengirim `kost_dari` lebih akhir daripada `kost_sampai`
+- **THEN** kedua nilai diabaikan pada chart kost, sedangkan chart lain tetap memakai rentangnya
 
-#### Scenario: Rentang berlaku pada KPI
+#### Scenario: Rentang kost berlaku pada KPI
 
-- **WHEN** Admin menerapkan rentang yang tidak memuat kost menunggu verifikasi mana pun
+- **WHEN** Admin menerapkan rentang pada chart kost yang tidak memuat kost menunggu verifikasi mana pun
 - **THEN** KPI kost menunggu verifikasi menampilkan nol
+
+#### Scenario: Rentang aduan berlaku pada KPI
+
+- **WHEN** Admin menerapkan rentang pada chart aduan per status yang tidak memuat aduan baru mana pun
+- **THEN** KPI aduan baru menampilkan nol
+
+#### Scenario: Rentang cepat mengisi panel
+
+- **WHEN** Admin membuka penyaring chart kost lalu memilih "Bulan lalu"
+- **THEN** panel menampilkan rentang bulan lalu dan Terapkan menulis `kost_dari` serta `kost_sampai` tanpa mengubah chart lain
+
+#### Scenario: Batal tidak mengubah rentang
+
+- **WHEN** Admin membuka penyaring, memilih rentang lain, lalu menekan Batal
+- **THEN** panel tertutup dan query chart itu tetap seperti sebelumnya
+
+#### Scenario: Semua menghapus rentang
+
+- **WHEN** Admin membuka penyaring chart yang sudah punya rentang lalu memilih "Semua" dan Terapkan
+- **THEN** `{prefix}_dari` dan `{prefix}_sampai` chart itu dihapus dan chart menghitung seluruh data
+
+#### Scenario: Panel ponsel tetap di dalam viewport
+
+- **WHEN** Admin membuka penyaring pada ponsel
+- **THEN** panel tampil sebagai dialog dari bawah, tidak terpotong, dan seluruh kontrolnya dapat dicapai tanpa gulir horizontal
 
 ### Requirement: Data dashboard Admin disajikan sebagai chart interaktif yang aksesibel
 
