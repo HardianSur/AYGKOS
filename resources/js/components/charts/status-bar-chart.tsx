@@ -20,21 +20,24 @@ import {
     chartMargin,
     chartTooltipProps,
 } from '@/components/charts/chart-theme';
-import { index as kostIndex } from '@/routes/admin/kosts';
+import { index as adminKostIndex } from '@/routes/admin/kosts';
 
-export type KostStatusCount = {
+export type StatusCount = {
     status: string;
     count: number;
 };
 
-type ChartRow = KostStatusCount & {
+export type KostStatusCount = StatusCount;
+
+type ChartRow = StatusCount & {
     label: string;
     color: string;
 };
 
-const chartTitle = 'Kost per status verifikasi';
-const chartDescription =
+const defaultTitle = 'Kost per status verifikasi';
+const defaultDescription =
     'Jumlah kost untuk setiap status verifikasi. Pilih batang untuk membuka daftar kost yang tersaring.';
+const defaultSummaryLabel = 'Ringkasan kost per status verifikasi';
 
 const statusMeta: Record<string, { label: string; color: string }> = {
     menunggu_verifikasi: {
@@ -47,7 +50,23 @@ const statusMeta: Record<string, { label: string; color: string }> = {
     nonaktif: { label: 'Nonaktif', color: 'var(--status-inactive)' },
 };
 
-export function StatusBarChart({ counts }: { counts: KostStatusCount[] }) {
+type StatusBarChartProps = {
+    counts: StatusCount[];
+    title?: string;
+    description?: string;
+    summaryLabel?: string;
+    barName?: string;
+    hrefFor?: (status: string) => string;
+};
+
+export function StatusBarChart({
+    counts,
+    title = defaultTitle,
+    description = defaultDescription,
+    summaryLabel = defaultSummaryLabel,
+    barName = 'Kost',
+    hrefFor = (status) => adminKostIndex.url({ query: { status } }),
+}: StatusBarChartProps) {
     const { focus, barProps } = useChartFocus();
     const data: ChartRow[] = counts.map((row) => ({
         ...row,
@@ -56,15 +75,15 @@ export function StatusBarChart({ counts }: { counts: KostStatusCount[] }) {
     }));
 
     return (
-        <ChartCard title={chartTitle} description={chartDescription}>
+        <ChartCard title={title} description={description}>
             <div className={chartCanvasClass} data-chart-canvas>
                 <ResponsiveContainer width="100%" height="100%">
                     <BarChart
                         data={data}
                         layout="vertical"
                         margin={chartMargin}
-                        title={chartTitle}
-                        desc={chartDescription}
+                        title={title}
+                        desc={description}
                         accessibilityLayer={false}
                     >
                         <CartesianGrid
@@ -92,7 +111,7 @@ export function StatusBarChart({ counts }: { counts: KostStatusCount[] }) {
                         />
                         <Bar
                             dataKey="count"
-                            name="Kost"
+                            name={barName}
                             minPointSize={2}
                             shape={(props) => {
                                 const row = props.payload as
@@ -103,9 +122,7 @@ export function StatusBarChart({ counts }: { counts: KostStatusCount[] }) {
                                     return <g />;
                                 }
 
-                                const href = kostIndex.url({
-                                    query: { status: row.status },
-                                });
+                                const href = hrefFor(row.status);
 
                                 return (
                                     <a
@@ -148,7 +165,7 @@ export function StatusBarChart({ counts }: { counts: KostStatusCount[] }) {
                 <ChartFocusTooltip focus={focus} />
             </div>
             <ChartSummary
-                label="Ringkasan kost per status verifikasi"
+                label={summaryLabel}
                 items={data.map((row) => ({
                     label: row.label,
                     value: row.count,

@@ -132,6 +132,85 @@ test('the owner list only shows their own kosts and shows the rejection reason',
         );
 });
 
+test('the owner list filters by a known status without exposing another owners kosts', function () {
+    $owner = makeKostOwner();
+    $other = makeKostOwner();
+
+    $rejected = Kost::create([
+        'owner_id' => $owner->id,
+        'name' => 'Kost Ditolak',
+        'address' => 'Jl. Melati No. 1',
+        'city' => 'Kota Bandung',
+        'latitude' => -6.9,
+        'longitude' => 107.6,
+        'type' => 'putra',
+        'status' => 'ditolak',
+    ]);
+
+    Kost::create([
+        'owner_id' => $owner->id,
+        'name' => 'Kost Disetujui',
+        'address' => 'Jl. Anggrek No. 2',
+        'city' => 'Kota Bandung',
+        'latitude' => -6.8,
+        'longitude' => 107.5,
+        'type' => 'putri',
+        'status' => 'disetujui',
+    ]);
+
+    Kost::create([
+        'owner_id' => $other->id,
+        'name' => 'Kost Pemilik Lain',
+        'address' => 'Jl. Lain No. 3',
+        'city' => 'Kota Bandung',
+        'latitude' => -6.7,
+        'longitude' => 107.4,
+        'type' => 'campur',
+        'status' => 'ditolak',
+    ]);
+
+    $this->actingAs($owner)
+        ->get(route('owner.kosts.index', ['status' => 'ditolak']))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('kosts.data', 1)
+            ->where('kosts.data.0.id', $rejected->id)
+            ->where('kosts.data.0.status', 'ditolak')
+        );
+});
+
+test('the owner list ignores an unknown status filter', function () {
+    $owner = makeKostOwner();
+    $first = Kost::create([
+        'owner_id' => $owner->id,
+        'name' => 'Kost Pertama',
+        'address' => 'Jl. Melati No. 1',
+        'city' => 'Kota Bandung',
+        'latitude' => -6.9,
+        'longitude' => 107.6,
+        'type' => 'putra',
+        'status' => 'ditolak',
+    ]);
+    Kost::create([
+        'owner_id' => $owner->id,
+        'name' => 'Kost Kedua',
+        'address' => 'Jl. Anggrek No. 2',
+        'city' => 'Kota Bandung',
+        'latitude' => -6.8,
+        'longitude' => 107.5,
+        'type' => 'putri',
+        'status' => 'disetujui',
+    ]);
+
+    $this->actingAs($owner)
+        ->get(route('owner.kosts.index', ['status' => 'tidak_valid']))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('kosts.data', 2)
+            ->where('kosts.data.0.id', $first->id)
+        );
+});
+
 test('a verified owner can open the submission form with general facilities and kost rules only', function () {
     $owner = makeKostOwner();
 

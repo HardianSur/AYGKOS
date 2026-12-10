@@ -33,8 +33,15 @@ class KostController extends Controller
     {
         Gate::authorize('viewAny', Kost::class);
 
+        $statuses = ['menunggu_verifikasi', 'disetujui', 'ditolak', 'ditangguhkan', 'nonaktif'];
+        $status = $request->query('status');
+
         $kosts = $request->user()
             ->kosts()
+            ->when(
+                is_string($status) && in_array($status, $statuses, true),
+                fn ($query) => $query->where('status', $status),
+            )
             ->with('photos')
             ->latest()
             ->paginate(12)
