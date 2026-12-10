@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import {
     Bar,
     BarChart,
@@ -11,8 +10,8 @@ import {
 import { ChartCard } from '@/components/charts/chart-card';
 import { ChartEmpty } from '@/components/charts/chart-empty';
 import {
-    ChartFocusCanvas,
-    chartBarProps,
+    ChartFocusTooltip,
+    useChartFocus,
 } from '@/components/charts/chart-focus';
 import { ChartSummary } from '@/components/charts/chart-summary';
 import {
@@ -47,13 +46,8 @@ function roleLabel(role: string): string {
     );
 }
 
-export function RoleBarChart({
-    counts,
-    action,
-}: {
-    counts: UserRoleCount[];
-    action?: ReactNode;
-}) {
+export function RoleBarChart({ counts }: { counts: UserRoleCount[] }) {
+    const { focus, barProps } = useChartFocus();
     const data = counts.map((row) => ({
         ...row,
         label: roleLabel(row.role),
@@ -63,14 +57,13 @@ export function RoleBarChart({
         <ChartCard
             title={chartTitle}
             description={chartDescription}
-            action={action}
             empty={
                 data.length === 0 ? (
                     <ChartEmpty message="Belum ada peran terdaftar." />
                 ) : undefined
             }
         >
-            <ChartFocusCanvas className={chartCanvasClass}>
+            <div className={chartCanvasClass} data-chart-canvas>
                 <ResponsiveContainer width="100%" height="100%">
                     <BarChart
                         data={data}
@@ -99,7 +92,10 @@ export function RoleBarChart({
                             axisLine={false}
                             tickLine={false}
                         />
-                        <Tooltip {...chartTooltipProps} />
+                        <Tooltip
+                            {...chartTooltipProps}
+                            active={focus === null ? undefined : false}
+                        />
                         <Bar
                             dataKey="count"
                             name="Akun"
@@ -118,7 +114,7 @@ export function RoleBarChart({
                                         tabIndex={0}
                                         role="img"
                                         aria-label={`${row.label}: ${row.count} akun`}
-                                        {...chartBarProps(
+                                        {...barProps(
                                             row.label,
                                             `${row.count} akun`,
                                         )}
@@ -138,7 +134,8 @@ export function RoleBarChart({
                         />
                     </BarChart>
                 </ResponsiveContainer>
-            </ChartFocusCanvas>
+                <ChartFocusTooltip focus={focus} />
+            </div>
             <ChartSummary
                 label="Ringkasan pengguna per peran"
                 items={data.map((row) => ({

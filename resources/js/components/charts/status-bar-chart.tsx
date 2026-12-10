@@ -1,5 +1,4 @@
 import { router } from '@inertiajs/react';
-import type { ReactNode } from 'react';
 import {
     Bar,
     BarChart,
@@ -11,8 +10,8 @@ import {
 } from 'recharts';
 import { ChartCard } from '@/components/charts/chart-card';
 import {
-    ChartFocusCanvas,
-    chartBarProps,
+    ChartFocusTooltip,
+    useChartFocus,
 } from '@/components/charts/chart-focus';
 import { ChartSummary } from '@/components/charts/chart-summary';
 import {
@@ -58,7 +57,6 @@ type StatusBarChartProps = {
     summaryLabel?: string;
     barName?: string;
     hrefFor?: (status: string) => string;
-    action?: ReactNode;
 };
 
 export function StatusBarChart({
@@ -68,8 +66,8 @@ export function StatusBarChart({
     summaryLabel = defaultSummaryLabel,
     barName = 'Kost',
     hrefFor = (status) => adminKostIndex.url({ query: { status } }),
-    action,
 }: StatusBarChartProps) {
+    const { focus, barProps } = useChartFocus();
     const data: ChartRow[] = counts.map((row) => ({
         ...row,
         label: statusMeta[row.status]?.label ?? row.status,
@@ -77,8 +75,8 @@ export function StatusBarChart({
     }));
 
     return (
-        <ChartCard title={title} description={description} action={action}>
-            <ChartFocusCanvas className={chartCanvasClass}>
+        <ChartCard title={title} description={description}>
+            <div className={chartCanvasClass} data-chart-canvas>
                 <ResponsiveContainer width="100%" height="100%">
                     <BarChart
                         data={data}
@@ -107,7 +105,10 @@ export function StatusBarChart({
                             axisLine={false}
                             tickLine={false}
                         />
-                        <Tooltip {...chartTooltipProps} />
+                        <Tooltip
+                            {...chartTooltipProps}
+                            active={focus === null ? undefined : false}
+                        />
                         <Bar
                             dataKey="count"
                             name={barName}
@@ -128,7 +129,7 @@ export function StatusBarChart({
                                         href={href}
                                         aria-label={`${row.label}: ${row.count} kost. Buka daftar tersaring.`}
                                         tabIndex={0}
-                                        {...chartBarProps(
+                                        {...barProps(
                                             row.label,
                                             `${row.count} kost`,
                                         )}
@@ -161,7 +162,8 @@ export function StatusBarChart({
                         />
                     </BarChart>
                 </ResponsiveContainer>
-            </ChartFocusCanvas>
+                <ChartFocusTooltip focus={focus} />
+            </div>
             <ChartSummary
                 label={summaryLabel}
                 items={data.map((row) => ({
