@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Actions\Notification\MarkNotificationRead;
 use App\Models\Complaint;
+use App\Models\Kost;
 use App\Models\Notification;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -64,7 +65,17 @@ class NotificationController extends Controller
             $request->string('notification')->toString(),
         );
 
-        if ($notification->reference_type === 'kost') {
+        if ($notification->reference_type === 'kost' && $notification->reference_id !== null) {
+            $user = $request->user();
+
+            if ($user?->isAdmin()) {
+                $kost = Kost::query()->find($notification->reference_id);
+
+                return $kost instanceof Kost
+                    ? to_route('admin.kosts.show', $kost)
+                    : to_route('admin.kosts.index');
+            }
+
             return to_route('owner.kosts.index');
         }
 

@@ -2,6 +2,7 @@
 
 namespace App\Actions\Kost;
 
+use App\Actions\Notification\NotifyAdmins;
 use App\Actions\StoreImage;
 use App\Models\Kost;
 use App\Models\Rule;
@@ -14,7 +15,10 @@ use Throwable;
 
 class SubmitKost
 {
-    public function __construct(private readonly StoreImage $storeImage) {}
+    public function __construct(
+        private readonly StoreImage $storeImage,
+        private readonly NotifyAdmins $notifyAdmins,
+    ) {}
 
     /**
      * Store a new kost submission with its photos, documents, facilities,
@@ -89,6 +93,13 @@ class SubmitKost
                         'file_path' => $path,
                     ]);
                 }
+
+                $this->notifyAdmins->handle(
+                    'pengajuan_kost',
+                    "Kost \"{$kost->name}\" menunggu verifikasi Admin.",
+                    'kost',
+                    (string) $kost->getKey(),
+                );
 
                 return $kost;
             });

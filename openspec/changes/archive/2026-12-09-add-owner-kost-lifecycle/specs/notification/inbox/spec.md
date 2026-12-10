@@ -80,6 +80,11 @@ Membuka satu notifikasi SHALL mengisi `read_at` notifikasi tersebut lalu mengara
 - **WHEN** Pemilik Kost membuka notifikasi yang merujuk sebuah kost
 - **THEN** halaman berpindah ke daftar kost miliknya
 
+#### Scenario: Notifikasi aduan mengarah ke detail aduan
+
+- **WHEN** pengguna membuka notifikasi yang merujuk sebuah aduan miliknya
+- **THEN** halaman berpindah ke detail aduan tersebut
+
 #### Scenario: Notifikasi kost mengarah ke detail verifikasi Admin
 
 - **WHEN** Admin membuka notifikasi yang merujuk sebuah kost
