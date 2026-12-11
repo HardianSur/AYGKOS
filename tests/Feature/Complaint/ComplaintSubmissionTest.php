@@ -148,6 +148,60 @@ test('a non kost category drops the submitted kost_id', function () {
     expect($complaint->kost_id)->toBeNull();
 });
 
+test('a laporan_kost stores the room type that belongs to the kost', function () {
+    $customer = complaintCustomer();
+    $owner = complaintOwner();
+    $kost = complaintKost($owner);
+    $roomType = complaintRoomType($kost);
+
+    $this->actingAs($customer)
+        ->post(route('complaints.store'), complaintPayload([
+            'category' => 'laporan_kost',
+            'kost_id' => $kost->id,
+            'room_type_id' => $roomType->id,
+        ]))
+        ->assertSessionHasNoErrors();
+
+    $complaint = Complaint::firstOrFail();
+
+    expect($complaint->kost_id)->toBe($kost->id)
+        ->and($complaint->room_type_id)->toBe($roomType->id);
+});
+
+test('a room type from another kost is rejected', function () {
+    $customer = complaintCustomer();
+    $owner = complaintOwner();
+    $kost = complaintKost($owner);
+    $otherRoomType = complaintRoomType(complaintKost($owner));
+
+    $this->actingAs($customer)
+        ->from(route('complaints.create'))
+        ->post(route('complaints.store'), complaintPayload([
+            'category' => 'laporan_kost',
+            'kost_id' => $kost->id,
+            'room_type_id' => $otherRoomType->id,
+        ]))
+        ->assertSessionHasErrors('room_type_id');
+
+    expect(Complaint::count())->toBe(0);
+});
+
+test('a non kost category drops the submitted room_type_id', function () {
+    $customer = complaintCustomer();
+    $owner = complaintOwner();
+    $kost = complaintKost($owner);
+    $roomType = complaintRoomType($kost);
+
+    $complaint = app(SubmitComplaint::class)->handle($customer, complaintPayload([
+        'category' => 'kendala_sistem',
+        'kost_id' => $kost->id,
+        'room_type_id' => $roomType->id,
+    ]));
+
+    expect($complaint->kost_id)->toBeNull()
+        ->and($complaint->room_type_id)->toBeNull();
+});
+
 test('a failed attachment insert removes the rows and the written files', function () {
     $customer = complaintCustomer();
     $longName = str_repeat('a', 300).'.jpg';
@@ -186,6 +240,35 @@ test('guest, admin, customer, and owner get the right complaint form access', fu
     $this->actingAs($admin)
         ->getJson(route('complaints.create'))
         ->assertForbidden();
+});
+
+test('the create form locks the kost and room type from the query', function () {
+    $customer = complaintCustomer();
+    $owner = complaintOwner();
+    $kost = complaintKost($owner, ['name' => 'Kost Melati']);
+    $roomType = complaintRoomType($kost, ['name' => 'Kamar AC']);
+
+    $this->actingAs($customer)
+        ->get(route('complaints.create', ['kost' => $kost->id, 'room' => $roomType->id]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('locked.kost.id', $kost->id)
+            ->where('locked.kost.name', 'Kost Melati')
+            ->where('locked.room.id', $roomType->id)
+            ->where('locked.room.name', 'Kamar AC')
+        );
+});
+
+test('the create form ignores a room type that does not belong to the kost', function () {
+    $customer = complaintCustomer();
+    $owner = complaintOwner();
+    $kost = complaintKost($owner);
+    $otherRoom = complaintRoomType(complaintKost($owner));
+
+    $this->actingAs($customer)
+        ->get(route('complaints.create', ['kost' => $kost->id, 'room' => $otherRoom->id]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('locked', null));
 });
 
 test('the kost search returns at most ten catalog rows and needs two characters', function () {

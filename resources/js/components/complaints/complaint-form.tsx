@@ -22,38 +22,59 @@ type ComplaintFormData = {
     title: string;
     description: string;
     kost_id: string;
+    room_type_id: string;
     attachments: File[];
+};
+
+export type LockedComplaintContext = {
+    kost: {
+        id: string;
+        name: string;
+        city: string;
+    };
+    room: {
+        id: string;
+        name: string;
+    };
 };
 
 /**
  * Formulir aduan bersama Customer dan Pemilik Kost. Pilihan kost hanya muncul
- * untuk kategori laporan_kost dan dikosongkan pada kategori lain.
+ * untuk kategori laporan_kost dan dikosongkan pada kategori lain. Bila dibuka
+ * dari halaman detail tipe kamar, kost dan tipe kamar sudah terkunci.
  */
 export function ComplaintForm({
     categories,
     backHref,
+    locked,
 }: {
     categories: CategoryOption[];
     backHref: string;
+    locked?: LockedComplaintContext | null;
 }) {
+    const isLocked = locked !== undefined && locked !== null;
     const [selectedKost, setSelectedKost] = useState<KostOption | null>(null);
     const [fileError, setFileError] = useState<string | null>(null);
 
     const form = useForm<ComplaintFormData>({
-        category: categories[0]?.value ?? 'lainnya',
+        category: isLocked
+            ? 'laporan_kost'
+            : (categories[0]?.value ?? 'lainnya'),
         title: '',
         description: '',
-        kost_id: '',
+        kost_id: locked?.kost.id ?? '',
+        room_type_id: locked?.room.id ?? '',
         attachments: [],
     });
 
-    const needsKost = form.data.category === 'laporan_kost';
+    const needsKost = !isLocked && form.data.category === 'laporan_kost';
 
     function changeCategory(value: string): void {
         form.setData('category', value);
 
         if (value !== 'laporan_kost') {
             form.setData('kost_id', '');
+            form.setData('room_type_id', '');
             setSelectedKost(null);
         }
     }
@@ -100,49 +121,72 @@ export function ComplaintForm({
                     Ajukan Aduan
                 </h1>
                 <p className="max-w-[70ch] text-sm leading-[22px] text-ink-soft">
-                    Jelaskan masalah yang Anda temui. Sertakan kost terkait bila
-                    aduan menyangkut kost tertentu. Aduan tidak dapat diubah
-                    setelah dikirim.
+                    {isLocked
+                        ? 'Jelaskan masalah pada kamar ini. Kost dan tipe kamar sudah terisi dari halaman yang Anda buka. Aduan tidak dapat diubah setelah dikirim.'
+                        : 'Jelaskan masalah yang Anda temui. Sertakan kost terkait bila aduan menyangkut kost tertentu. Aduan tidak dapat diubah setelah dikirim.'}
                 </p>
             </header>
 
             <form onSubmit={submit} className="space-y-5">
                 <section className="space-y-5 rounded-xl border border-hairline bg-surface p-5 sm:p-6">
-                    <div className="grid gap-2">
-                        <Label
-                            htmlFor="complaint-category"
-                            className="text-ink"
-                        >
-                            Kategori
-                        </Label>
-                        <select
-                            id="complaint-category"
-                            value={form.data.category}
-                            onChange={(event) =>
-                                changeCategory(event.target.value)
-                            }
-                            aria-invalid={Boolean(form.errors.category)}
-                            aria-describedby={
-                                form.errors.category
-                                    ? 'complaint-category-error'
-                                    : undefined
-                            }
-                            className={fieldClass}
-                        >
-                            {categories.map((category) => (
-                                <option
-                                    key={category.value}
-                                    value={category.value}
-                                >
-                                    {category.label}
-                                </option>
-                            ))}
-                        </select>
-                        <InputError
-                            id="complaint-category-error"
-                            message={form.errors.category}
-                        />
-                    </div>
+                    {isLocked ? (
+                        <dl className="grid gap-3 rounded-lg border border-hairline bg-canvas p-4 text-sm leading-[22px] sm:grid-cols-2">
+                            <div>
+                                <dt className="text-xs font-bold text-ink-soft">
+                                    Kost
+                                </dt>
+                                <dd className="font-medium text-ink">
+                                    {locked.kost.name} · {locked.kost.city}
+                                </dd>
+                            </div>
+                            <div>
+                                <dt className="text-xs font-bold text-ink-soft">
+                                    Tipe kamar
+                                </dt>
+                                <dd className="font-medium text-ink">
+                                    {locked.room.name}
+                                </dd>
+                            </div>
+                            <InputError message={form.errors.kost_id} />
+                            <InputError message={form.errors.room_type_id} />
+                        </dl>
+                    ) : (
+                        <div className="grid gap-2">
+                            <Label
+                                htmlFor="complaint-category"
+                                className="text-ink"
+                            >
+                                Kategori
+                            </Label>
+                            <select
+                                id="complaint-category"
+                                value={form.data.category}
+                                onChange={(event) =>
+                                    changeCategory(event.target.value)
+                                }
+                                aria-invalid={Boolean(form.errors.category)}
+                                aria-describedby={
+                                    form.errors.category
+                                        ? 'complaint-category-error'
+                                        : undefined
+                                }
+                                className={fieldClass}
+                            >
+                                {categories.map((category) => (
+                                    <option
+                                        key={category.value}
+                                        value={category.value}
+                                    >
+                                        {category.label}
+                                    </option>
+                                ))}
+                            </select>
+                            <InputError
+                                id="complaint-category-error"
+                                message={form.errors.category}
+                            />
+                        </div>
+                    )}
 
                     {needsKost && (
                         <KostCombobox

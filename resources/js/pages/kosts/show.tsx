@@ -1,5 +1,5 @@
-import { Head, Link } from '@inertiajs/react';
-import { CheckCircle, ChevronRight, MapPin } from 'lucide-react';
+import { Head, Link, usePage } from '@inertiajs/react';
+import { CheckCircle, ChevronRight, Flag, MapPin } from 'lucide-react';
 import { FacilityIcon } from '@/components/facility-icon';
 import { FavoriteButton } from '@/components/favorite-button';
 import {
@@ -21,7 +21,7 @@ import {
     LandingNavbar,
 } from '@/components/landing/landing-navbar';
 import LeafletMap from '@/components/map/leaflet-map';
-import { home } from '@/routes';
+import { home, login } from '@/routes';
 import { index } from '@/routes/kosts';
 
 type Facility = {
@@ -75,6 +75,8 @@ type Props = {
     nearbyPlaces: NearbyPlace[];
     geoapifyKey: string | null;
     loginRedirect: string;
+    reportUrl: string;
+    canReport: boolean;
 };
 
 const typeLabels: Record<Props['kost']['type'], string> = {
@@ -111,8 +113,15 @@ export default function KostRoomTypeShow({
     nearbyPlaces,
     geoapifyKey,
     loginRedirect,
+    reportUrl,
+    canReport,
 }: Props) {
     const isAvailable = roomType.available_rooms > 0;
+    const user = usePage().props.auth.user ?? null;
+    const reportHref =
+        user === null
+            ? login.url({ query: { redirect: loginRedirect } })
+            : reportUrl;
 
     const mapMarkers = nearbyPlaces.map((place) => ({
         id: `nearby-${place.category}-${place.name}`,
@@ -519,6 +528,19 @@ export default function KostRoomTypeShow({
                             </div>
 
                             <WhatsAppButton url={whatsappUrl} />
+
+                            {canReport && (
+                                <Link
+                                    href={reportHref}
+                                    className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-hairline bg-surface px-4 text-sm leading-5 font-bold text-ink transition-colors hover:border-ember-ink hover:text-ember-ink focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none"
+                                >
+                                    <Flag
+                                        className="size-4 shrink-0"
+                                        aria-hidden="true"
+                                    />
+                                    Laporkan kamar ini
+                                </Link>
+                            )}
 
                             <p className="text-xs leading-4 text-ink-soft">
                                 Tanpa biaya perantara. Kamu akan terhubung

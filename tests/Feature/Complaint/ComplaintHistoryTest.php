@@ -63,11 +63,16 @@ test('the history paginates ten rows per page', function () {
         );
 });
 
-test('the detail shows the complaint, the response, and signed attachments', function () {
+test('the detail shows the complaint, the room type, the response, and signed attachments', function () {
     $customer = complaintCustomer();
     $admin = complaintAdmin();
+    $owner = complaintOwner();
+    $kost = complaintKost($owner);
+    $roomType = complaintRoomType($kost, ['name' => 'Kamar AC']);
     $complaint = complaintRow($customer, [
         'category' => 'laporan_kost',
+        'kost_id' => $kost->id,
+        'room_type_id' => $roomType->id,
         'title' => 'Kost tidak sesuai foto',
         'description' => 'Foto kamar berbeda dengan kondisi sebenarnya.',
         'status' => 'selesai',
@@ -88,6 +93,7 @@ test('the detail shows the complaint, the response, and signed attachments', fun
             ->component('customer/complaints/show')
             ->where('complaint.title', 'Kost tidak sesuai foto')
             ->where('complaint.status', 'selesai')
+            ->where('complaint.room.name', 'Kamar AC')
             ->where('complaint.admin_response', 'Kost sudah diperiksa dan pemilik diberi sanksi.')
             ->has('complaint.attachments', 1)
             ->where('complaint.attachments.0.name', 'bukti.jpg')

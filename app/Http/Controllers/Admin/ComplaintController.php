@@ -54,7 +54,7 @@ class ComplaintController extends Controller
     {
         Gate::authorize('viewAsAdmin', Complaint::class);
 
-        $complaint->load(['user:id,name,email', 'kost:id,name,city', 'attachments', 'handler:id,name']);
+        $complaint->load(['user:id,name,email', 'kost:id,name,city', 'roomType:id,name', 'attachments', 'handler:id,name']);
 
         return Inertia::render('admin/complaints/show', [
             'complaint' => [
@@ -70,6 +70,12 @@ class ComplaintController extends Controller
                         'id' => $complaint->kost->id,
                         'name' => $complaint->kost->name,
                         'city' => $complaint->kost->city,
+                    ],
+                'room' => $complaint->room_type_id === null
+                    ? null
+                    : [
+                        'id' => $complaint->roomType->id,
+                        'name' => $complaint->roomType->name,
                     ],
                 'handler' => $complaint->handler?->name,
                 'attachments' => $complaint->attachments
