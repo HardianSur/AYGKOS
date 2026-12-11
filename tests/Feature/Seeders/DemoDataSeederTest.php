@@ -235,7 +235,7 @@ test('the demo seeder refuses a database that already has a non-demo admin', fun
         ->toThrow(RuntimeException::class, 'Admin atau Super Admin non-demo');
 });
 
-test('the demo seeder requires a demo password of at least 12 characters', function () {
+test('the demo seeder requires a demo password of at least 8 characters', function () {
     config(['demo.password' => 'pendek']);
 
     expect(fn () => (new DemoDataSeeder)->run())

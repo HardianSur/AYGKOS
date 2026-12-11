@@ -7,7 +7,6 @@ import {
     LayoutGrid,
     MessagesSquare,
     ScrollText,
-    ShieldCheck,
     UsersRound,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
@@ -80,11 +79,6 @@ export function AppSidebar() {
             : []),
         ...(isAdmin
             ? [
-                  {
-                      title: 'Admin',
-                      href: adminDashboard(),
-                      icon: ShieldCheck,
-                  },
                   {
                       title: 'Verifikasi Kost',
                       href: adminKosts(),

@@ -26,7 +26,7 @@ use RuntimeException;
  * `composer setup`, dan pengujian otomatis tidak ikut menjalankannya.
  * Sebelum menulis, seeder menolak berjalan di produksi, tanpa opt-in
  * `DEMO_SEED=true`, pada basis data yang sudah memiliki Admin atau Super Admin
- * non-demo, dan tanpa `DEMO_SEED_PASSWORD` minimal 12 karakter. Dengan begitu
+ * non-demo, dan tanpa `DEMO_SEED_PASSWORD` minimal 8 karakter. Dengan begitu
  * akun Super Admin demo tidak pernah masuk ke basis data yang dapat diakses
  * pengguna nyata.
  *

@@ -21,7 +21,7 @@ return [
     |--------------------------------------------------------------------------
     |
     | Seluruh akun demo memakai kata sandi ini. Nilainya wajib diisi minimal
-    | 12 karakter saat seeder dijalankan dan tidak boleh ditulis di kode.
+    | 8 karakter saat seeder dijalankan dan tidak boleh ditulis di kode.
     |
     */
 
