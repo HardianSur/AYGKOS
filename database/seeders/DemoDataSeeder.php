@@ -42,7 +42,7 @@ class DemoDataSeeder extends Seeder
     public const DEMO_EMAIL_DOMAIN = '@demo.aygkos.test';
 
     /** Panjang minimum kata sandi bersama akun demo. */
-    private const MIN_PASSWORD_LENGTH = 12;
+    private const MIN_PASSWORD_LENGTH = 8;
 
     /** Direktori aset sumber di dalam repositori. */
     private const ASSET_DIR = 'database/seeders/assets';
@@ -50,7 +50,7 @@ class DemoDataSeeder extends Seeder
     /** Direktori tujuan foto demo pada disk `public`. */
     private const PHOTO_DIR = 'kosts/demo';
 
-    /** Path dokumen demo pada disk `local` (privat). */
+    /** Path dokumen demro pada disk `local` (privat). */
     private const DOCUMENT_PATH = 'kost-documents/seederdoc.pdf';
 
     public function run(): void
