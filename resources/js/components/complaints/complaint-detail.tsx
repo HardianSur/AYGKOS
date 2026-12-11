@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
 import {
     ArrowLeft,
+    BedDouble,
     CalendarDays,
     MapPin,
     MessageSquareText,
@@ -57,6 +58,15 @@ export function ComplaintDetailView({
                                 aria-hidden="true"
                             />
                             {complaint.kost.name} · {complaint.kost.city}
+                        </span>
+                    )}
+                    {complaint.room !== null && (
+                        <span className="inline-flex items-center gap-1.5">
+                            <BedDouble
+                                className="size-4 shrink-0"
+                                aria-hidden="true"
+                            />
+                            {complaint.room.name}
                         </span>
                     )}
                 </p>

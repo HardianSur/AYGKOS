@@ -1,6 +1,7 @@
 import { Head, Link, useForm } from '@inertiajs/react';
 import {
     ArrowLeft,
+    BedDouble,
     CalendarDays,
     MapPin,
     MessageSquareText,
@@ -32,6 +33,10 @@ type ComplaintDetail = {
         id: string;
         name: string;
         city: string;
+    } | null;
+    room: {
+        id: string;
+        name: string;
     } | null;
     handler: string | null;
     admin_response: string | null;
@@ -130,6 +135,16 @@ export default function AdminComplaintShow({
                                 />
                                 Kost terkait: {complaint.kost.name} ·{' '}
                                 {complaint.kost.city}
+                            </p>
+                        )}
+
+                        {complaint.room !== null && (
+                            <p className="flex items-center gap-1.5 rounded-lg bg-canvas px-3 py-2 text-sm leading-[22px] text-ink-soft">
+                                <BedDouble
+                                    className="size-4 shrink-0"
+                                    aria-hidden="true"
+                                />
+                                Tipe kamar terkait: {complaint.room.name}
                             </p>
                         )}
                     </section>

@@ -109,13 +109,15 @@ test('the filters survive pagination links', function () {
         );
 });
 
-test('the detail shows the complainant, kost, response, and signed attachments', function () {
+test('the detail shows the complainant, kost, room type, response, and signed attachments', function () {
     $admin = complaintAdmin();
     $owner = complaintOwner();
     $kost = complaintKost($owner);
+    $roomType = complaintRoomType($kost, ['name' => 'Kamar AC']);
     $complaint = complaintRow($owner, [
         'category' => 'laporan_kost',
         'kost_id' => $kost->id,
+        'room_type_id' => $roomType->id,
         'title' => 'Kost tidak sesuai foto',
         'admin_response' => 'Sedang diperiksa.',
         'status' => 'diproses',
@@ -133,6 +135,7 @@ test('the detail shows the complainant, kost, response, and signed attachments',
             ->component('admin/complaints/show')
             ->where('complaint.complainant.email', $owner->email)
             ->where('complaint.kost.name', $kost->name)
+            ->where('complaint.room.name', 'Kamar AC')
             ->where('complaint.admin_response', 'Sedang diperiksa.')
             ->where('complaint.attachments.0.url', fn (string $url) => str_contains($url, 'signature='))
         );

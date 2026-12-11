@@ -6,12 +6,14 @@ use App\Actions\Complaint\SubmitComplaint;
 use App\Http\Requests\Complaint\StoreComplaintRequest;
 use App\Models\Complaint;
 use App\Models\Kost;
+use App\Models\RoomType;
 use App\Models\User;
 use App\Support\PrivateFileUrl;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -61,6 +63,7 @@ class ComplaintController extends Controller
 
         return Inertia::render($this->page($user, 'create'), [
             'categories' => $this->categoryOptions(),
+            'locked' => $this->lockedContext($request),
         ]);
     }
 
@@ -127,7 +130,7 @@ class ComplaintController extends Controller
     {
         Gate::authorize('view', $complaint);
 
-        $complaint->load(['kost:id,name,city', 'attachments']);
+        $complaint->load(['kost:id,name,city', 'roomType:id,name', 'attachments']);
 
         $user = $request->user();
 
@@ -148,6 +151,55 @@ class ComplaintController extends Controller
         return $user?->isPemilikKost() === true
             ? "owner/complaints/{$view}"
             : "customer/complaints/{$view}";
+    }
+
+    /**
+     * Pilihan kost dan tipe kamar yang dikunci dari halaman detail tipe kamar.
+     *
+     * Keduanya harus lolos scope katalog dan detail publik; bila salah satu
+     * tidak valid, formulir kembali ke mode umum tanpa pilihan terkunci.
+     *
+     * @return array{kost: array{id: string, name: string, city: string}, room: array{id: string, name: string}}|null
+     */
+    private function lockedContext(Request $request): ?array
+    {
+        $kostId = $request->string('kost')->toString();
+        $roomId = $request->string('room')->toString();
+
+        if (! Str::isUuid($kostId) || ! Str::isUuid($roomId)) {
+            return null;
+        }
+
+        $kost = Kost::query()
+            ->tampilKatalog()
+            ->whereKey($kostId)
+            ->first(['id', 'name', 'city']);
+
+        if (! $kost instanceof Kost) {
+            return null;
+        }
+
+        $roomType = RoomType::query()
+            ->tampilDetail()
+            ->whereKey($roomId)
+            ->where('kost_id', $kost->id)
+            ->first(['id', 'name']);
+
+        if (! $roomType instanceof RoomType) {
+            return null;
+        }
+
+        return [
+            'kost' => [
+                'id' => $kost->id,
+                'name' => $kost->name,
+                'city' => $kost->city,
+            ],
+            'room' => [
+                'id' => $roomType->id,
+                'name' => $roomType->name,
+            ],
+        ];
     }
 
     /**
@@ -195,6 +247,12 @@ class ComplaintController extends Controller
                     'id' => $complaint->kost->id,
                     'name' => $complaint->kost->name,
                     'city' => $complaint->kost->city,
+                ],
+            'room' => $complaint->room_type_id === null
+                ? null
+                : [
+                    'id' => $complaint->roomType->id,
+                    'name' => $complaint->roomType->name,
                 ],
             'attachments' => $complaint->attachments
                 ->map(fn ($attachment): array => [

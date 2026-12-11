@@ -2,8 +2,10 @@
 
 namespace Database\Seeders;
 
+use App\Models\Complaint;
 use App\Models\Role;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Database\Seeders\DemoData\CityAnchors;
 use Database\Seeders\DemoData\KostTemplate;
 use Illuminate\Database\Seeder;
@@ -82,6 +84,8 @@ class DemoDataSeeder extends Seeder
                 $roomTypes,
                 $users['owners'],
             );
+
+            $this->insertComplaints($users, $kosts, $roomTypes);
         });
     }
 
@@ -141,6 +145,9 @@ class DemoDataSeeder extends Seeder
             return;
         }
 
+        // Aduan memakai `restrictOnDelete` pada user_id, jadi aduan demo harus
+        // hilang lebih dulu sebelum akun demo dihapus permanen.
+        DB::table('complaints')->whereIn('user_id', $demoUserIds)->delete();
         DB::table('kosts')->whereIn('owner_id', $demoUserIds)->delete();
 
         User::query()
@@ -354,6 +361,8 @@ class DemoDataSeeder extends Seeder
                 && $i >= $softDeletedStart
                 && $i <= $softDeletedEnd;
 
+            $createdAt = $this->spreadDate($i, KostTemplate::KOST_COUNT);
+
             $row = [
                 'id' => Str::uuid7()->toString(),
                 'owner_id' => $owners[$i]['id'],
@@ -373,8 +382,8 @@ class DemoDataSeeder extends Seeder
                     'ditangguhkan' => 'Kost ditangguhkan karena laporan pelanggaran aturan.',
                     default => null,
                 },
-                'reviewed_at' => $reviewed ? $now->copy()->subDays(10 + $i % 60)->toDateTimeString() : null,
-                'created_at' => $now->copy()->subDays(120 - ($i % 100))->toDateTimeString(),
+                'reviewed_at' => $reviewed ? $this->reviewedAt($createdAt, $i)->toDateTimeString() : null,
+                'created_at' => $createdAt->toDateTimeString(),
                 'updated_at' => $now->copy()->subDays($i % 30)->toDateTimeString(),
                 'deleted_at' => $softDeleted ? $now->copy()->subDays(5)->toDateTimeString() : null,
             ];
@@ -383,6 +392,37 @@ class DemoDataSeeder extends Seeder
         }
 
         return $rows;
+    }
+
+    /**
+     * Sebar `created_at` deterministik ke tiga bulan berurutan yang berakhir
+     * pada bulan berjalan, dengan setiap bulan terisi.
+     */
+    private function spreadDate(int $index, int $total): CarbonImmutable
+    {
+        $bucket = $total > 0 ? min(2, intdiv($index * 3, $total)) : 2;
+        $monthStart = now()->startOfMonth()->subMonths(2 - $bucket);
+        $day = 1 + ($index * 7) % min(27, $monthStart->daysInMonth - 1);
+
+        $date = $monthStart
+            ->copy()
+            ->addDays($day - 1)
+            ->addHours(8 + $index % 9)
+            ->addMinutes(($index * 13) % 60);
+
+        // Bulan berjalan tidak boleh berisi tanggal masa depan: aduan dan
+        // tinjauan selalu jatuh setelah pengajuannya.
+        return $date->greaterThan(now()) ? now()->subMinutes($index % 240 + 1) : $date;
+    }
+
+    /**
+     * Waktu tinjauan setelah pengajuan, tidak melewati waktu sekarang.
+     */
+    private function reviewedAt(CarbonImmutable $createdAt, int $index): CarbonImmutable
+    {
+        $reviewed = $createdAt->copy()->addDays(1 + $index % 5)->addHours(2);
+
+        return $reviewed->greaterThan(now()) ? now()->copy() : $reviewed;
     }
 
     /**
@@ -821,6 +861,124 @@ class DemoDataSeeder extends Seeder
         }
 
         $this->insert('favorites', $rows);
+    }
+
+    /**
+     * Buat aduan demo yang mencakup seluruh kategori dan status, sebagian
+     * merujuk tipe kamar, tersebar pada tiga bulan yang sama.
+     *
+     * @param  array{admins: list<string>, customers: list<string>, owners: list<array{id: string, is_active: bool, whatsapp_number: string|null}>}  $users
+     * @param  list<array<string, mixed>>  $kosts
+     * @param  list<array<string, mixed>>  $roomTypes
+     */
+    private function insertComplaints(array $users, array $kosts, array $roomTypes): void
+    {
+        $categories = array_keys(Complaint::CATEGORIES);
+        $statuses = Complaint::STATUSES;
+        $total = count($categories) * count($statuses);
+
+        if ($users['customers'] === [] || $users['owners'] === [] || $users['admins'] === [] || $kosts === []) {
+            throw new RuntimeException('Data demo tidak cukup untuk membuat aduan.');
+        }
+
+        $roomsByKost = [];
+        $roomNameById = [];
+
+        foreach ($roomTypes as $roomType) {
+            if ($roomType['status'] !== 'aktif' || $roomType['deleted_at'] !== null) {
+                continue;
+            }
+
+            $roomsByKost[(string) $roomType['kost_id']][] = $roomType;
+            $roomNameById[(string) $roomType['id']] = (string) $roomType['name'];
+        }
+
+        $laporanKosts = array_values(array_filter(
+            $kosts,
+            fn (array $kost): bool => $kost['status'] === 'disetujui',
+        ));
+
+        if ($laporanKosts === []) {
+            throw new RuntimeException('Tidak ada kost disetujui untuk aduan demo.');
+        }
+
+        $rows = [];
+
+        for ($i = 0; $i < $total; $i++) {
+            $category = $categories[$i % count($categories)];
+            $status = $statuses[intdiv($i, count($categories)) % count($statuses)];
+            $createdAt = $this->spreadDate($i, $total);
+            $kostId = null;
+            $roomTypeId = null;
+
+            if ($category === 'laporan_kost') {
+                $kost = $laporanKosts[($i * 11) % count($laporanKosts)];
+                $kostCreated = CarbonImmutable::parse((string) $kost['created_at']);
+
+                if ($createdAt->lessThan($kostCreated)) {
+                    $createdAt = $kostCreated->copy()->addHours(3);
+                }
+
+                if ($createdAt->greaterThan(now())) {
+                    $createdAt = now()->copy();
+                }
+
+                $kostId = (string) $kost['id'];
+                $rooms = $roomsByKost[$kostId] ?? [];
+
+                // Sebagian aduan laporan_kost sengaja tanpa tipe kamar.
+                if ($rooms !== [] && $i % 3 !== 2) {
+                    $roomTypeId = (string) $rooms[$i % count($rooms)]['id'];
+                }
+            }
+
+            $responded = $status !== 'baru';
+            $respondedAt = $responded ? $this->reviewedAt($createdAt, $i) : null;
+
+            $rows[] = [
+                'id' => Str::uuid7()->toString(),
+                'user_id' => $i % 4 === 3
+                    ? $users['owners'][$i % count($users['owners'])]['id']
+                    : $users['customers'][$i % count($users['customers'])],
+                'kost_id' => $kostId,
+                'room_type_id' => $roomTypeId,
+                'handled_by' => $responded ? $users['admins'][$i % count($users['admins'])] : null,
+                'category' => $category,
+                'title' => $this->complaintTitle($category, $roomTypeId === null ? null : ($roomNameById[$roomTypeId] ?? null)),
+                'description' => $this->complaintDescription($category),
+                'status' => $status,
+                'admin_response' => $responded
+                    ? 'Terima kasih atas laporannya. Tim kami sudah memeriksa dan menindaklanjuti aduan ini.'
+                    : null,
+                'responded_at' => $respondedAt?->toDateTimeString(),
+                'created_at' => $createdAt->toDateTimeString(),
+                'updated_at' => ($respondedAt ?? $createdAt)->toDateTimeString(),
+            ];
+        }
+
+        $this->insert('complaints', $rows);
+    }
+
+    private function complaintTitle(string $category, ?string $roomName): string
+    {
+        return match ($category) {
+            'laporan_kost' => $roomName === null
+                ? 'Kondisi kost tidak sesuai iklan'
+                : "Kondisi {$roomName} tidak sesuai iklan",
+            'laporan_pengguna' => 'Pemilik lambat menanggapi pesan',
+            'kendala_sistem' => 'Halaman pencarian gagal dimuat',
+            default => 'Saran perbaikan tampilan aplikasi',
+        };
+    }
+
+    private function complaintDescription(string $category): string
+    {
+        return match ($category) {
+            'laporan_kost' => 'Foto dan fasilitas pada iklan berbeda dengan kondisi saat saya datang. Mohon diperiksa.',
+            'laporan_pengguna' => 'Pesan yang saya kirim lewat WhatsApp belum dibalas selama lebih dari tiga hari.',
+            'kendala_sistem' => 'Halaman pencarian kosong dan tombol filter tidak merespons sejak pagi ini.',
+            default => 'Mohon pertimbangkan perbaikan tata letak pada halaman riwayat agar lebih mudah dibaca.',
+        };
     }
 
     /**

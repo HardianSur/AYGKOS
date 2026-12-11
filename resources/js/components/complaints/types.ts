@@ -24,6 +24,10 @@ export type ComplaintDetail = ComplaintSummary & {
         name: string;
         city: string;
     } | null;
+    room: {
+        id: string;
+        name: string;
+    } | null;
     attachments: ComplaintAttachment[];
 };
 

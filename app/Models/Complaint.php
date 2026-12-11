@@ -13,6 +13,7 @@ use Illuminate\Support\Carbon;
  * @property string $id
  * @property string $user_id
  * @property string|null $kost_id
+ * @property string|null $room_type_id
  * @property string|null $handled_by
  * @property string $category
  * @property string $title
@@ -23,7 +24,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['user_id', 'kost_id', 'handled_by', 'category', 'title', 'description', 'status', 'admin_response', 'responded_at'])]
+#[Fillable(['user_id', 'kost_id', 'room_type_id', 'handled_by', 'category', 'title', 'description', 'status', 'admin_response', 'responded_at'])]
 class Complaint extends Model
 {
     use HasUuids;
@@ -73,6 +74,14 @@ class Complaint extends Model
     public function kost(): BelongsTo
     {
         return $this->belongsTo(Kost::class)->withDefault();
+    }
+
+    /**
+     * @return BelongsTo<RoomType, $this>
+     */
+    public function roomType(): BelongsTo
+    {
+        return $this->belongsTo(RoomType::class)->withDefault();
     }
 
     /**

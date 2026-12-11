@@ -1,8 +1,8 @@
 # ERD AYGKOS
 
-## Versi V012
+## Versi V013
 
-Dibuat: 10-12-2026:13:17 WIB
+Dibuat: 11-12-2026:14:04 WIB
 Dipensiunkan: -
 
 ## Daftar Entitas
@@ -205,6 +205,7 @@ Dipensiunkan: -
 | id | uuid | PK | Tidak | |
 | user_id | uuid | FK ke users.id | Tidak | Pengadu (Customer atau Pemilik Kost) |
 | kost_id | uuid | FK ke kosts.id | Ya | Kost yang dilaporkan, untuk kategori laporan_kost |
+| room_type_id | uuid | FK ke room_types.id | Ya | Tipe kamar yang dilaporkan, opsional dan hanya untuk kategori laporan_kost; kosong kembali bila tipe kamar dihapus |
 | handled_by | uuid | FK ke users.id | Ya | Admin yang menangani |
 | category | varchar(30) | | Tidak | |
 | title | varchar(255) | | Tidak | |
@@ -275,11 +276,12 @@ Dipensiunkan: -
 | 23 | room_types dan specifications | (melalui room_type_specifications) | room_type_id, specification_id | N : M | Cascade / Restrict | Satu tipe kamar menyimpan nilai per spesifikasi |
 | 24 | users (Customer, Pemilik Kost) | complaints | complaints.user_id | 1 : N | Restrict | Satu pengguna dapat mengajukan banyak aduan |
 | 25 | kosts | complaints | complaints.kost_id | 1 : N (opsional) | Set null | Aduan dapat merujuk satu kost |
-| 26 | users (Admin) | complaints | complaints.handled_by | 1 : N | Set null | Satu Admin menangani banyak aduan |
-| 27 | complaints | complaint_attachments | complaint_attachments.complaint_id | 1 : N | Cascade | Satu aduan memiliki hingga 3 lampiran |
-| 28 | users | notifications | notifications.user_id | 1 : N | Cascade | Satu pengguna menerima banyak notifikasi |
-| 29 | users (Customer) | favorites | favorites.user_id | 1 : N | Cascade | Satu Customer menyimpan banyak tipe kamar favorit |
-| 30 | room_types | favorites | favorites.room_type_id | 1 : N | Cascade | Satu tipe kamar dapat difavoritkan banyak Customer |
+| 26 | room_types | complaints | complaints.room_type_id | 1 : N (opsional) | Set null | Aduan laporan kost dapat merujuk satu tipe kamar pada kost yang sama |
+| 27 | users (Admin) | complaints | complaints.handled_by | 1 : N | Set null | Satu Admin menangani banyak aduan |
+| 28 | complaints | complaint_attachments | complaint_attachments.complaint_id | 1 : N | Cascade | Satu aduan memiliki hingga 3 lampiran |
+| 29 | users | notifications | notifications.user_id | 1 : N | Cascade | Satu pengguna menerima banyak notifikasi |
+| 30 | users (Customer) | favorites | favorites.user_id | 1 : N | Cascade | Satu Customer menyimpan banyak tipe kamar favorit |
+| 31 | room_types | favorites | favorites.room_type_id | 1 : N | Cascade | Satu tipe kamar dapat difavoritkan banyak Customer |
 
 ## Nilai Enumerasi
 
@@ -341,6 +343,6 @@ Dipensiunkan: -
 | FR-SRC | kosts, room_types, photos, facilities, kost_facilities, rules, kost_rules, specifications, room_type_specifications, room_type_facilities, room_type_rules |
 | FR-KTK | kosts, room_types, users (nomor WhatsApp Pemilik Kost dan nama Customer); tidak memerlukan tabel khusus |
 | FR-FAV | favorites, users, room_types, kosts (status ketersediaan dihitung saat dibaca) |
-| FR-ADU | complaints, complaint_attachments, kosts |
+| FR-ADU | complaints, complaint_attachments, kosts, room_types |
 | FR-ADM | kosts, room_types, facilities, rules, specifications, users, complaints (agregasi) |
 | FR-NTF | notifications |

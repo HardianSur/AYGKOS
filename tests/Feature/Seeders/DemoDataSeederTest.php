@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Complaint;
 use App\Models\Favorite;
 use App\Models\Kost;
 use App\Models\Role;
@@ -7,6 +8,7 @@ use App\Models\RoomType;
 use App\Models\User;
 use Database\Seeders\DemoData\KostTemplate;
 use Database\Seeders\DemoDataSeeder;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
 
@@ -31,6 +33,7 @@ function demoSeederCounts(): array
         'kosts' => Kost::query()->withTrashed()->count(),
         'room_types' => RoomType::query()->withTrashed()->count(),
         'favorites' => Favorite::query()->count(),
+        'complaints' => Complaint::query()->count(),
     ];
 }
 
@@ -51,6 +54,7 @@ test('the demo seeder fills the planned volumes and stays stable when repeated',
             'kosts' => KostTemplate::KOST_COUNT,
             'room_types' => KostTemplate::ROOM_TYPE_COUNT,
             'favorites' => KostTemplate::FAVORITE_CUSTOMER_COUNT * 7,
+            'complaints' => count(Complaint::CATEGORIES) * count(Complaint::STATUSES),
         ]);
 
     $roleCounts = User::query()
@@ -94,6 +98,54 @@ test('the demo seeder spreads kost statuses, owners, and reviewers as planned', 
     expect($ownersWithMoreThanOneKost)->toBe(0)
         ->and(Kost::query()->withTrashed()->whereNotNull('reviewed_by')->distinct()->count('reviewed_by'))
         ->toBeGreaterThan(1);
+});
+
+test('the demo seeder covers every complaint category and status with valid rooms', function () {
+    $this->seed(DemoDataSeeder::class);
+
+    $pairs = Complaint::query()
+        ->get(['category', 'status'])
+        ->map(fn (Complaint $complaint): string => $complaint->category.'|'.$complaint->status)
+        ->unique();
+
+    expect($pairs)->toHaveCount(count(Complaint::CATEGORIES) * count(Complaint::STATUSES));
+
+    $withRoom = Complaint::query()->whereNotNull('room_type_id')->get();
+
+    expect($withRoom)->not->toBeEmpty()
+        ->and(Complaint::query()->whereNull('room_type_id')->count())->toBeGreaterThan(0);
+
+    foreach ($withRoom as $complaint) {
+        expect($complaint->roomType)->not->toBeNull()
+            ->and($complaint->roomType->kost_id)->toBe($complaint->kost_id)
+            ->and($complaint->roomType->status)->toBe('aktif');
+    }
+});
+
+test('demo rows live in three consecutive months ending this month', function () {
+    $this->seed(DemoDataSeeder::class);
+
+    $expected = collect([0, 1, 2])
+        ->map(fn (int $offset): string => now()->startOfMonth()->subMonths(2 - $offset)->format('Y-m'))
+        ->all();
+
+    foreach ([Kost::class, RoomType::class, Complaint::class] as $model) {
+        /** @var list<string> $months */
+        $months = $model::query()
+            ->pluck('created_at')
+            ->map(fn ($date): string => Carbon::parse((string) $date)->format('Y-m'))
+            ->unique()
+            ->sort()
+            ->values()
+            ->all();
+
+        expect($months)->toBe($expected);
+    }
+
+    expect(Kost::query()->withTrashed()->whereColumn('reviewed_at', '<', 'created_at')->count())
+        ->toBe(0)
+        ->and(Complaint::query()->whereColumn('responded_at', '<', 'created_at')->count())
+        ->toBe(0);
 });
 
 test('the demo seeder covers every favorite availability condition', function () {

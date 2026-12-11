@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Complaint;
 
 use App\Models\Kost;
+use App\Models\RoomType;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
@@ -29,6 +30,7 @@ class StoreComplaintRequest extends FormRequest
             'title' => ['required', 'string', 'max:255'],
             'description' => ['required', 'string', 'max:5000'],
             'kost_id' => ['nullable', 'uuid', 'required_if:category,laporan_kost'],
+            'room_type_id' => ['nullable', 'uuid'],
             'attachments' => ['nullable', 'array', 'max:'.$limits['max_files']],
             'attachments.*' => [
                 'file',
@@ -39,7 +41,8 @@ class StoreComplaintRequest extends FormRequest
     }
 
     /**
-     * Pastikan kost yang dilaporkan memang ada pada katalog yang boleh dipilih.
+     * Pastikan kost yang dilaporkan memang ada pada katalog yang boleh dipilih,
+     * dan tipe kamar yang disebut benar-benar milik kost tersebut.
      *
      * Aturan `exists` biasa tidak dapat mengecek status pemilik, jadi
      * pemeriksaan memakai scope yang sama dengan endpoint pencarian.
@@ -64,6 +67,27 @@ class StoreComplaintRequest extends FormRequest
                     $validator->errors()->add(
                         'kost_id',
                         'Kost yang dipilih tidak tersedia pada katalog.',
+                    );
+
+                    return;
+                }
+
+                $roomTypeId = $this->input('room_type_id');
+
+                if (! is_string($roomTypeId) || $roomTypeId === '' || ! Str::isUuid($roomTypeId)) {
+                    return;
+                }
+
+                $belongsToKost = RoomType::query()
+                    ->tampilDetail()
+                    ->whereKey($roomTypeId)
+                    ->where('kost_id', $kostId)
+                    ->exists();
+
+                if (! $belongsToKost) {
+                    $validator->errors()->add(
+                        'room_type_id',
+                        'Tipe kamar yang dipilih bukan bagian dari kost tersebut.',
                     );
                 }
             },

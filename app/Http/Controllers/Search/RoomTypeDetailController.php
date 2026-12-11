@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Search;
 
 use App\Http\Controllers\Controller;
+use App\Models\Complaint;
 use App\Models\Facility;
 use App\Models\Favorite;
 use App\Models\Kost;
@@ -15,6 +16,7 @@ use App\Services\NearbyPlaces;
 use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -93,6 +95,12 @@ class RoomTypeDetailController extends Controller
             'otherRoomTypes' => $this->serializeOtherRoomTypes($otherRoomTypes, $favoriteIds, $kostPhotos),
             'whatsappUrl' => $this->whatsappUrl($roomType, $kost, $owner),
             'loginRedirect' => $request->getRequestUri(),
+            'reportUrl' => route('complaints.create', [
+                'kost' => $kost->id,
+                'room' => $roomType->id,
+            ]),
+            'canReport' => $request->user() === null
+                || Gate::allows('create', Complaint::class),
             'nearbyPlaces' => $nearbyPlaces->forCoordinates(
                 (float) $kost->latitude,
                 (float) $kost->longitude,

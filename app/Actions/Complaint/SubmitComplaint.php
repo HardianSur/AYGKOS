@@ -28,6 +28,7 @@ class SubmitComplaint
             return DB::transaction(function () use ($user, $data, &$written): Complaint {
                 $complaint = $user->complaints()->create([
                     'kost_id' => $this->kostId($data),
+                    'room_type_id' => $this->roomTypeId($data),
                     'category' => $data['category'],
                     'title' => $data['title'],
                     'description' => $data['description'],
@@ -74,6 +75,22 @@ class SubmitComplaint
         $kostId = $data['kost_id'] ?? null;
 
         return is_string($kostId) && $kostId !== '' ? $kostId : null;
+    }
+
+    /**
+     * Only a laporan_kost keeps the chosen room type; other categories drop it.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    private function roomTypeId(array $data): ?string
+    {
+        if (($data['category'] ?? null) !== 'laporan_kost') {
+            return null;
+        }
+
+        $roomTypeId = $data['room_type_id'] ?? null;
+
+        return is_string($roomTypeId) && $roomTypeId !== '' ? $roomTypeId : null;
     }
 
     /**

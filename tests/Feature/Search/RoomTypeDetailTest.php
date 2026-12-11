@@ -2,7 +2,9 @@
 
 use App\Models\Kost;
 use App\Models\Photo;
+use App\Models\Role;
 use App\Models\RoomType;
+use App\Models\User;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -154,6 +156,45 @@ test('a missing whatsapp number keeps the page without a link', function () {
     $props = roomTypeDetailProps($kost, $roomType);
 
     expect($props['whatsappUrl'])->toBeNull();
+});
+
+test('the page offers a report link for the shown room type', function () {
+    $kost = searchListedKost();
+    $roomType = $kost->roomTypes()->firstOrFail();
+
+    $props = roomTypeDetailProps($kost, $roomType);
+
+    expect($props['reportUrl'])->toBe(route('complaints.create', [
+        'kost' => $kost->id,
+        'room' => $roomType->id,
+    ]))
+        ->and($props['canReport'])->toBeTrue();
+});
+
+test('a guest sees the report link and the login redirect keeps this page', function () {
+    $kost = searchListedKost();
+    $roomType = $kost->roomTypes()->firstOrFail();
+
+    $props = roomTypeDetailProps($kost, $roomType);
+
+    expect($props['canReport'])->toBeTrue()
+        ->and($props['loginRedirect'])->toBe(
+            route('kosts.rooms.show', [$kost, $roomType], false),
+        );
+});
+
+test('a customer can report from the room type page', function () {
+    $kost = searchListedKost();
+    $roomType = $kost->roomTypes()->firstOrFail();
+    $customer = User::factory()->create([
+        'role_id' => Role::where('name', 'customer')->value('id'),
+    ]);
+
+    test()->actingAs($customer);
+
+    $props = roomTypeDetailProps($kost, $roomType);
+
+    expect($props['canReport'])->toBeTrue();
 });
 
 test('nearby places are sent as a page prop when the provider answers', function () {
