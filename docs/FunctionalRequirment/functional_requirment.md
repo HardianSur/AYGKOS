@@ -1,8 +1,8 @@
 # Functional Requirement AYGKOS
 
-## Versi V011
+## Versi V012
 
-Dibuat: 11-12-2026:15:05 WIB
+Dibuat: 12-12-2026:18:33 WIB
 Dipensiunkan: -
 
 | Kode | Aktor | Fitur | Requirement | Prioritas |
@@ -67,10 +67,7 @@ Dipensiunkan: -
 | FR-ADM-USR-01 | Admin, Super Admin | Pengelolaan Pengguna | Sistem harus memungkinkan Admin dan Super Admin melihat daftar pengguna serta menonaktifkan dan mengaktifkan akun. Akun nonaktif tidak dapat login, dan kost milik Pemilik Kost nonaktif tidak ditampilkan kepada publik. | Sedang |
 | FR-ADM-USR-02 | Super Admin | Pengelolaan Pengguna | Sistem harus memungkinkan Super Admin menonaktifkan dan mengaktifkan akun Admin, serta menolak perubahan status akun sendiri dan akun Super Admin mana pun. | Sedang |
 | FR-ADM-KOS-01 | Admin | Pengelolaan Kost | Sistem harus memungkinkan Admin menangguhkan kost yang melanggar ketentuan dengan menyertakan alasan, dan kost berstatus Ditangguhkan tidak dapat diaktifkan kembali oleh Pemilik Kost. | Sedang |
-| FR-ADM-REP-01 | Admin | Laporan | Sistem harus menampilkan ringkasan statistik berupa jumlah kost per status, jumlah kamar tersedia sebagai penjumlahan tipe kamar aktif, jumlah pengguna per peran, dan jumlah aduan per status. | Sedang |
-| FR-ADM-REP-02 | Admin | Laporan | Sistem harus memungkinkan ringkasan statistik difilter berdasarkan periode waktu tertentu. | Rendah |
 | FR-ADM-MST-01 | Admin | Master Fasilitas | Sistem harus memungkinkan Admin menambah, mengubah, dan menghapus master fasilitas beserta ruang lingkup (Umum atau Kamar) dan nama ikon, serta menolak penghapusan fasilitas yang masih dipakai kost atau tipe kamar. | Sedang |
 | FR-ADM-MST-02 | Admin | Master Peraturan | Sistem harus memungkinkan Admin menambah, mengubah, dan menghapus master peraturan beserta ruang lingkup (Kost atau Kamar) dan ikon dari daftar ikon aplikasi, serta menolak penghapusan peraturan yang masih dipakai kost atau tipe kamar. | Sedang |
-| FR-ADM-MST-03 | Admin | Master Spesifikasi | Sistem harus memungkinkan Admin menambah, mengubah, dan menghapus master spesifikasi beserta jenis masukan (boolean, number, atau text) dan satuan, serta menolak penghapusan spesifikasi yang masih dipakai tipe kamar. | Sedang |
 | FR-NTF-01 | Customer, Pemilik Kost, Admin | Notifikasi | Sistem harus menampilkan daftar notifikasi in-app dengan penanda belum dibaca. | Rendah |
 | FR-NTF-02 | Customer, Pemilik Kost, Admin, Super Admin | Notifikasi | Sistem harus membuat notifikasi in-app bagi Pemilik Kost ketika kostnya disetujui, ditolak, atau ditangguhkan; bagi Admin dan Super Admin aktif ketika kost diajukan atau permintaan hapus dikirim; bagi Pemilik Kost ketika permintaan hapus disetujui atau ditolak; serta bagi pengadu ketika aduannya ditanggapi atau berubah status. | Rendah |

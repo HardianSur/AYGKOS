@@ -135,23 +135,35 @@ test('the overlay sits on the last photo of the grid', function (int $count, int
     'tanpa foto' => [0, -1],
 ]);
 
-test('the whatsapp link carries the room type draft message', function () {
+test('the whatsapp link carries the kost name, room type, price, and url', function () {
+    $customer = User::factory()->create([
+        'name' => 'Budi Santoso',
+        'role_id' => Role::where('name', 'customer')->value('id'),
+    ]);
     $kost = searchListedKost(['name' => 'Kost Melati']);
     $roomType = searchRoomType($kost, ['name' => 'Kamar AC', 'price_per_month' => 900000]);
     $kost->owner->forceFill(['whatsapp_number' => '0812-3456-7890'])->save();
 
+    test()->actingAs($customer);
+
     $props = roomTypeDetailProps($kost, $roomType);
 
-    $message = 'Halo, saya tertarik dengan Kost Melati - Kamar AC (900.000/bulan). Apakah masih tersedia?';
+    $url = route('kosts.rooms.show', [$kost, $roomType]);
+    $message = "Halo, saya tertarik dengan Kost Melati - Kamar AC (900.000/bulan). Apakah masih tersedia? Berikut tautan postingannya: {$url}";
 
     expect($props['whatsappUrl'])
         ->toBe('https://wa.me/6281234567890?text='.rawurlencode($message));
 });
 
-test('a missing whatsapp number keeps the page without a link', function () {
+test('a logged-in customer with no whatsapp number sees no link', function () {
+    $customer = User::factory()->create([
+        'role_id' => Role::where('name', 'customer')->value('id'),
+    ]);
     $kost = searchListedKost();
     $roomType = $kost->roomTypes()->firstOrFail();
     $kost->owner->forceFill(['whatsapp_number' => null])->save();
+
+    test()->actingAs($customer);
 
     $props = roomTypeDetailProps($kost, $roomType);
 
@@ -171,13 +183,14 @@ test('the page offers a report link for the shown room type', function () {
         ->and($props['canReport'])->toBeTrue();
 });
 
-test('a guest sees the report link and the login redirect keeps this page', function () {
+test('a guest sees no whatsapp url and keeps the login redirect', function () {
     $kost = searchListedKost();
     $roomType = $kost->roomTypes()->firstOrFail();
+    $kost->owner->forceFill(['whatsapp_number' => '081234567890'])->save();
 
     $props = roomTypeDetailProps($kost, $roomType);
 
-    expect($props['canReport'])->toBeTrue()
+    expect($props['whatsappUrl'])->toBeNull()
         ->and($props['loginRedirect'])->toBe(
             route('kosts.rooms.show', [$kost, $roomType], false),
         );

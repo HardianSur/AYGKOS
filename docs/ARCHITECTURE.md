@@ -241,10 +241,8 @@ Seluruh route berada di `routes/web.php` (domain) dan `routes/settings.php` (aku
 | 24  | Detail Verifikasi  | Detail kost, dokumen, serta aksi setujui atau tolak dengan alasan; penangguhan kost. | `/admin/kosts/{kost}`        | Admin, Super Admin |
 | 25  | Pengelolaan Pengguna | Daftar pengguna, filter peran dan status, pencarian, serta penonaktifan dan pengaktifan akun; Super Admin juga mengubah status akun Admin. | `/admin/users`                 | Admin, Super Admin |
 | 26  | Penanganan Aduan   | Daftar aduan dengan filter status dan kategori, detail, ubah status, tulis tanggapan. | `/admin/complaints`         | Admin, Super Admin |
-| 27  | Laporan            | Statistik jumlah kost per status, kamar tersedia, pengguna per peran, aduan per status, dengan filter periode. | `/admin/reports` | Admin, Super Admin |
-| 28  | Master Fasilitas   | Daftar, tambah, ubah, dan hapus master fasilitas beserta ruang lingkup dan ikon.    | `/admin/facilities`            | Admin, Super Admin |
-| 29  | Master Peraturan   | Daftar, tambah, ubah, dan hapus master peraturan beserta ruang lingkupnya.           | `/admin/rules`                 | Admin, Super Admin |
-| 30  | Master Spesifikasi | Daftar, tambah, ubah, dan hapus master spesifikasi beserta jenis masukan dan satuan. | `/admin/specifications`        | Admin, Super Admin |
+| 27  | Master Fasilitas   | Daftar, tambah, ubah, dan hapus master fasilitas beserta ruang lingkup dan ikon.    | `/admin/facilities`            | Admin, Super Admin |
+| 28  | Master Peraturan   | Daftar, tambah, ubah, dan hapus master peraturan beserta ruang lingkupnya.           | `/admin/rules`                 | Admin, Super Admin |
 
 ### 5.5 Route Tanpa Halaman
 
@@ -253,7 +251,7 @@ Seluruh route berada di `routes/web.php` (domain) dan `routes/settings.php` (aku
 | `POST /logout`                     | Mengakhiri sesi lalu mengarahkan ke `/login`.                   |
 | `POST /verify-whatsapp`            | Memverifikasi kode OTP.                                         |
 | `POST /verify-whatsapp/resend`     | Kirim ulang kode OTP dengan pembatasan frekuensi.               |
-| `POST /kosts/{kost}/contact`       | Ditunda. Kontak WhatsApp dihitung di server pada halaman detail tipe kamar; endpoint ini belum dibuat. |
+| `POST /kosts/{kost}/contact`       | Ditunda. Kontak dihitung di server dengan gerbang loginRedirect untuk Guest; endpoint belum dibuat. |
 | `POST /notifications/read`         | Menandai notifikasi sudah dibaca.                               |
 | `POST /notifications/read-all`     | Menandai seluruh notifikasi milik pengguna sudah dibaca.        |
 | `GET /storage/local/{path}`        | Menyajikan berkas privat bertanda tangan (disediakan framework). |
@@ -346,8 +344,8 @@ Input lokasi  -->  Geoapify Autocomplete (klien)  -->  { lat, lng }
 ### 6.3 Kontak Pemilik melalui WhatsApp
 
 1. Halaman detail tipe kamar menghitung `whatsapp_url` di server dari `kosts.owner.whatsapp_number`: karakter non-digit dibuang dan awalan `0` diubah menjadi `62`.
-2. Tautan `https://wa.me/<nomor>?text=...` berisi draf nama kost, nama tipe kamar, dan harga per bulan. Guest maupun Customer membukanya langsung di tab baru; tidak ada login, endpoint kontak, atau pencatatan di server.
-3. Bila nomor kosong, tombol diganti keterangan "Nomor belum tersedia" dan halaman tetap tampil.
+2. Tautan `https://wa.me/<nomor>?text=...` berisi draf nama lengkap Customer yang login, nama kost, nama tipe kamar, harga sewa per bulan, dan URL halaman detail tipe kamar. URL hanya dibangun untuk pengguna yang sudah login; Guest menerima URL `null` pada props dan diarahkan ke halaman login dengan pengembalian ke halaman detail semula.
+3. Bila nomor kosong atau pengguna belum login, tombol diganti keterangan "Nomor belum tersedia" dan halaman tetap tampil.
 4. Pesan tetap berupa draf yang dapat diubah sebelum dikirim (FR-KTK-05). Sistem tidak pernah mengirim pesan sendiri.
 5. Ajukan Sewa dan endpoint `POST /kosts/{kost}/contact` ditunda; lihat §12.
 
@@ -492,7 +490,7 @@ Dokumen ini menggambarkan target. Keadaan kode pada saat dokumen ditulis:
 
 Halaman depan publik sudah terpisah dari kerangka Laravel: rute `/` ditangani `App\Http\Controllers\LandingController` dan dirender oleh `resources/js/pages/landing.tsx` tanpa `AppLayout`, dengan navbar, panel pencarian nonaktif, serta bagian kost terbaru dan lokasi populer yang hanya muncul bila datanya ada. Pengguna dengan peran Customer yang membuka `/dashboard` dialihkan ke halaman depan, sedangkan Pemilik Kost, Admin, dan Super Admin tetap melihat dasbor sesuai perannya.
 
-Halaman detail tipe kamar (`/kosts/{kost}/tipe/{roomType}`) dan filter `kota` dibangun lewat change `add-room-type-detail-page`. Kontak pemilik memakai tautan `wa.me` langsung tanpa login dan tanpa Ajukan Sewa. Karena itu FR-SRC-08 dan FR-KTK-02/03/04/06 yang masih menyebut detail per kost, login, dan Ajukan Sewa memerlukan revisi terpisah di luar change ini.
+Halaman detail tipe kamar (`/kosts/{kost}/tipe/{roomType}`) dan filter `kota` dibangun lewat change `add-room-type-detail-page`. Kontak pemilik memakai tombol Hubungi Pemilik dengan gerbang login untuk Guest memakai pola `loginRedirect` yang sudah ada. Template pesan memuat nama lengkap Customer yang login, nama kost, nama tipe kamar, harga sewa per bulan, dan URL halaman detail tipe kamar. Keputusan tanpa Ajukan Sewa dicatat eksplisit di proposal change `add-whatsapp-contact-options`, spec `domain/kost-catalog`, dan ROADMAP M3.2.
 
 Perubahan pada dokumen ini mengikuti aturan yang sama dengan dokumen lain di `docs/`: versi terkini pada berkas ini, versi lama beku di `docs/Architecture/logs/` bila pemilik dokumen memutuskan pengelolaan versi diterapkan.
 
