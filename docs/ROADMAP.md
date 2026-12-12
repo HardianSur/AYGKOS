@@ -31,10 +31,10 @@
 | M3.3 | Customer: favorit tipe kamar | FR-FAV-01 s.d. FR-FAV-05 | Selesai |
 | M4.1 | Aduan | FR-ADU-01 s.d. FR-ADU-05 | Selesai |
 | M4.2 | Notifikasi in-app | FR-NTF-01, FR-NTF-02 | Selesai |
-| M4.3 | Admin: pengguna dan laporan | FR-ADM-USR-01, FR-ADM-USR-02, FR-ADM-REP-01, FR-ADM-REP-02 | Sebagian |
+| M4.3 | Admin: pengelolaan pengguna | FR-ADM-USR-01, FR-ADM-USR-02 | Selesai |
 | M5 | Pengerasan: audit otorisasi, cakupan tes, gate mutu | — | Belum |
 
-Kode FR merujuk `docs/FunctionalRequirment/functional_requirment.md` (67 FR, 13 kelompok).
+Kode FR merujuk `docs/FunctionalRequirment/functional_requirment.md` (64 FR, 13 kelompok).
 
 ---
 
@@ -340,30 +340,29 @@ Kode FR merujuk `docs/FunctionalRequirment/functional_requirment.md` (67 FR, 13 
 
 **Prasyarat:** M4 (pemicu notifikasi) dan M4.1 (bila notifikasi aduan disertakan).
 
-**Berikutnya:** M4.3 — pengelolaan pengguna dan laporan.
+**Berikutnya:** M4.3 — pengelolaan pengguna.
 
 ---
 
-## 13. M4.3 — Admin: Pengguna dan Laporan
+## 13. M4.3 — Admin: Pengelolaan Pengguna
 
-**FR:** FR-ADM-USR-01, FR-ADM-USR-02, FR-ADM-REP-01, FR-ADM-REP-02.
+**FR:** FR-ADM-USR-01, FR-ADM-USR-02. (Laporan tidak lagi menjadi fitur terpisah; seluruh isinya tercakup `FR-DSH-02` pada dashboard Admin.)
 
 **Deliverable**
 
 - Daftar pengguna dengan filter peran dan status, pencarian nama atau email, serta pagination (FR-ADM-USR-01); akun nonaktif tidak dapat login dan seluruh kostnya hilang dari tampilan publik.
 - Admin menonaktifkan dan mengaktifkan akun Customer serta Pemilik Kost; Super Admin dapat melakukan hal yang sama pada akun Admin (FR-ADM-USR-02).
 - Perubahan status akun sendiri dan akun Super Admin mana pun ditolak, dengan tombol aksi nonaktif beserta alasan pada baris yang tidak boleh disentuh.
-- Ringkasan statistik: jumlah kost per status, jumlah kamar tersedia, jumlah pengguna per peran, jumlah aduan per status (FR-ADM-REP-01).
-- Filter periode waktu pada ringkasan (FR-ADM-REP-02).
+- Laporan admin berupa ringkasan statistik per status, kamar tersedia, pengguna per peran, aduan per status, serta filter periode, disajikan pada dashboard Admin (`FR-DSH-02`).
 - `UserPolicy` dan Form Request `UpdateUserStatusRequest`.
 
 **Exit criteria**
 
-- [ ] Menonaktifkan akun memblokir login berikutnya dan menyembunyikan kost miliknya dari publik.
-- [ ] Admin tidak dapat menonaktifkan akunnya sendiri, akun Admin lain, atau akun Super Admin.
-- [ ] Super Admin dapat menonaktifkan akun Admin, tetapi tidak akun sendiri atau Super Admin lain.
-- [ ] Statistik cocok dengan hitungan langsung pada basis data untuk periode yang sama.
-- [ ] Filter periode mengubah angka sesuai rentang yang dipilih.
+- [x] Menonaktifkan akun memblokir login berikutnya dan menyembunyikan kost miliknya dari publik.
+- [x] Admin tidak dapat menonaktifkan akunnya sendiri, akun Admin lain, atau akun Super Admin.
+- [x] Super Admin dapat menonaktifkan akun Admin, tetapi tidak akun sendiri atau Super Admin lain.
+- [x] Statistik cocok dengan hitungan langsung pada basis data untuk periode yang sama.
+- [x] Filter periode mengubah angka sesuai rentang yang dipilih.
 
 **Prasyarat:** M4, M4.1.
 
@@ -405,7 +404,7 @@ M0 Foundation (Sebagian)
                       -> M3.3 Favorit Tipe Kamar
                           -> M4.1 Aduan
                           -> M4.2 Notifikasi
-                              -> M4.3 Pengguna dan Laporan
+                              -> M4.3 Pengelolaan Pengguna
                                   -> M5 Pengerasan
 ```
 

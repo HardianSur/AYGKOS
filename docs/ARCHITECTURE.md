@@ -241,10 +241,8 @@ Seluruh route berada di `routes/web.php` (domain) dan `routes/settings.php` (aku
 | 24  | Detail Verifikasi  | Detail kost, dokumen, serta aksi setujui atau tolak dengan alasan; penangguhan kost. | `/admin/kosts/{kost}`        | Admin, Super Admin |
 | 25  | Pengelolaan Pengguna | Daftar pengguna, filter peran dan status, pencarian, serta penonaktifan dan pengaktifan akun; Super Admin juga mengubah status akun Admin. | `/admin/users`                 | Admin, Super Admin |
 | 26  | Penanganan Aduan   | Daftar aduan dengan filter status dan kategori, detail, ubah status, tulis tanggapan. | `/admin/complaints`         | Admin, Super Admin |
-| 27  | Laporan            | Statistik jumlah kost per status, kamar tersedia, pengguna per peran, aduan per status, dengan filter periode. | `/admin/reports` | Admin, Super Admin |
-| 28  | Master Fasilitas   | Daftar, tambah, ubah, dan hapus master fasilitas beserta ruang lingkup dan ikon.    | `/admin/facilities`            | Admin, Super Admin |
-| 29  | Master Peraturan   | Daftar, tambah, ubah, dan hapus master peraturan beserta ruang lingkupnya.           | `/admin/rules`                 | Admin, Super Admin |
-| 30  | Master Spesifikasi | Daftar, tambah, ubah, dan hapus master spesifikasi beserta jenis masukan dan satuan. | `/admin/specifications`        | Admin, Super Admin |
+| 27  | Master Fasilitas   | Daftar, tambah, ubah, dan hapus master fasilitas beserta ruang lingkup dan ikon.    | `/admin/facilities`            | Admin, Super Admin |
+| 28  | Master Peraturan   | Daftar, tambah, ubah, dan hapus master peraturan beserta ruang lingkupnya.           | `/admin/rules`                 | Admin, Super Admin |
 
 ### 5.5 Route Tanpa Halaman
 
