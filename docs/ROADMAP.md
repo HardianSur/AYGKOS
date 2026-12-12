@@ -237,7 +237,7 @@ Kode FR merujuk `docs/FunctionalRequirment/functional_requirment.md` (67 FR, 13 
 
 **Data demo**
 
-- `php artisan db:seed --class=DemoDataSeeder` mengisi 1 Super Admin, 10 Admin, 1.000 Customer, 300 Pemilik Kost, 250 kost (220 Disetujui, 3 terhapus lunak, 11 di antaranya klaster Satu University), 400 tipe kamar, foto, dan dokumen. Seeder ini tidak dirangkai ke `DatabaseSeeder`, jadi `migrate:fresh --seed` dan pengujian tidak menjalankannya. Sebelum menulis, seeder menolak produksi, menuntut `DEMO_SEED=true` dan `DEMO_SEED_PASSWORD` minimal 12 karakter, serta menolak basis data yang sudah memiliki Admin atau Super Admin non-demo. Semua baris ditandai `@demo.aygkos.test` dan dibersihkan lebih dulu pada setiap pemanggilan, sehingga aman diulang.
+- `php artisan db:seed --class=DemoDataSeeder` mengisi 1 Super Admin, 10 Admin, 1.000 Customer, 300 Pemilik Kost, 250 kost (220 Disetujui, 3 terhapus lunak, 11 di antaranya klaster Satu University), 400 tipe kamar, foto, dan dokumen. Seeder ini tidak dirangkai ke `DatabaseSeeder`, jadi `migrate:fresh --seed` dan pengujian tidak menjalankannya. Sebelum menulis, seeder menolak produksi, menuntut `DEMO_SEED=true` dan `DEMO_SEED_PASSWORD` minimal 8 karakter, serta menolak basis data yang sudah memiliki Admin atau Super Admin non-demo. Semua baris ditandai `@demo.aygkos.test` dan dibersihkan lebih dulu pada setiap pemanggilan, sehingga aman diulang.
 
 **Exit criteria**
 

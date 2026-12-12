@@ -32,7 +32,7 @@ Sistem SHALL menyediakan satu seeder data demo yang hanya berjalan ketika dipang
 
 ### Requirement: Seeder demo hanya berjalan pada basis data demo terisolasi
 
-Sebelum menulis apa pun, seeder demo SHALL menolak berjalan bila `APP_ENV` bernilai `production`, bila `DEMO_SEED` belum bernilai benar, bila basis data sudah memiliki akun `admin` atau `super_admin` non-demo, atau bila `DEMO_SEED_PASSWORD` kosong atau kurang dari 12 karakter. Kata sandi bersama akun demo SHALL dibaca dari `DEMO_SEED_PASSWORD` dan SHALL NOT ditulis di kode.
+Sebelum menulis apa pun, seeder demo SHALL menolak berjalan bila `APP_ENV` bernilai `production`, bila `DEMO_SEED` belum bernilai benar, bila basis data sudah memiliki akun `admin` atau `super_admin` non-demo, atau bila `DEMO_SEED_PASSWORD` kosong atau kurang dari 8 karakter. Kata sandi bersama akun demo SHALL dibaca dari `DEMO_SEED_PASSWORD` dan SHALL NOT ditulis di kode.
 
 #### Scenario: Produksi ditolak
 
@@ -51,7 +51,7 @@ Sebelum menulis apa pun, seeder demo SHALL menolak berjalan bila `APP_ENV` berni
 
 #### Scenario: Kata sandi demo belum dikonfigurasi
 
-- **WHEN** seeder dijalankan tanpa `DEMO_SEED_PASSWORD` atau dengan kata sandi kurang dari 12 karakter
+- **WHEN** seeder dijalankan tanpa `DEMO_SEED_PASSWORD` atau dengan kata sandi kurang dari 8 karakter
 - **THEN** seeder berhenti tanpa menulis data demo
 
 ### Requirement: Volume dan kelengkapan data demo
