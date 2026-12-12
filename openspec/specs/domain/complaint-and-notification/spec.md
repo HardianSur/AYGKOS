@@ -8,7 +8,7 @@ Menyimpan aduan pengguna beserta lampiran dan tanggapan Admin, serta notifikasi 
 
 ### Requirement: Aduan menyimpan pengadu, kategori, isi, dan status penanganan
 
-Setiap baris `complaints` SHALL menyimpan pengadu, kategori, judul, deskripsi, dan status dengan nilai awal `baru`. Kategori SHALL berupa salah satu dari `laporan_kost`, `laporan_pengguna`, `kendala_sistem`, atau `lainnya`. Status SHALL berupa salah satu dari `baru`, `diproses`, atau `selesai`.
+Setiap baris `complaints` SHALL menyimpan pengadu, kategori, judul, deskripsi, dan status dengan nilai awal `baru`. Kategori SHALL berupa salah satu dari `laporan_kost`, `laporan_pengguna`, `kendala_sistem`, atau `lainnya`. Status SHALL berupa salah satu dari `baru`, `diproses`, atau `selesai`. Aduan berkategori `laporan_kost` boleh merujuk satu `room_type_id` yang merupakan tipe kamar milik `kost_id`-nya; kategori lain SHALL NOT menyimpannya.
 
 #### Scenario: Aduan baru berstatus baru
 
@@ -24,6 +24,16 @@ Setiap baris `complaints` SHALL menyimpan pengadu, kategori, judul, deskripsi, d
 
 - **WHEN** aduan berkategori `kendala_sistem` dibuat tanpa menyebut kost
 - **THEN** `kost_id` bernilai kosong dan aduan tetap tersimpan
+
+#### Scenario: Aduan laporan_kost boleh merujuk tipe kamar
+
+- **WHEN** aduan berkategori `laporan_kost` dibuat dengan menyebut tipe kamar milik kostnya
+- **THEN** `room_type_id` terisi dan merujuk baris `room_types` milik `kost_id` tersebut
+
+#### Scenario: Tipe kamar tidak tersimpan untuk kategori lain
+
+- **WHEN** aduan berkategori `lainnya` dibuat dengan menyebut tipe kamar
+- **THEN** `room_type_id` bernilai kosong dan aduan tetap tersimpan
 
 ### Requirement: Aduan menyimpan tanggapan Admin beserta waktunya
 
@@ -142,3 +152,17 @@ Penulisan notifikasi keputusan verifikasi SHALL menjadi bagian dari perubahan st
 
 - **WHEN** keputusan verifikasi berhasil diproses
 - **THEN** perubahan status kost dan baris notifikasinya sama-sama tersimpan
+
+### Requirement: Rujukan tipe kamar pada aduan mengikuti aturan hapus kost
+
+`complaints.room_type_id` SHALL berupa UUID yang merujuk `room_types` dan boleh kosong. Ketika baris `room_types` yang dirujuk dihapus, atau kost pemiliknya dihapus, `room_type_id` pada aduan SHALL menjadi kosong tanpa menghapus baris aduan.
+
+#### Scenario: Tipe kamar dihapus mengosongkan rujukan
+
+- **WHEN** baris `room_types` yang dirujuk sebuah aduan dihapus
+- **THEN** `room_type_id` pada aduan menjadi kosong dan baris aduan tetap tersimpan
+
+#### Scenario: Kost dihapus mengosongkan rujukan kost dan tipe kamar
+
+- **WHEN** kost yang dirujuk sebuah aduan dihapus
+- **THEN** `kost_id` dan `room_type_id` pada aduan menjadi kosong dan baris aduan tetap tersimpan
