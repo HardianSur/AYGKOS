@@ -231,9 +231,7 @@ Kode FR merujuk `docs/FunctionalRequirment/functional_requirment.md` (64 FR, 13 
 - Halaman detail kost: nama, alamat, lokasi peta, tipe, deskripsi, tipe kamar aktif berurutan (spesifikasi, fasilitas kamar, peraturan khusus, catatan), fasilitas umum, peraturan kost, galeri foto berkategori, nama Pemilik Kost (FR-SRC-08).
 - Hanya kost Disetujui, kost aktif, dan pemilik aktif yang tampil (FR-SRC-09).
 - Pencarian radius: bounding box pada indeks `(latitude, longitude)` dilanjutkan Haversine di SQL (tugas 3.6 tertunda dari M0), tanpa PostGIS.
-- Tombol Hubungi Pemilik dengan pilihan Tanya Kost dan Ajukan Sewa (FR-KTK-01, FR-KTK-02), template pesan terisi nama kost, nama tipe kamar, harga sewa per bulan, dan nama Customer (FR-KTK-03).
-- Ajukan Sewa hanya untuk tipe kamar aktif dengan kamar tersedia lebih dari nol (FR-KTK-04); sistem hanya mengisi draf WhatsApp tanpa mengirim (FR-KTK-05).
-- Guest diarahkan ke login lalu dikembalikan ke detail kost (FR-KTK-06).
+- Tombol Hubungi Pemilik dengan template pesan berisi nama lengkap Customer yang login, nama kost, nama tipe kamar, harga sewa per bulan, dan URL halaman detail tipe kamar (FR-KTK-03). Gerbang login untuk Guest memakai pola `loginRedirect` yang sudah ada (FR-KTK-06). Pilihan Ajukan Sewa (FR-KTK-02, FR-KTK-04) tidak dikerjakan sesuai keputusan di proposal `add-whatsapp-contact-options`. Sistem hanya mengisi draf WhatsApp tanpa mengirim (FR-KTK-05).
 
 **Data demo**
 
@@ -246,8 +244,8 @@ Kode FR merujuk `docs/FunctionalRequirment/functional_requirment.md` (64 FR, 13 
 - [ ] Filter harga, tipe, ketersediaan, dan fasilitas diterapkan bersamaan tanpa mengabaikan salah satunya.
 - [ ] Paginasi konsisten: jumlah hasil dan halaman sesuai pada peta maupun daftar.
 - [ ] Kost berstatus selain Disetujui, atau milik Pemilik nonaktif, tidak muncul pada daftar maupun detail.
-- [ ] Tombol Ajukan Sewa tidak tersedia untuk tipe kamar Nonaktif atau tanpa kamar tersedia.
-- [ ] Guest yang memilih Hubungi Pemilik kembali ke detail kost setelah login.
+- [ ] Tombol Ajukan Sewa tidak tersedia untuk tipe kamar Nonaktif atau tanpa kamar tersedia. _Tidak dikerjakan sesuai keputusan di proposal `add-whatsapp-contact-options`; FR-KTK-02 dan FR-KTK-04 tetap tidak terpenuhi._
+- [x] Guest yang memilih Hubungi Pemilik kembali ke detail kost setelah login. _Dibuktikan pada tes langkah 2 (`tests/Feature/Search/RoomTypeDetailTest.php`): Guest menerima `whatsappUrl` null dan `loginRedirect` URI halaman detail._
 - [ ] Halaman tanpa `window` aman dirender di SSR (Leaflet dimuat dinamis).
 
 **Prasyarat:** M3 (data kost yang layak tampil).
