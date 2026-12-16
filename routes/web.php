@@ -101,6 +101,7 @@ Route::middleware(['auth', 'verified', 'role:admin,super_admin'])
         Route::post('complaints/{complaint}/respond', [AdminComplaintController::class, 'respond'])->name('complaints.respond');
 
         Route::get('users', [UserController::class, 'index'])->name('users.index');
+        Route::post('users', [UserController::class, 'store'])->name('users.store');
         Route::put('users/{user}/status', [UserController::class, 'updateStatus'])->name('users.status');
 
         Route::get('kosts', [AdminKostController::class, 'index'])->name('kosts.index');

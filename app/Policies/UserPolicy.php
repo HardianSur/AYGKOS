@@ -15,6 +15,14 @@ class UserPolicy
     }
 
     /**
+     * Only an active Super Admin may create a new Admin account.
+     */
+    public function createAdmin(User $actor): bool
+    {
+        return $actor->is_active && $actor->isSuperAdmin();
+    }
+
+    /**
      * Decide whether the actor may toggle the target account's active status.
      *
      * Matrix:

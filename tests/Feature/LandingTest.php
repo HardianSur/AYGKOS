@@ -142,7 +142,7 @@ test('kosts without an active room type are skipped', function () {
         ->assertInertia(fn (Assert $page) => $page
             ->component('landing')
             ->has('kosts', 0)
-            ->where('cityCount', 0));
+            ->missing('cityCount'));
 });
 
 test('at most six kosts are listed newest first', function () {
@@ -310,31 +310,13 @@ test('a kost card lists at most four facilities with their icon names', function
             ->where('kosts.0.facilities.0.name', 'AC'));
 });
 
-test('the city count is the number of distinct cities among the listed kosts', function () {
-    $owner = landingOwner();
-    $cities = ['Jatinangor', 'Jatinangor', 'Bandung', 'Bogor', 'Jakarta', 'Depok'];
-
-    foreach ($cities as $index => $city) {
-        $kost = landingKost(
-            $owner,
-            ['name' => "Kost Kota {$index}", 'city' => $city],
-            now()->subMinutes(20 - $index),
-        );
-        $kost->roomTypes()->create([
-            'name' => 'Kamar A',
-            'price_per_month' => 900000,
-            'total_rooms' => 2,
-            'available_rooms' => 1,
-            'status' => 'aktif',
-        ]);
-    }
-
+test('the landing page no longer sends a city count', function () {
     $this->get(route('home'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('landing')
-            ->has('kosts', 6)
-            ->where('cityCount', 5));
+            ->has('kosts')
+            ->missing('cityCount'));
 });
 
 test('logging out returns the visitor to the landing page as a guest', function () {
