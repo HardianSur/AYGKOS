@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StoreAdminRequest;
 use App\Http\Requests\Admin\UpdateUserStatusRequest;
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -57,12 +59,43 @@ class UserController extends Controller
 
         return Inertia::render('admin/users/index', [
             'users' => $users,
+            'can_create_admin' => Gate::forUser($actor)->allows('createAdmin', User::class),
             'filters' => [
                 'role' => $role,
                 'status' => $status,
                 'q' => $search !== '' ? $search : null,
             ],
         ]);
+    }
+
+    /**
+     * Create a new Admin account that can sign in immediately.
+     */
+    public function store(StoreAdminRequest $request): RedirectResponse
+    {
+        Gate::authorize('createAdmin', User::class);
+
+        /** @var array{name: string, email: string, password: string} $data */
+        $data = $request->validated();
+
+        $user = User::create([
+            'role_id' => Role::where('name', 'admin')->value('id'),
+            'name' => $data['name'],
+            'email' => $data['email'],
+            'password' => $data['password'],
+        ]);
+
+        $user->forceFill([
+            'email_verified_at' => now(),
+            'is_active' => true,
+        ])->save();
+
+        Inertia::flash('toast', [
+            'type' => 'success',
+            'message' => "Akun Admin {$user->name} dibuat. Akun baru dapat login segera.",
+        ]);
+
+        return back();
     }
 
     /**

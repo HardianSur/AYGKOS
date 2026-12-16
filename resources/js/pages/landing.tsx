@@ -10,7 +10,6 @@ import {
 
 type Props = {
     kosts: LandingKost[];
-    cityCount: number;
     geoapifyKey: string | null;
 };
 
@@ -34,7 +33,7 @@ const heroPhotos = [
         width: 800,
         height: 800,
         priority: false,
-        className: 'h-40 object-cover lg:h-[168px]',
+        className: 'h-40 object-cover lg:h-[368px]',
         sizes: '(min-width: 1024px) 24vw, 100vw',
     },
     {
@@ -50,7 +49,7 @@ const heroPhotos = [
     },
 ] as const;
 
-export default function Landing({ kosts, cityCount, geoapifyKey }: Props) {
+export default function Landing({ kosts, geoapifyKey }: Props) {
     return (
         <div className="flex min-h-screen flex-col bg-canvas font-brand">
             <Head title="Kost untuk mahasiswa" />
@@ -70,12 +69,11 @@ export default function Landing({ kosts, cityCount, geoapifyKey }: Props) {
             >
                 <LandingHero
                     kostCount={kosts.length}
-                    cityCount={cityCount}
                     geoapifyKey={geoapifyKey}
                     heroPhotos={heroPhotos}
                 />
                 <LandingLatestSection kosts={kosts} />
-                <LandingCities hasRecommendations={kosts.length > 0} />
+                <LandingCities />
             </main>
 
             <footer className="border-t border-hairline bg-surface">
@@ -84,6 +82,9 @@ export default function Landing({ kosts, cityCount, geoapifyKey }: Props) {
                     <p className="max-w-[70ch] text-sm leading-[22px] text-ink-soft">
                         Marketplace kost untuk mahasiswa. Hubungi pemilik
                         langsung lewat WhatsApp.
+                    </p>
+                    <p className="text-sm leading-[22px] text-ink-soft">
+                        © 2026 AYGKOS. Seluruh hak cipta dilindungi.
                     </p>
                 </div>
             </footer>

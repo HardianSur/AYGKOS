@@ -28,7 +28,7 @@ Rute `/` SHALL merender halaman landing untuk pengunjung yang belum masuk maupun
 
 ### Requirement: Navbar menyesuaikan status masuk
 
-Navbar landing SHALL menampilkan tautan masuk dan daftar bagi pengunjung yang belum masuk, dan SHALL menampilkan identitas akun beserta kendali keluar bagi pengguna yang sudah masuk. Setiap tautan dan kendali pada navbar SHALL menuju tujuan yang benar-benar ada.
+Navbar landing SHALL menampilkan tautan masuk dan daftar bagi pengunjung yang belum masuk, dan SHALL menampilkan identitas akun beserta kendali keluar bagi pengguna yang sudah masuk. Setiap tautan dan kendali pada navbar SHALL menuju tujuan yang benar-benar ada. Brand navbar SHALL memakai logo rumah.
 
 #### Scenario: Tamu melihat tautan masuk dan daftar
 
@@ -49,6 +49,11 @@ Navbar landing SHALL menampilkan tautan masuk dan daftar bagi pengunjung yang be
 
 - **WHEN** halaman landing dirender
 - **THEN** setiap tautan dan tombol menuju rute yang ada atau bagian halaman yang ada, dan tidak ada kendali yang mengabaikan tekanannya
+
+#### Scenario: Brand memakai logo rumah
+
+- **WHEN** halaman landing dirender pada mode terang maupun gelap
+- **THEN** brand menampilkan logo rumah, bukan logo Laravel
 
 ### Requirement: Panel pencarian mengarah ke halaman pencarian
 
@@ -143,41 +148,6 @@ Karena bagian ini adalah navigasi editorial, bukan klaim inventaris, ia SHALL te
 - **WHEN** sebuah kartu kota dirender
 - **THEN** kartu tidak menampilkan jumlah kost, harga, atau klaim ketersediaan
 
-### Requirement: Kartu kota menuju tujuan yang benar-benar ada
-
-Seluruh permukaan kartu kota SHALL menjadi satu tautan ke anchor `#rekomendasi` ketika daftar kost terbaru tidak kosong, dengan lingkaran panah sebagai penanda visual di dalamnya. Ketika daftar kosong sehingga anchor itu tidak ada, kartu SHALL dirender tanpa tautan. Tautan SHALL memiliki nama aksesibel yang menyebut nama kotanya dan tujuan sebenarnya, serta SHALL NOT menyiratkan penyaringan hasil pencarian.
-
-Kartu SHALL memberi umpan balik hover: bingkai dan lingkaran panah berubah menjadi warna aksen jingga (`--brand-ember`) dengan ikon berteks `ink` pada mode terang dan `canvas` pada mode gelap, disertai pembesaran foto ringan. Perubahan warna itu SHALL NOT menjadi satu-satunya penanda bahwa kartu dapat ditekan.
-
-#### Scenario: Hover menandai kartu dengan jingga
-
-- **WHEN** penunjuk berada di atas kartu kota pada mode terang
-- **THEN** bingkai kartu dan lingkaran panah berwarna `--brand-ember` dengan ikon `ink`
-
-#### Scenario: Hover mengikuti tema gelap
-
-- **WHEN** penunjuk berada di atas kartu kota pada mode gelap
-- **THEN** bingkai dan lingkaran panah memakai `--brand-ember` versi gelap dengan ikon `canvas`
-
-#### Scenario: Tanpa rekomendasi tidak ada tautan
-
-- **WHEN** daftar kost terbaru kosong
-- **THEN** kartu kota tidak memuat tautan maupun panah
-
-### Requirement: Hero menampilkan ringkasan data nyata
-
-Hero SHALL menampilkan ringkasan berisi jumlah kost yang tampil pada halaman dan jumlah kota berbeda pada daftar tersebut, keduanya dihitung dari data yang sama dengan daftar kost. Hero SHALL NOT menampilkan peta, penanda lokasi, atau klaim radius. Ringkasan SHALL tidak dirender ketika daftar kost kosong.
-
-#### Scenario: Ringkasan mengikuti isi daftar
-
-- **WHEN** daftar kost memuat empat kost di dua kota berbeda
-- **THEN** hero menampilkan empat kost dan dua kota
-
-#### Scenario: Tanpa kost tidak ada ringkasan
-
-- **WHEN** tidak ada kost yang memenuhi syarat tampil publik
-- **THEN** hero tidak menampilkan ringkasan maupun penanda peta
-
 ### Requirement: Tautan bagian hanya menuju bagian yang dirender
 
 Navbar landing SHALL menampilkan tautan bagian halaman ("Beranda", "Cari Kost", "Rekomendasi", dan "Lokasi") yang menunjuk anchor, dan SHALL NOT merender tautan ke bagian yang tidak dirender pada kunjungan tersebut.
@@ -198,7 +168,7 @@ Halaman landing SHALL memakai preferensi tampilan aplikasi yang tersimpan, bukan
 
 ### Requirement: Halaman landing memenuhi struktur dokumen dan aksesibilitas dasar
 
-Halaman landing SHALL memiliki satu judul tingkat pertama, elemen `header`, `nav`, `main`, dan `footer`, atribut `lang` bernilai `id`, judul dokumen yang unik, tautan lompat ke konten utama sebagai sasaran fokus pertama, serta seluruh gambar dengan atribut `alt` dan ruang yang dipesan agar tata letak tidak bergeser saat gambar dimuat.
+Halaman landing SHALL memiliki satu judul tingkat pertama, elemen `header`, `nav`, `main`, dan `footer`, atribut `lang` bernilai `id`, judul dokumen yang unik, tautan lompat ke konten utama sebagai sasaran fokus pertama, serta seluruh gambar dengan atribut `alt` dan ruang yang dipesan agar tata letak tidak bergeser saat gambar dimuat. Footer SHALL menampilkan copyright 2026 AYGKOS.
 
 #### Scenario: Pengguna keyboard melewati navigasi
 
@@ -209,3 +179,37 @@ Halaman landing SHALL memiliki satu judul tingkat pertama, elemen `header`, `nav
 
 - **WHEN** halaman landing dibuka
 - **THEN** judul dokumen memuat nama AYGKOS dan bukan judul bawaan templat
+
+#### Scenario: Copyright terbaca di footer
+
+- **WHEN** halaman landing dirender
+- **THEN** footer menampilkan teks copyright 2026 AYGKOS
+
+### Requirement: Kartu kota menuju pencarian kota tersebut
+
+Seluruh permukaan kartu kota SHALL menjadi satu tautan ke `/kosts` dengan parameter `kota` bernilai nama kota kartu tersebut, pada setiap keadaan daftar rekomendasi. Tautan SHALL memiliki nama aksesibel yang menyebut nama kotanya dan tujuan pencarian, serta kartu SHALL NOT menampilkan jumlah kost, harga, atau klaim ketersediaan.
+
+#### Scenario: Klik kartu kota membuka pencarian tersaring kota
+
+- **WHEN** pengguna menekan kartu Bandung
+- **THEN** pengguna dibawa ke `/kosts?kota=Bandung` dan hasil tersaring hanya memuat kost yang kotanya tepat Bandung
+
+#### Scenario: Tanpa rekomendasi kartu tetap tautan
+
+- **WHEN** daftar kost terbaru kosong dan pengguna menekan kartu kota mana pun
+- **THEN** pengguna tetap dibawa ke halaman pencarian dengan parameter `kota` kartu tersebut, yang menampilkan keadaan kosong tanpa galat bila tidak ada hasil
+
+#### Scenario: Tidak ada angka yang dikarang
+
+- **WHEN** sebuah kartu kota dirender
+- **THEN** kartu tidak menampilkan jumlah kost, harga, atau klaim ketersediaan
+
+#### Scenario: Hover menandai kartu dengan jingga
+
+- **WHEN** penunjuk berada di atas kartu kota pada mode terang
+- **THEN** bingkai kartu dan lingkaran panah berwarna `--brand-ember` dengan ikon `ink`
+
+#### Scenario: Hover mengikuti tema gelap
+
+- **WHEN** penunjuk berada di atas kartu kota pada mode gelap
+- **THEN** bingkai dan lingkaran panah memakai `--brand-ember` versi gelap dengan ikon `canvas`

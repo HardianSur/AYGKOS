@@ -2,12 +2,12 @@
 
 ## Versi V012
 
-Dibuat: 12-12-2026:18:33 WIB
+Dibuat: 16-12-2026:20:21 WIB
 Dipensiunkan: -
 
 | Kode | Aktor | Fitur | Requirement | Prioritas |
 |---|---|---|---|---|
-| FR-AUT-01 | Guest | Registrasi | Sistem harus menyediakan formulir registrasi dengan pilihan peran Customer atau Pemilik Kost. Registrasi mandiri sebagai Admin tidak tersedia, dan akun Admin dibuat melalui seeder atau langsung di database. | Tinggi |
+| FR-AUT-01 | Guest | Registrasi | Sistem harus menyediakan formulir registrasi dengan pilihan peran Customer atau Pemilik Kost. Registrasi mandiri sebagai Admin tidak tersedia, dan akun Admin dibuat melalui seeder, langsung di database, atau oleh Super Admin dari halaman Pengguna. | Tinggi |
 | FR-AUT-02 | Guest | Registrasi | Sistem harus meminta nama lengkap, email, password, dan konfirmasi password pada registrasi Customer. | Tinggi |
 | FR-AUT-03 | Guest | Registrasi | Sistem harus meminta nama lengkap, email, nomor WhatsApp aktif, password, dan konfirmasi password pada registrasi Pemilik Kost. | Tinggi |
 | FR-AUT-04 | Guest | Registrasi | Sistem harus memvalidasi format email, keunikan email, kesesuaian password dengan konfirmasinya, kepatuhan password terhadap aturan kekuatan password (NFR), serta format dan keunikan nomor WhatsApp pada registrasi Pemilik Kost, dan menampilkan pesan kesalahan pada setiap kolom yang tidak valid. | Tinggi |
@@ -66,6 +66,7 @@ Dipensiunkan: -
 | FR-ADM-VER-03 | Admin | Verifikasi Kost | Sistem harus memungkinkan Admin menolak kost dengan menyertakan alasan penolakan. | Tinggi |
 | FR-ADM-USR-01 | Admin, Super Admin | Pengelolaan Pengguna | Sistem harus memungkinkan Admin dan Super Admin melihat daftar pengguna serta menonaktifkan dan mengaktifkan akun. Akun nonaktif tidak dapat login, dan kost milik Pemilik Kost nonaktif tidak ditampilkan kepada publik. | Sedang |
 | FR-ADM-USR-02 | Super Admin | Pengelolaan Pengguna | Sistem harus memungkinkan Super Admin menonaktifkan dan mengaktifkan akun Admin, serta menolak perubahan status akun sendiri dan akun Super Admin mana pun. | Sedang |
+| FR-ADM-USR-03 | Super Admin | Pengelolaan Pengguna | Sistem harus memungkinkan Super Admin membuat akun Admin baru dari halaman Pengguna dengan nama, email unik, dan kata sandi; akun hasil selalu ber-peran Admin, langsung terverifikasi email dan aktif sehingga dapat login segera, sedangkan Admin biasa tidak dapat membuat akun. | Sedang |
 | FR-ADM-KOS-01 | Admin | Pengelolaan Kost | Sistem harus memungkinkan Admin menangguhkan kost yang melanggar ketentuan dengan menyertakan alasan, dan kost berstatus Ditangguhkan tidak dapat diaktifkan kembali oleh Pemilik Kost. | Sedang |
 | FR-ADM-MST-01 | Admin | Master Fasilitas | Sistem harus memungkinkan Admin menambah, mengubah, dan menghapus master fasilitas beserta ruang lingkup (Umum atau Kamar) dan nama ikon, serta menolak penghapusan fasilitas yang masih dipakai kost atau tipe kamar. | Sedang |
 | FR-ADM-MST-02 | Admin | Master Peraturan | Sistem harus memungkinkan Admin menambah, mengubah, dan menghapus master peraturan beserta ruang lingkup (Kost atau Kamar) dan ikon dari daftar ikon aplikasi, serta menolak penghapusan peraturan yang masih dipakai kost atau tipe kamar. | Sedang |

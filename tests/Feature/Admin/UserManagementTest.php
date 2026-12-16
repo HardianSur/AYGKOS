@@ -23,6 +23,20 @@ function umOwner(array $attributes = []): User
     ], $attributes));
 }
 
+/**
+ * @param  array<string, mixed>  $overrides
+ * @return array<string, mixed>
+ */
+function umAdminPayload(array $overrides = []): array
+{
+    return array_merge([
+        'name' => 'Admin Baru',
+        'email' => 'admin-baru@example.com',
+        'password' => 'password-rahasia',
+        'password_confirmation' => 'password-rahasia',
+    ], $overrides);
+}
+
 test('admin sees the user list with all filters cleared', function () {
     $admin = umUser('admin');
     umUser('customer');
@@ -298,4 +312,120 @@ test('deactivating an owner hides their kost from search', function () {
     $this->get(route('kosts.index'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page->has('kosts.data', 0));
+});
+
+test('a super admin creates an admin account that can sign in immediately', function () {
+    $superAdmin = umUser('super_admin');
+
+    $this->actingAs($superAdmin)
+        ->post(route('admin.users.store'), umAdminPayload())
+        ->assertRedirect();
+
+    $newAdmin = User::where('email', 'admin-baru@example.com')->first();
+
+    expect($newAdmin)->not->toBeNull()
+        ->and($newAdmin?->role?->name)->toBe('admin')
+        ->and($newAdmin?->email_verified_at)->not->toBeNull()
+        ->and($newAdmin?->is_active)->toBeTrue();
+
+    $this->post(route('logout'));
+
+    $this->post(route('login'), [
+        'email' => 'admin-baru@example.com',
+        'password' => 'password-rahasia',
+    ])->assertRedirect();
+
+    expect($newAdmin)->not->toBeNull();
+    $this->assertAuthenticatedAs($newAdmin);
+});
+
+test('only a super admin sees the create admin prop', function (string $role, bool $expected) {
+    $user = umUser($role);
+
+    $this->actingAs($user)
+        ->get(route('admin.users.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('can_create_admin', $expected));
+})->with([
+    ['super_admin', true],
+    ['admin', false],
+]);
+
+test('an admin cannot create an admin account', function () {
+    $admin = umUser('admin');
+    $count = User::count();
+
+    $this->actingAs($admin)
+        ->post(route('admin.users.store'), umAdminPayload())
+        ->assertForbidden();
+
+    expect(User::count())->toBe($count)
+        ->and(User::where('email', 'admin-baru@example.com')->exists())->toBeFalse();
+});
+
+test('an inactive super admin cannot create an admin account', function () {
+    $superAdmin = umUser('super_admin', ['is_active' => false]);
+
+    $this->actingAs($superAdmin)
+        ->post(route('admin.users.store'), umAdminPayload())
+        ->assertForbidden();
+
+    expect(User::where('email', 'admin-baru@example.com')->exists())->toBeFalse();
+});
+
+test('guests and customers cannot create an admin account', function (string $role) {
+    $response = $role === 'guest'
+        ? $this->post(route('admin.users.store'), umAdminPayload())
+        : $this->actingAs(umUser($role))
+            ->post(route('admin.users.store'), umAdminPayload());
+
+    $role === 'guest'
+        ? $response->assertRedirect(route('login'))
+        : $response->assertForbidden();
+
+    expect(User::where('email', 'admin-baru@example.com')->exists())->toBeFalse();
+})->with(['guest', 'customer']);
+
+test('admin creation rejects a duplicate or malformed email', function (string $email) {
+    $superAdmin = umUser('super_admin');
+    umUser('customer', ['email' => 'admin-baru@example.com']);
+    $count = User::count();
+
+    $this->actingAs($superAdmin)
+        ->post(route('admin.users.store'), umAdminPayload(['email' => $email]))
+        ->assertSessionHasErrors('email');
+
+    expect(User::count())->toBe($count);
+})->with(['admin-baru@example.com', 'bukan-email']);
+
+test('admin creation rejects a mismatched or weak password', function (string $password, string $confirmation) {
+    $superAdmin = umUser('super_admin');
+
+    $this->actingAs($superAdmin)
+        ->post(route('admin.users.store'), umAdminPayload([
+            'password' => $password,
+            'password_confirmation' => $confirmation,
+        ]))
+        ->assertSessionHasErrors('password');
+
+    expect(User::where('email', 'admin-baru@example.com')->exists())->toBeFalse();
+})->with([
+    ['password-rahasia', 'password-berbeda'],
+    ['pendek', 'pendek'],
+]);
+
+test('a client supplied role never changes the created account role', function () {
+    $superAdmin = umUser('super_admin');
+    $superAdminRoleId = Role::where('name', 'super_admin')->value('id');
+
+    $this->actingAs($superAdmin)
+        ->post(route('admin.users.store'), umAdminPayload([
+            'role' => 'super_admin',
+            'role_id' => $superAdminRoleId,
+        ]))
+        ->assertRedirect();
+
+    $newAdmin = User::where('email', 'admin-baru@example.com')->first();
+
+    expect($newAdmin?->role?->name)->toBe('admin');
 });

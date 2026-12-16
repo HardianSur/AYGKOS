@@ -3,7 +3,7 @@
 ## Versi V011
 
 Dibuat: 11-12-2026:15:05 WIB
-Dipensiunkan: 12-12-2026:18:33 WIB
+Dipensiunkan: 16-12-2026:20:21 WIB
 
 | Kode | Aktor | Fitur | Requirement | Prioritas |
 |---|---|---|---|---|

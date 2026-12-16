@@ -34,55 +34,12 @@ function HeroPhoto({ photo }: { photo: HeroPhoto }) {
     );
 }
 
-/**
- * Ringkasan isi halaman: hanya angka yang bisa dihitung ulang dari daftar.
- */
-function HeroSummary({
-    kostCount,
-    cityCount,
-}: {
-    kostCount: number;
-    cityCount: number;
-}) {
-    if (kostCount === 0) {
-        return null;
-    }
-
-    return (
-        <div className="flex h-full flex-col justify-between gap-3 rounded-xl border border-hairline bg-surface p-4">
-            <dl className="flex flex-wrap items-start gap-x-8 gap-y-3">
-                <div>
-                    <dt className="text-xs leading-4 font-bold text-ink-soft">
-                        Kost tampil
-                    </dt>
-                    <dd className="text-[28px] leading-9 font-bold text-ink tabular-nums">
-                        {kostCount}
-                    </dd>
-                </div>
-                <div>
-                    <dt className="text-xs leading-4 font-bold text-ink-soft">
-                        Kota
-                    </dt>
-                    <dd className="text-[28px] leading-9 font-bold text-ink tabular-nums">
-                        {cityCount}
-                    </dd>
-                </div>
-            </dl>
-            <p className="text-sm leading-[22px] text-ink-soft">
-                Kost yang sudah disetujui dan tampil di halaman ini.
-            </p>
-        </div>
-    );
-}
-
 export function LandingHero({
     kostCount,
-    cityCount,
     geoapifyKey,
     heroPhotos,
 }: {
     kostCount: number;
-    cityCount: number;
     geoapifyKey: string | null;
     heroPhotos: readonly HeroPhoto[];
 }) {
@@ -114,20 +71,13 @@ export function LandingHero({
                     </div>
                 </div>
 
-                <div className="grid gap-3 sm:grid-cols-2 lg:col-span-6 lg:grid-cols-12 lg:items-start lg:gap-4">
-                    <div className="flex flex-col gap-3 sm:col-span-2 lg:col-span-7 lg:gap-4">
+                <div className="hidden lg:col-span-6 lg:grid lg:grid-cols-12 lg:items-start lg:gap-4">
+                    <div className="flex flex-col gap-3 lg:col-span-7 lg:gap-4">
                         <HeroPhoto photo={first} />
-                        {kostCount > 0 && (
-                            <div className="h-[184px]">
-                                <HeroSummary
-                                    kostCount={kostCount}
-                                    cityCount={cityCount}
-                                />
-                            </div>
-                        )}
+                        <HeroPhoto photo={third} />
                     </div>
 
-                    <div className="flex flex-col gap-3 sm:col-span-2 lg:col-span-5 lg:gap-4">
+                    <div className="flex flex-col gap-3 lg:col-span-5 lg:gap-4">
                         <HeroPhoto photo={second} />
                         {kostCount > 0 && (
                             <a
@@ -141,7 +91,6 @@ export function LandingHero({
                                 />
                             </a>
                         )}
-                        <HeroPhoto photo={third} />
                     </div>
                 </div>
             </div>

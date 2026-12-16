@@ -1,5 +1,7 @@
+import { Link } from '@inertiajs/react';
 import { ArrowRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { index as kostsIndex } from '@/routes/kosts';
 
 type LandingCity = {
     name: string;
@@ -38,15 +40,13 @@ const cities: LandingCity[] = [
     },
 ];
 
-function CityCard({
-    city,
-    hasRecommendations,
-}: {
-    city: LandingCity;
-    hasRecommendations: boolean;
-}) {
-    const body = (
-        <>
+function CityCard({ city }: { city: LandingCity }) {
+    return (
+        <Link
+            href={kostsIndex.url({ query: { kota: city.name } })}
+            aria-label={`Cari kost di ${city.name}`}
+            className="group relative block h-48 overflow-hidden rounded-xl border border-hairline bg-surface transition-colors hover:border-ember focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none lg:h-full"
+        >
             <img
                 src={city.photo}
                 alt={`Suasana ${city.name}`}
@@ -67,42 +67,18 @@ function CityCard({
                     {city.name}
                 </span>
 
-                {hasRecommendations && (
-                    <span
-                        aria-hidden="true"
-                        className="inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-white/50 bg-black/30 text-white group-hover:border-ember group-hover:bg-ember group-hover:text-ink dark:group-hover:text-canvas"
-                    >
-                        <ArrowRight className="size-4" />
-                    </span>
-                )}
+                <span
+                    aria-hidden="true"
+                    className="inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-white/50 bg-black/30 text-white group-hover:border-ember group-hover:bg-ember group-hover:text-ink dark:group-hover:text-canvas"
+                >
+                    <ArrowRight className="size-4" />
+                </span>
             </div>
-        </>
-    );
-
-    if (!hasRecommendations) {
-        return (
-            <div className="relative h-48 overflow-hidden rounded-xl border border-hairline bg-surface lg:h-full">
-                {body}
-            </div>
-        );
-    }
-
-    return (
-        <a
-            href="#rekomendasi"
-            aria-label={`${city.name}: lihat rekomendasi kost`}
-            className="group relative block h-48 overflow-hidden rounded-xl border border-hairline bg-surface transition-colors hover:border-ember focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none lg:h-full"
-        >
-            {body}
-        </a>
+        </Link>
     );
 }
 
-export function LandingCities({
-    hasRecommendations,
-}: {
-    hasRecommendations: boolean;
-}) {
+export function LandingCities() {
     return (
         <section
             id="lokasi-populer"
@@ -122,10 +98,7 @@ export function LandingCities({
                         key={city.name}
                         className={cn(city.tall && 'lg:row-span-2')}
                     >
-                        <CityCard
-                            city={city}
-                            hasRecommendations={hasRecommendations}
-                        />
+                        <CityCard city={city} />
                     </li>
                 ))}
             </ul>
