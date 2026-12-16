@@ -31,10 +31,10 @@
 | M3.3 | Customer: favorit tipe kamar | FR-FAV-01 s.d. FR-FAV-05 | Selesai |
 | M4.1 | Aduan | FR-ADU-01 s.d. FR-ADU-05 | Selesai |
 | M4.2 | Notifikasi in-app | FR-NTF-01, FR-NTF-02 | Selesai |
-| M4.3 | Admin: pengguna dan laporan | FR-ADM-USR-01, FR-ADM-USR-02, FR-ADM-REP-01, FR-ADM-REP-02 | Sebagian |
+| M4.3 | Admin: pengelolaan pengguna | FR-ADM-USR-01, FR-ADM-USR-02 | Selesai |
 | M5 | Pengerasan: audit otorisasi, cakupan tes, gate mutu | — | Belum |
 
-Kode FR merujuk `docs/FunctionalRequirment/functional_requirment.md` (67 FR, 13 kelompok).
+Kode FR merujuk `docs/FunctionalRequirment/functional_requirment.md` (64 FR, 13 kelompok).
 
 ---
 
@@ -231,9 +231,7 @@ Kode FR merujuk `docs/FunctionalRequirment/functional_requirment.md` (67 FR, 13 
 - Halaman detail kost: nama, alamat, lokasi peta, tipe, deskripsi, tipe kamar aktif berurutan (spesifikasi, fasilitas kamar, peraturan khusus, catatan), fasilitas umum, peraturan kost, galeri foto berkategori, nama Pemilik Kost (FR-SRC-08).
 - Hanya kost Disetujui, kost aktif, dan pemilik aktif yang tampil (FR-SRC-09).
 - Pencarian radius: bounding box pada indeks `(latitude, longitude)` dilanjutkan Haversine di SQL (tugas 3.6 tertunda dari M0), tanpa PostGIS.
-- Tombol Hubungi Pemilik dengan pilihan Tanya Kost dan Ajukan Sewa (FR-KTK-01, FR-KTK-02), template pesan terisi nama kost, nama tipe kamar, harga sewa per bulan, dan nama Customer (FR-KTK-03).
-- Ajukan Sewa hanya untuk tipe kamar aktif dengan kamar tersedia lebih dari nol (FR-KTK-04); sistem hanya mengisi draf WhatsApp tanpa mengirim (FR-KTK-05).
-- Guest diarahkan ke login lalu dikembalikan ke detail kost (FR-KTK-06).
+- Tombol Hubungi Pemilik dengan template pesan berisi nama lengkap Customer yang login, nama kost, nama tipe kamar, harga sewa per bulan, dan URL halaman detail tipe kamar (FR-KTK-03). Gerbang login untuk Guest memakai pola `loginRedirect` yang sudah ada (FR-KTK-06). Pilihan Ajukan Sewa (FR-KTK-02, FR-KTK-04) tidak dikerjakan sesuai keputusan di proposal `add-whatsapp-contact-options`. Sistem hanya mengisi draf WhatsApp tanpa mengirim (FR-KTK-05).
 
 **Data demo**
 
@@ -246,8 +244,8 @@ Kode FR merujuk `docs/FunctionalRequirment/functional_requirment.md` (67 FR, 13 
 - [ ] Filter harga, tipe, ketersediaan, dan fasilitas diterapkan bersamaan tanpa mengabaikan salah satunya.
 - [ ] Paginasi konsisten: jumlah hasil dan halaman sesuai pada peta maupun daftar.
 - [ ] Kost berstatus selain Disetujui, atau milik Pemilik nonaktif, tidak muncul pada daftar maupun detail.
-- [ ] Tombol Ajukan Sewa tidak tersedia untuk tipe kamar Nonaktif atau tanpa kamar tersedia.
-- [ ] Guest yang memilih Hubungi Pemilik kembali ke detail kost setelah login.
+- [ ] Tombol Ajukan Sewa tidak tersedia untuk tipe kamar Nonaktif atau tanpa kamar tersedia. _Tidak dikerjakan sesuai keputusan di proposal `add-whatsapp-contact-options`; FR-KTK-02 dan FR-KTK-04 tetap tidak terpenuhi._
+- [x] Guest yang memilih Hubungi Pemilik kembali ke detail kost setelah login. _Dibuktikan pada tes langkah 2 (`tests/Feature/Search/RoomTypeDetailTest.php`): Guest menerima `whatsappUrl` null dan `loginRedirect` URI halaman detail._
 - [ ] Halaman tanpa `window` aman dirender di SSR (Leaflet dimuat dinamis).
 
 **Prasyarat:** M3 (data kost yang layak tampil).
@@ -340,30 +338,29 @@ Kode FR merujuk `docs/FunctionalRequirment/functional_requirment.md` (67 FR, 13 
 
 **Prasyarat:** M4 (pemicu notifikasi) dan M4.1 (bila notifikasi aduan disertakan).
 
-**Berikutnya:** M4.3 — pengelolaan pengguna dan laporan.
+**Berikutnya:** M4.3 — pengelolaan pengguna.
 
 ---
 
-## 13. M4.3 — Admin: Pengguna dan Laporan
+## 13. M4.3 — Admin: Pengelolaan Pengguna
 
-**FR:** FR-ADM-USR-01, FR-ADM-USR-02, FR-ADM-REP-01, FR-ADM-REP-02.
+**FR:** FR-ADM-USR-01, FR-ADM-USR-02. (Laporan tidak lagi menjadi fitur terpisah; seluruh isinya tercakup `FR-DSH-02` pada dashboard Admin.)
 
 **Deliverable**
 
 - Daftar pengguna dengan filter peran dan status, pencarian nama atau email, serta pagination (FR-ADM-USR-01); akun nonaktif tidak dapat login dan seluruh kostnya hilang dari tampilan publik.
 - Admin menonaktifkan dan mengaktifkan akun Customer serta Pemilik Kost; Super Admin dapat melakukan hal yang sama pada akun Admin (FR-ADM-USR-02).
 - Perubahan status akun sendiri dan akun Super Admin mana pun ditolak, dengan tombol aksi nonaktif beserta alasan pada baris yang tidak boleh disentuh.
-- Ringkasan statistik: jumlah kost per status, jumlah kamar tersedia, jumlah pengguna per peran, jumlah aduan per status (FR-ADM-REP-01).
-- Filter periode waktu pada ringkasan (FR-ADM-REP-02).
+- Laporan admin berupa ringkasan statistik per status, kamar tersedia, pengguna per peran, aduan per status, serta filter periode, disajikan pada dashboard Admin (`FR-DSH-02`).
 - `UserPolicy` dan Form Request `UpdateUserStatusRequest`.
 
 **Exit criteria**
 
-- [ ] Menonaktifkan akun memblokir login berikutnya dan menyembunyikan kost miliknya dari publik.
-- [ ] Admin tidak dapat menonaktifkan akunnya sendiri, akun Admin lain, atau akun Super Admin.
-- [ ] Super Admin dapat menonaktifkan akun Admin, tetapi tidak akun sendiri atau Super Admin lain.
-- [ ] Statistik cocok dengan hitungan langsung pada basis data untuk periode yang sama.
-- [ ] Filter periode mengubah angka sesuai rentang yang dipilih.
+- [x] Menonaktifkan akun memblokir login berikutnya dan menyembunyikan kost miliknya dari publik.
+- [x] Admin tidak dapat menonaktifkan akunnya sendiri, akun Admin lain, atau akun Super Admin.
+- [x] Super Admin dapat menonaktifkan akun Admin, tetapi tidak akun sendiri atau Super Admin lain.
+- [x] Statistik cocok dengan hitungan langsung pada basis data untuk periode yang sama.
+- [x] Filter periode mengubah angka sesuai rentang yang dipilih.
 
 **Prasyarat:** M4, M4.1.
 
@@ -405,7 +402,7 @@ M0 Foundation (Sebagian)
                       -> M3.3 Favorit Tipe Kamar
                           -> M4.1 Aduan
                           -> M4.2 Notifikasi
-                              -> M4.3 Pengguna dan Laporan
+                              -> M4.3 Pengelolaan Pengguna
                                   -> M5 Pengerasan
 ```
 

@@ -122,6 +122,10 @@ export default function KostRoomTypeShow({
         user === null
             ? login.url({ query: { redirect: loginRedirect } })
             : reportUrl;
+    const whatsappLoginHref =
+        user === null
+            ? login.url({ query: { redirect: loginRedirect } })
+            : null;
 
     const mapMarkers = nearbyPlaces.map((place) => ({
         id: `nearby-${place.category}-${place.name}`,
@@ -527,7 +531,10 @@ export default function KostRoomTypeShow({
                                 </div>
                             </div>
 
-                            <WhatsAppButton url={whatsappUrl} />
+                            <WhatsAppButton
+                                url={whatsappUrl}
+                                loginHref={whatsappLoginHref}
+                            />
 
                             {canReport && (
                                 <Link

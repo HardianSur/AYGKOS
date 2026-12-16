@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Menyediakan master data fasilitas, aturan, dan spesifikasi kamar yang dikelola Admin, sehingga Pemilik Kost memilih dari daftar terkurasi alih-alih mengetik teks bebas dan tampilan katalog memiliki label serta ikon yang seragam.
+Menyediakan master data fasilitas dan aturan yang dikelola Admin, serta spesifikasi kamar sebagai master tertutup yang dikelola lewat seeder atau kode, sehingga Pemilik Kost memilih dari daftar terkurasi alih-alih mengetik teks bebas dan tampilan katalog memiliki label serta ikon yang seragam.
 
 ## Requirements
 
@@ -90,7 +90,7 @@ Setiap baris `specifications` SHALL menyimpan `name` unik, `input_type` bernilai
 
 ### Requirement: Admin mengelola master data
 
-Admin SHALL dapat menambah, mengubah, dan menghapus baris `facilities`, `rules`, dan `specifications` melalui halaman pengelolaan master data. Penghapusan SHALL ditolak selama baris tersebut masih dipakai pada kost atau tipe kamar mana pun. Mengubah `scope` sebuah fasilitas atau aturan SHALL ditolak selama baris itu masih dipakai, karena relasi yang ada berada di ruang lingkup lama.
+Admin SHALL dapat menambah, mengubah, dan menghapus baris `facilities` dan `rules` melalui halaman pengelolaan master data. Penghapusan SHALL ditolak selama baris tersebut masih dipakai pada kost atau tipe kamar mana pun. Mengubah `scope` sebuah fasilitas atau aturan SHALL ditolak selama baris itu masih dipakai, karena relasi yang ada berada di ruang lingkup lama. Baris `specifications` SHALL dikelola melalui seeder atau kode dan SHALL NOT memiliki halaman pengelolaan admin.
 
 #### Scenario: Master yang masih dipakai tidak dapat dihapus
 
@@ -100,7 +100,7 @@ Admin SHALL dapat menambah, mengubah, dan menghapus baris `facilities`, `rules`,
 #### Scenario: Aturan yang masih dipakai tidak dapat dihapus
 
 - **WHEN** Admin menghapus aturan yang masih dirujuk `kost_rules` atau `room_type_rules`
-- **THEN** penghapusan ditolak dan nama kost serta tipe kamar pemakainya ditampilkan
+- **THEN** penghapusan ditolak dan nama aturan beserta pemakainya ditampilkan
 
 #### Scenario: Ruang lingkup fasilitas yang masih dipakai tidak dapat diubah
 

@@ -93,7 +93,7 @@ class RoomTypeDetailController extends Controller
             'photos' => $photos,
             'overlayIndex' => min(4, count($photos) - 1),
             'otherRoomTypes' => $this->serializeOtherRoomTypes($otherRoomTypes, $favoriteIds, $kostPhotos),
-            'whatsappUrl' => $this->whatsappUrl($roomType, $kost, $owner),
+            'whatsappUrl' => $this->whatsappUrl($roomType, $kost, $owner, $request->user()),
             'loginRedirect' => $request->getRequestUri(),
             'reportUrl' => route('complaints.create', [
                 'kost' => $kost->id,
@@ -232,10 +232,14 @@ class RoomTypeDetailController extends Controller
     }
 
     /**
-     * Tautan WhatsApp pemilik dengan draf pesan berisi kost dan tipe kamar.
+     * Tautan WhatsApp pemilik dengan draf pesan berisi nama lengkap Customer, kost, tipe kamar, harga, dan URL posting.
      */
-    private function whatsappUrl(RoomType $roomType, Kost $kost, User $owner): ?string
+    private function whatsappUrl(RoomType $roomType, Kost $kost, User $owner, ?User $user): ?string
     {
+        if ($user === null) {
+            return null;
+        }
+
         $number = $owner->whatsapp_number;
 
         if (! is_string($number)) {
@@ -255,7 +259,8 @@ class RoomTypeDetailController extends Controller
         }
 
         $price = number_format($roomType->price_per_month, 0, ',', '.');
-        $message = "Halo, saya tertarik dengan {$kost->name} - {$roomType->name} ({$price}/bulan). Apakah masih tersedia?";
+        $url = route('kosts.rooms.show', [$kost, $roomType]);
+        $message = "Halo, saya tertarik dengan {$kost->name} - {$roomType->name} ({$price}/bulan). Apakah masih tersedia? Berikut tautan postingannya: {$url}";
 
         return 'https://wa.me/'.$digits.'?text='.rawurlencode($message);
     }

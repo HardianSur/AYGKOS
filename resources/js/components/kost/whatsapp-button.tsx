@@ -1,4 +1,13 @@
 import { cn } from '@/lib/utils';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+} from '@/components/ui/dialog';
 
 const focusRing =
     'focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none';
@@ -16,34 +25,70 @@ function WhatsAppIcon({ className }: { className?: string }) {
     );
 }
 
+const buttonClasses =
+    'inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-whatsapp px-5 text-sm leading-5 font-bold text-whatsapp-ink transition-colors hover:bg-whatsapp/90';
+
 export function WhatsAppButton({
     url,
+    loginHref,
     className,
 }: {
     url: string | null;
+    loginHref: string | null;
     className?: string;
 }) {
-    if (url === null) {
+    if (loginHref !== null) {
         return (
-            <p className="rounded-lg border border-hairline px-3 py-2 text-center text-xs leading-4 text-ink-soft">
-                Nomor belum tersedia
-            </p>
+            <Dialog>
+                <DialogTrigger asChild>
+                    <button
+                        type="button"
+                        className={cn(buttonClasses, focusRing, className)}
+                    >
+                        <WhatsAppIcon className="size-5 shrink-0" />
+                        <span>Hubungi Pemilik</span>
+                    </button>
+                </DialogTrigger>
+                <DialogContent className="sm:max-w-md">
+                    <DialogHeader>
+                        <DialogTitle>Login terlebih dahulu</DialogTitle>
+                        <DialogDescription>
+                            Untuk menghubungi pemilik, silakan login terlebih
+                            dahulu. Kami akan membawa Anda kembali ke halaman
+                            ini setelah login berhasil.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <DialogFooter>
+                        <a
+                            href={loginHref}
+                            className={cn(buttonClasses, focusRing)}
+                        >
+                            <WhatsAppIcon className="size-5 shrink-0" />
+                            <span>Login untuk menghubungi</span>
+                        </a>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+        );
+    }
+
+    if (url !== null) {
+        return (
+            <a
+                href={url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={cn(buttonClasses, focusRing, className)}
+            >
+                <WhatsAppIcon className="size-5 shrink-0" />
+                <span>Hubungi Pemilik</span>
+            </a>
         );
     }
 
     return (
-        <a
-            href={url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={cn(
-                'inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-whatsapp px-5 text-sm leading-5 font-bold text-whatsapp-ink transition-colors hover:bg-whatsapp/90',
-                focusRing,
-                className,
-            )}
-        >
-            <WhatsAppIcon className="size-5 shrink-0" />
-            <span>Hubungi Pemilik</span>
-        </a>
+        <p className="rounded-lg border border-hairline px-3 py-2 text-center text-xs leading-4 text-ink-soft">
+            Nomor belum tersedia
+        </p>
     );
 }
