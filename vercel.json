@@ -1,0 +1,13 @@
+{
+    "$schema": "https://openapi.vercel.sh/vercel.json",
+    "framework": "container",
+    "regions": ["sin1"],
+    "fluid": true,
+    "git": {
+        "deploymentEnabled": {
+            "*": false,
+            "main": true,
+            "prod": true
+        }
+    }
+}

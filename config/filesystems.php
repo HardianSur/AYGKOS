@@ -1,5 +1,20 @@
 <?php
 
+$useS3 = env('FILESYSTEM_BACKEND', 'local') === 's3';
+
+$s3Disk = [
+    'driver' => 's3',
+    // Vercel membuang AWS_ACCESS_KEY_ID/AWS_SECRET_ACCESS_KEY dari container,
+    // jadi nama khusus aplikasi dipakai lebih dulu dengan fallback AWS_*.
+    'key' => env('FILESYSTEM_ACCESS_KEY_ID', env('AWS_ACCESS_KEY_ID')),
+    'secret' => env('FILESYSTEM_SECRET_ACCESS_KEY', env('AWS_SECRET_ACCESS_KEY')),
+    'region' => env('AWS_REGION', env('AWS_DEFAULT_REGION', 'us-east-1')),
+    'endpoint' => env('AWS_ENDPOINT', env('AWS_ENDPOINT_URL_S3')),
+    'use_path_style_endpoint' => (bool) env('AWS_USE_PATH_STYLE_ENDPOINT', true),
+    'throw' => false,
+    'report' => false,
+];
+
 return [
 
     /*
@@ -30,7 +45,10 @@ return [
 
     'disks' => [
 
-        'local' => [
+        'local' => $useS3 ? [
+            ...$s3Disk,
+            'bucket' => env('AWS_PRIVATE_BUCKET'),
+        ] : [
             'driver' => 'local',
             'root' => storage_path('app/private'),
             'serve' => true,
@@ -38,7 +56,11 @@ return [
             'report' => false,
         ],
 
-        'public' => [
+        'public' => $useS3 ? [
+            ...$s3Disk,
+            'bucket' => env('AWS_PUBLIC_BUCKET'),
+            'url' => env('AWS_PUBLIC_URL'),
+        ] : [
             'driver' => 'local',
             'root' => storage_path('app/public'),
             'url' => rtrim((string) env('APP_URL', 'http://localhost'), '/').'/storage',
@@ -49,13 +71,13 @@ return [
 
         's3' => [
             'driver' => 's3',
-            'key' => env('AWS_ACCESS_KEY_ID'),
-            'secret' => env('AWS_SECRET_ACCESS_KEY'),
-            'region' => env('AWS_DEFAULT_REGION'),
+            'key' => env('FILESYSTEM_ACCESS_KEY_ID', env('AWS_ACCESS_KEY_ID')),
+            'secret' => env('FILESYSTEM_SECRET_ACCESS_KEY', env('AWS_SECRET_ACCESS_KEY')),
+            'region' => env('AWS_REGION', env('AWS_DEFAULT_REGION')),
             'bucket' => env('AWS_BUCKET'),
             'url' => env('AWS_URL'),
-            'endpoint' => env('AWS_ENDPOINT'),
-            'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
+            'endpoint' => env('AWS_ENDPOINT', env('AWS_ENDPOINT_URL_S3')),
+            'use_path_style_endpoint' => (bool) env('AWS_USE_PATH_STYLE_ENDPOINT', true),
             'throw' => false,
             'report' => false,
         ],
