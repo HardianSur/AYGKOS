@@ -1,0 +1,9 @@
+{
+	skip_install_trust
+}
+
+:{$PORT:80} {
+	root * /app/public
+	encode zstd br gzip
+	php_server
+}
