@@ -1,0 +1,415 @@
+// ERD AYGKOS Versi V013
+// Sumber: docs/ERD/erd.md
+// Database: PostgreSQL. Seluruh PK/FK memakai uuid (dibangkitkan aplikasi, uuid7).
+
+Project AYGKOS_ERD_V013 {
+  database_type: 'PostgreSQL'
+  Note: '''
+  ERD AYGKOS Versi V013.
+  Tabel milik framework (sessions, cache, cache_locks, jobs, job_batches,
+  failed_jobs, password_reset_tokens) tidak termasuk ERD ini.
+  '''
+}
+
+// ============ ENUM ============
+
+Enum roles_name {
+  customer
+  pemilik_kost
+  admin
+  super_admin
+}
+
+Enum kosts_type {
+  putra
+  putri
+  campur
+}
+
+Enum kosts_status {
+  menunggu_verifikasi
+  disetujui
+  ditolak
+  nonaktif
+  ditangguhkan
+}
+
+Enum room_types_status {
+  aktif
+  nonaktif
+  ditangguhkan
+}
+
+Enum photos_category {
+  bangunan
+  kamar
+  kamar_mandi
+  fasilitas_umum
+}
+
+Enum kost_documents_type {
+  domisili_usaha
+  izin_lingkungan
+  izin_kelurahan
+  nib
+  surat_pernyataan
+}
+
+Enum facilities_scope {
+  umum
+  kamar
+}
+
+Enum rules_scope {
+  kost
+  kamar
+}
+
+Enum specifications_input_type {
+  boolean
+  number
+  text
+}
+
+Enum complaints_category {
+  laporan_kost
+  laporan_pengguna
+  kendala_sistem
+  lainnya
+}
+
+Enum complaints_status {
+  baru
+  diproses
+  selesai
+}
+
+Enum notifications_type {
+  kost_disetujui
+  kost_ditolak
+  kost_ditangguhkan
+  pengajuan_kost
+  permintaan_hapus_kost
+  kost_dihapus
+  permintaan_hapus_ditolak
+  aduan_diperbarui
+}
+
+// ============ TABEL ============
+
+Table roles {
+  id uuid [pk, not null, note: 'UUID v7 dibangkitkan aplikasi']
+  name roles_name [not null, unique, note: 'Nilai enum: customer, pemilik_kost, admin, super_admin']
+  created_at timestamp [not null]
+
+  Note: 'Peran pengguna. Constraint ERD menyebut empat peran; super_admin ditambahkan mengikuti catatan constraint dan FR V012.'
+}
+
+Table users {
+  id uuid [pk, not null]
+  role_id uuid [not null]
+  name varchar(255) [not null]
+  email varchar(255) [not null, unique]
+  email_verified_at timestamp
+  whatsapp_number varchar(20) [unique, note: 'Wajib untuk Pemilik Kost, kosong untuk peran lain; format +62']
+  whatsapp_verified_at timestamp
+  avatar_path varchar(500) [note: 'Path relatif disk public, bukan URL']
+  password varchar(255) [not null]
+  is_active boolean [not null, default: true]
+  remember_token varchar(100)
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+
+  Note: 'Customer dan Admin terverifikasi bila email_verified_at terisi; Pemilik Kost terverifikasi bila whatsapp_verified_at terisi. Unique email dan whatsapp_number mengizinkan nilai NULL.'
+}
+
+Table whatsapp_verifications {
+  id uuid [pk, not null]
+  user_id uuid [not null]
+  target_number varchar(20) [not null]
+  code_hash varchar(255) [not null]
+  expires_at timestamp [not null]
+  attempt_count int [not null, default: 0]
+  resend_count int [not null, default: 0]
+  last_sent_at timestamp [not null]
+  consumed_at timestamp
+  created_at timestamp [not null]
+
+  indexes {
+    (user_id, consumed_at) [name: 'idx_whatsapp_verifications_user_consumed']
+  }
+
+  Note: 'Kode OTP verifikasi nomor WhatsApp Pemilik Kost.'
+}
+
+Table kosts {
+  id uuid [pk, not null]
+  owner_id uuid [not null]
+  reviewed_by uuid
+  name varchar(255) [not null]
+  address varchar(500) [not null]
+  city varchar(100) [not null]
+  latitude decimal(10,7) [not null]
+  longitude decimal(10,7) [not null]
+  type kosts_type [not null]
+  description text
+  status kosts_status [not null, default: 'menunggu_verifikasi']
+  status_reason text
+  reviewed_at timestamp
+  deletion_requested_at timestamp
+  deletion_reason text
+  deletion_rejection_reason text
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+  deleted_at timestamp
+
+  indexes {
+    (latitude, longitude) [name: 'idx_kosts_latitude_longitude']
+    (status) [name: 'idx_kosts_status']
+  }
+
+  Note: 'Soft delete via deleted_at. CHECK latitude -90..90, longitude -180..180. Hanya kost disetujui milik pengguna is_active true yang tampil publik (FR-SRC-09).'
+}
+
+Table room_types {
+  id uuid [pk, not null]
+  kost_id uuid [not null]
+  name varchar(100) [not null]
+  price_per_month int [not null]
+  total_rooms int [not null]
+  available_rooms int [not null, default: 0]
+  notes text
+  status room_types_status [not null, default: 'nonaktif']
+  status_before_freeze room_types_status
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+  deleted_at timestamp
+
+  indexes {
+    (kost_id, name) [name: 'uq_room_types_kost_name_active', note: 'UNIQUE parsial WHERE deleted_at IS NULL']
+    (kost_id, status) [name: 'idx_room_types_kost_status']
+  }
+
+  Note: 'Soft delete via deleted_at. CHECK price_per_month > 0, total_rooms > 0, available_rooms BETWEEN 0 AND total_rooms. Permintaan hapus kost membekukan status ke ditangguhkan dan menyimpan status_before_freeze (FR-KOS-05).'
+}
+
+Table photos {
+  id uuid [pk, not null]
+  kost_id uuid [not null]
+  room_type_id uuid
+  category photos_category [not null]
+  photo_path varchar(500) [not null]
+  sort_order int [not null, default: 0]
+  is_primary boolean [not null, default: false]
+
+  indexes {
+    (kost_id) [name: 'uq_photos_primary_per_kost', note: 'UNIQUE parsial WHERE is_primary AND room_type_id IS NULL']
+    (room_type_id) [name: 'uq_photos_primary_per_room_type', note: 'UNIQUE parsial WHERE is_primary AND room_type_id IS NOT NULL']
+  }
+
+  Note: 'CHECK kategori bangunan/fasilitas_umum wajib room_type_id NULL; kategori kamar/kamar_mandi wajib room_type_id terisi. Tabel master tanpa timestamp.'
+}
+
+Table kost_documents {
+  id uuid [pk, not null]
+  kost_id uuid [not null]
+  type kost_documents_type [not null]
+  file_path varchar(500) [not null, note: 'Berkas privat pada disk local, bukan URL']
+
+  indexes {
+    (kost_id, type) [unique, name: 'uq_kost_documents_kost_type']
+  }
+
+  Note: 'Satu berkas per jenis dokumen pada satu kost. CHECK lima jenis dokumen. Tabel master tanpa timestamp.'
+}
+
+Table facilities {
+  id uuid [pk, not null]
+  name varchar(100) [not null, unique]
+  scope facilities_scope [not null]
+  icon varchar(50) [not null, note: 'Nama ikon lucide dari daftar yang diizinkan aplikasi']
+
+  Note: 'Master fasilitas. CHECK scope umum atau kamar; icon wajib dari daftar aplikasi. Tabel master tanpa timestamp.'
+}
+
+Table kost_facilities {
+  kost_id uuid [not null]
+  facility_id uuid [not null]
+
+  indexes {
+    (kost_id, facility_id) [pk]
+  }
+
+  Note: 'Pivot N:M kost dan fasilitas umum.'
+}
+
+Table rules {
+  id uuid [pk, not null]
+  name varchar(100) [not null]
+  scope rules_scope [not null]
+  icon varchar(64) [not null, default: 'circle-alert']
+
+  indexes {
+    (name) [name: 'uq_rules_name_lower', note: 'UNIQUE (lower(name)) tanpa membedakan kapitalisasi']
+  }
+
+  Note: 'Master peraturan. CHECK scope kost atau kamar; icon wajib dari daftar aplikasi. Tabel master tanpa timestamp.'
+}
+
+Table kost_rules {
+  kost_id uuid [not null]
+  rule_id uuid [not null]
+
+  indexes {
+    (kost_id, rule_id) [pk]
+  }
+
+  Note: 'Pivot N:M kost dan peraturan kost. Trigger menolak aturan dengan scope selain kost.'
+}
+
+Table specifications {
+  id uuid [pk, not null]
+  name varchar(100) [not null, unique]
+  input_type specifications_input_type [not null]
+  unit varchar(20) [note: 'Satuan tampil bersama nilai, misalnya m2']
+  options json [note: 'Daftar nilai yang diizinkan; kosong berarti masukan bebas sesuai input_type']
+
+  Note: 'Master spesifikasi. CHECK input_type boolean, number, atau text. Tabel master tanpa timestamp.'
+}
+
+Table room_type_specifications {
+  room_type_id uuid [not null]
+  specification_id uuid [not null]
+  value varchar(100) [not null]
+
+  indexes {
+    (room_type_id, specification_id) [pk]
+  }
+
+  Note: 'Pivot N:M tipe kamar dan spesifikasi, menyimpan nilai per spesifikasi.'
+}
+
+Table room_type_facilities {
+  room_type_id uuid [not null]
+  facility_id uuid [not null]
+
+  indexes {
+    (room_type_id, facility_id) [pk]
+  }
+
+  Note: 'Pivot N:M tipe kamar dan fasilitas kamar.'
+}
+
+Table room_type_rules {
+  room_type_id uuid [not null]
+  rule_id uuid [not null]
+
+  indexes {
+    (room_type_id, rule_id) [pk]
+  }
+
+  Note: 'Pivot N:M tipe kamar dan peraturan kamar. Trigger menolak aturan dengan scope selain kamar.'
+}
+
+Table complaints {
+  id uuid [pk, not null]
+  user_id uuid [not null, note: 'Pengadu (Customer atau Pemilik Kost)']
+  kost_id uuid
+  room_type_id uuid [note: 'Opsional, hanya untuk kategori laporan_kost; kosong kembali bila tipe kamar dihapus']
+  handled_by uuid [note: 'Admin yang menangani']
+  category complaints_category [not null]
+  title varchar(255) [not null]
+  description text [not null]
+  status complaints_status [not null, default: 'baru']
+  admin_response text
+  responded_at timestamp
+  created_at timestamp [not null]
+  updated_at timestamp [not null]
+
+  indexes {
+    (status, category) [name: 'idx_complaints_status_category']
+  }
+
+  Note: 'Aduan pengguna.'
+}
+
+Table complaint_attachments {
+  id uuid [pk, not null]
+  complaint_id uuid [not null]
+  file_path varchar(500) [not null, note: 'Berkas privat, maksimal 3 berkas per aduan']
+  original_name varchar(255)
+}
+
+Table notifications {
+  id uuid [pk, not null]
+  user_id uuid [not null, note: 'Penerima']
+  type notifications_type [not null]
+  message text [not null]
+  reference_type varchar(50) [note: 'kost atau complaint']
+  reference_id uuid [note: 'Rujukan polimorfik tanpa foreign key']
+  read_at timestamp [note: 'Kosong berarti belum dibaca']
+  created_at timestamp [not null]
+
+  indexes {
+    (user_id, read_at) [name: 'idx_notifications_user_read_at']
+  }
+
+  Note: 'Notifikasi in-app.'
+}
+
+Table favorites {
+  id uuid [pk, not null]
+  user_id uuid [not null, note: 'Customer pemilik favorit']
+  room_type_id uuid [not null]
+  created_at timestamp [not null, note: 'Tanpa updated_at dan deleted_at']
+
+  indexes {
+    (user_id, room_type_id) [unique, name: 'uq_favorites_user_room_type']
+    (user_id, created_at) [name: 'idx_favorites_user_created_at']
+  }
+
+  Note: 'Satu tipe kamar hanya difavoritkan sekali per Customer. Favorit dihapus permanen saat di-unfavorite; status ketersediaan dihitung saat dibaca.'
+}
+
+// ============ RELASI ============
+
+Ref: users.role_id > roles.id [delete: restrict]
+
+Ref: whatsapp_verifications.user_id > users.id [delete: cascade]
+
+Ref: kosts.owner_id > users.id [delete: restrict]
+Ref: kosts.reviewed_by > users.id [delete: set null]
+
+Ref: room_types.kost_id > kosts.id [delete: cascade]
+
+Ref: photos.kost_id > kosts.id [delete: cascade]
+Ref: photos.room_type_id > room_types.id [delete: cascade]
+
+Ref: kost_documents.kost_id > kosts.id [delete: cascade]
+
+Ref: kost_facilities.kost_id > kosts.id [delete: cascade]
+Ref: kost_facilities.facility_id > facilities.id [delete: restrict]
+
+Ref: kost_rules.kost_id > kosts.id [delete: cascade]
+Ref: kost_rules.rule_id > rules.id [delete: restrict]
+
+Ref: room_type_facilities.room_type_id > room_types.id [delete: cascade]
+Ref: room_type_facilities.facility_id > facilities.id [delete: restrict]
+
+Ref: room_type_rules.room_type_id > room_types.id [delete: cascade]
+Ref: room_type_rules.rule_id > rules.id [delete: restrict]
+
+Ref: room_type_specifications.room_type_id > room_types.id [delete: cascade]
+Ref: room_type_specifications.specification_id > specifications.id [delete: restrict]
+
+Ref: complaints.user_id > users.id [delete: restrict]
+Ref: complaints.kost_id > kosts.id [delete: set null]
+Ref: complaints.room_type_id > room_types.id [delete: set null]
+Ref: complaints.handled_by > users.id [delete: set null]
+
+Ref: complaint_attachments.complaint_id > complaints.id [delete: cascade]
+
+Ref: notifications.user_id > users.id [delete: cascade]
+
+Ref: favorites.user_id > users.id [delete: cascade]
+Ref: favorites.room_type_id > room_types.id [delete: cascade]

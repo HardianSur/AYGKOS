@@ -27,6 +27,10 @@
         <env name="DB_CONNECTION" value="pgsql"/>
         <env name="DB_DATABASE" value="aygkos_testing"/>
         <env name="DB_URL" value=""/>
+        <env name="DATABASE_URL" value=""/>
+        <env name="DATABASE_URL_UNPOOLED" value=""/>
+        <env name="DB_SSLMODE" value="prefer"/>
+        <env name="FILESYSTEM_BACKEND" value="local"/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
