@@ -1,17 +1,8 @@
-import { Link, router, usePage } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 import { Heart } from 'lucide-react';
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui/dialog';
+import { LoginRequiredDialog } from '@/components/kost/login-required-dialog';
 import { cn } from '@/lib/utils';
-import { login } from '@/routes';
 import { destroy, store } from '@/routes/favorites';
 
 export function FavoriteButton({
@@ -44,12 +35,6 @@ export function FavoriteButton({
         }
 
         if (user === null) {
-            if (loginRedirect !== undefined) {
-                router.visit(login.url({ query: { redirect: loginRedirect } }));
-
-                return;
-            }
-
             setLoginOpen(true);
 
             return;
@@ -97,32 +82,13 @@ export function FavoriteButton({
                 />
             </button>
 
-            <Dialog open={loginOpen} onOpenChange={setLoginOpen}>
-                <DialogContent className="border-hairline bg-surface text-ink shadow-floating">
-                    <DialogHeader>
-                        <DialogTitle className="text-lg leading-6 font-bold">
-                            Masuk untuk menyimpan favorit
-                        </DialogTitle>
-                        <DialogDescription className="text-sm leading-[22px] text-ink-soft">
-                            Favorit tersimpan di akunmu. Masuk dulu, lalu tandai
-                            kamar yang kamu suka dari kartu kost.
-                        </DialogDescription>
-                    </DialogHeader>
-
-                    <DialogFooter className="gap-2">
-                        <Button
-                            type="button"
-                            variant="secondary"
-                            onClick={() => setLoginOpen(false)}
-                        >
-                            Nanti saja
-                        </Button>
-                        <Button asChild>
-                            <Link href={login()}>Masuk</Link>
-                        </Button>
-                    </DialogFooter>
-                </DialogContent>
-            </Dialog>
+            <LoginRequiredDialog
+                open={loginOpen}
+                onOpenChange={setLoginOpen}
+                title="Masuk untuk menyimpan favorit"
+                description="Favorit tersimpan di akunmu. Masuk dulu, lalu tandai kamar yang kamu suka dari kartu kost."
+                redirect={loginRedirect ?? null}
+            />
         </>
     );
 }

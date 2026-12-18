@@ -4,10 +4,12 @@ namespace App\Http\Controllers\Owner;
 
 use App\Actions\RoomType\CreateRoomType;
 use App\Actions\RoomType\DeleteRoomType;
+use App\Actions\RoomType\UpdateAvailableRooms;
 use App\Actions\RoomType\UpdateRoomType;
 use App\Actions\RoomType\UpdateRoomTypeStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RoomType\StoreRoomTypeRequest;
+use App\Http\Requests\RoomType\UpdateAvailableRoomsRequest;
 use App\Http\Requests\RoomType\UpdateRoomTypeRequest;
 use App\Models\Facility;
 use App\Models\Kost;
@@ -161,6 +163,25 @@ class RoomTypeController extends Controller
             'message' => $status === 'aktif'
                 ? 'Tipe kamar diaktifkan.'
                 : 'Tipe kamar dinonaktifkan.',
+        ]);
+
+        return to_route('owner.kosts.types.index', $kost->id);
+    }
+
+    public function updateAvailableRooms(
+        UpdateAvailableRoomsRequest $request,
+        Kost $kost,
+        RoomType $roomType,
+        UpdateAvailableRooms $updateAvailableRooms,
+    ): RedirectResponse {
+        $this->ensureBelongsToKost($kost, $roomType);
+        Gate::authorize('update', $roomType);
+
+        $updateAvailableRooms->handle($roomType, (int) $request->validated()['available_rooms']);
+
+        Inertia::flash('toast', [
+            'type' => 'success',
+            'message' => 'Kamar tersedia diperbarui.',
         ]);
 
         return to_route('owner.kosts.types.index', $kost->id);

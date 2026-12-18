@@ -486,3 +486,63 @@ it('rejects invalid room type payloads', function (callable $overrides, string $
         'photos',
     ],
 ]);
+
+it('updates only available_rooms through the quick action', function () {
+    $owner = roomTypeTestOwner();
+    $kost = roomTypeTestKost($owner);
+    $roomType = roomTypeTestRoomType($kost, ['available_rooms' => 2]);
+
+    $this->actingAs($owner)
+        ->patch(route('owner.room-types.available-rooms.update', [$kost->id, $roomType->id]), [
+            'available_rooms' => 0,
+        ])
+        ->assertRedirect(route('owner.kosts.types.index', $kost->id));
+
+    expect($roomType->fresh()->available_rooms)->toBe(0)
+        ->and($roomType->fresh()->name)->toBe('Kamar AC')
+        ->and($roomType->fresh()->total_rooms)->toBe(4)
+        ->and($roomType->fresh()->price_per_month)->toBe(1500000);
+});
+
+it('rejects quick available_rooms values outside the room type range', function (mixed $value) {
+    $owner = roomTypeTestOwner();
+    $kost = roomTypeTestKost($owner);
+    $roomType = roomTypeTestRoomType($kost, ['available_rooms' => 2]);
+
+    $this->actingAs($owner)
+        ->from(route('owner.kosts.types.index', $kost->id))
+        ->patch(route('owner.room-types.available-rooms.update', [$kost->id, $roomType->id]), [
+            'available_rooms' => $value,
+        ])
+        ->assertSessionHasErrors(['available_rooms']);
+
+    expect($roomType->fresh()->available_rooms)->toBe(2);
+})->with([
+    'over total' => [5],
+    'negative' => [-1],
+    'decimal' => [1.5],
+    'non numeric' => ['abc'],
+]);
+
+it('forbids the quick available_rooms action for another owner and a frozen kost', function () {
+    $owner = roomTypeTestOwner();
+    $other = roomTypeTestOwner();
+    $kost = roomTypeTestKost($owner);
+    $roomType = roomTypeTestRoomType($kost, ['available_rooms' => 2]);
+
+    $this->actingAs($other)
+        ->patch(route('owner.room-types.available-rooms.update', [$kost->id, $roomType->id]), [
+            'available_rooms' => 3,
+        ])
+        ->assertForbidden();
+
+    $kost->forceFill(['deletion_requested_at' => now()])->save();
+
+    $this->actingAs($owner)
+        ->patch(route('owner.room-types.available-rooms.update', [$kost->id, $roomType->id]), [
+            'available_rooms' => 3,
+        ])
+        ->assertForbidden();
+
+    expect($roomType->fresh()->available_rooms)->toBe(2);
+});

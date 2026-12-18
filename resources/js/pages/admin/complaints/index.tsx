@@ -22,6 +22,7 @@ type ComplaintRow = {
 type ComplaintFilters = {
     status: string | null;
     category: string | null;
+    q: string | null;
 };
 
 const statusOptions = [
@@ -42,6 +43,9 @@ const categoryOptions = [
 const fieldClass =
     'h-10 w-full cursor-pointer rounded-lg border border-field bg-surface px-3 text-sm text-ink focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-canvas';
 
+const searchClass =
+    'h-10 w-full rounded-lg border border-field bg-surface px-3 text-sm text-ink focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-canvas';
+
 export default function AdminComplaintIndex({
     complaints,
     filters,
@@ -50,6 +54,7 @@ export default function AdminComplaintIndex({
     filters: ComplaintFilters;
 }) {
     const [values, setValues] = useState({
+        q: filters.q ?? '',
         status: filters.status ?? '',
         category: filters.category ?? '',
     });
@@ -58,6 +63,10 @@ export default function AdminComplaintIndex({
         event.preventDefault();
 
         const query: Record<string, string | number> = { page: 1 };
+
+        if (values.q.trim() !== '') {
+            query.q = values.q.trim();
+        }
 
         if (values.status !== '') {
             query.status = values.status;
@@ -71,7 +80,7 @@ export default function AdminComplaintIndex({
     }
 
     function reset(): void {
-        setValues({ status: '', category: '' });
+        setValues({ q: '', status: '', category: '' });
         router.get(index.url(), {}, { preserveState: true, replace: true });
     }
 
@@ -94,6 +103,28 @@ export default function AdminComplaintIndex({
                     onSubmit={submit}
                     className="grid gap-4 rounded-xl border border-hairline bg-surface p-4 sm:grid-cols-2 lg:grid-cols-4 lg:items-end"
                 >
+                    <div className="grid gap-2 sm:col-span-2 lg:col-span-2">
+                        <Label
+                            htmlFor="complaint-filter-q"
+                            className="text-ink"
+                        >
+                            Cari aduan
+                        </Label>
+                        <input
+                            id="complaint-filter-q"
+                            type="search"
+                            value={values.q}
+                            onChange={(event) =>
+                                setValues((current) => ({
+                                    ...current,
+                                    q: event.target.value,
+                                }))
+                            }
+                            placeholder="Judul, pengadu, atau nama kost"
+                            className={searchClass}
+                        />
+                    </div>
+
                     <div className="grid gap-2">
                         <Label
                             htmlFor="complaint-filter-status"
@@ -146,7 +177,7 @@ export default function AdminComplaintIndex({
                         </select>
                     </div>
 
-                    <div className="flex flex-col gap-2 sm:flex-row sm:items-end lg:col-span-2 lg:justify-end">
+                    <div className="flex flex-col gap-2 sm:col-span-2 sm:flex-row sm:items-end lg:col-span-4 lg:justify-end">
                         <Button
                             type="submit"
                             className="h-10 cursor-pointer rounded-lg bg-ember font-medium text-ink shadow-none hover:bg-ember/90 focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-canvas dark:text-canvas"
