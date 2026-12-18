@@ -146,6 +146,7 @@ Route::middleware(['auth', 'verified', 'role:pemilik_kost'])
         Route::get('kosts/{kost}/types/{roomType}/edit', [RoomTypeController::class, 'edit'])->name('kosts.types.edit');
         Route::put('kosts/{kost}/types/{roomType}', [RoomTypeController::class, 'update'])->name('kosts.types.update');
         Route::patch('kosts/{kost}/types/{roomType}/status', [RoomTypeController::class, 'changeStatus'])->name('kosts.types.status');
+        Route::patch('kosts/{kost}/room-types/{roomType}/available-rooms', [RoomTypeController::class, 'updateAvailableRooms'])->name('room-types.available-rooms.update');
         Route::delete('kosts/{kost}/types/{roomType}', [RoomTypeController::class, 'destroy'])->name('kosts.types.destroy');
     });
 

@@ -1,16 +1,13 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
-    BookOpen,
     Building2,
     ClipboardCheck,
-    FolderGit2,
     LayoutGrid,
     MessagesSquare,
     ScrollText,
     UsersRound,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
-import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
 import {
@@ -35,19 +32,6 @@ import { index as ownerKosts } from '@/routes/owner/kosts';
 import { isAdminRole } from '@/lib/roles';
 import type { NavItem } from '@/types';
 
-const footerNavItems: NavItem[] = [
-    {
-        title: 'Repository',
-        href: 'https://github.com/laravel/react-starter-kit',
-        icon: FolderGit2,
-    },
-    {
-        title: 'Documentation',
-        href: 'https://laravel.com/docs/starter-kits#react',
-        icon: BookOpen,
-    },
-];
-
 export function AppSidebar() {
     const isAdmin = isAdminRole(usePage().props.auth.user?.role);
     const isOwner = usePage().props.auth.user?.role === 'pemilik_kost';
@@ -57,55 +41,57 @@ export function AppSidebar() {
           ? ownerDashboard()
           : dashboard();
 
-    const mainNavItems: NavItem[] = [
+    const dashboardItem: NavItem = {
+        title: 'Dashboard',
+        href: dashboardHref,
+        icon: LayoutGrid,
+    };
+
+    const ownerNavItems: NavItem[] = isOwner
+        ? [
+              dashboardItem,
+              {
+                  title: 'Kost Saya',
+                  href: ownerKosts(),
+                  icon: Building2,
+              },
+              {
+                  title: 'Aduan Saya',
+                  href: complaintsIndex(),
+                  icon: MessagesSquare,
+              },
+          ]
+        : [dashboardItem];
+
+    const operationalNavItems: NavItem[] = [
         {
-            title: 'Dashboard',
-            href: dashboardHref,
-            icon: LayoutGrid,
+            title: 'Verifikasi Kost',
+            href: adminKosts(),
+            icon: ClipboardCheck,
         },
-        ...(isOwner
-            ? [
-                  {
-                      title: 'Kost Saya',
-                      href: ownerKosts(),
-                      icon: Building2,
-                  },
-                  {
-                      title: 'Aduan Saya',
-                      href: complaintsIndex(),
-                      icon: MessagesSquare,
-                  },
-              ]
-            : []),
-        ...(isAdmin
-            ? [
-                  {
-                      title: 'Verifikasi Kost',
-                      href: adminKosts(),
-                      icon: ClipboardCheck,
-                  },
-                  {
-                      title: 'Aduan',
-                      href: adminComplaints(),
-                      icon: MessagesSquare,
-                  },
-                  {
-                      title: 'Pengguna',
-                      href: users(),
-                      icon: UsersRound,
-                  },
-                  {
-                      title: 'Fasilitas',
-                      href: facilities(),
-                      icon: Building2,
-                  },
-                  {
-                      title: 'Peraturan',
-                      href: rules(),
-                      icon: ScrollText,
-                  },
-              ]
-            : []),
+        {
+            title: 'Aduan',
+            href: adminComplaints(),
+            icon: MessagesSquare,
+        },
+    ];
+
+    const managementNavItems: NavItem[] = [
+        {
+            title: 'Pengguna',
+            href: users(),
+            icon: UsersRound,
+        },
+        {
+            title: 'Fasilitas',
+            href: facilities(),
+            icon: Building2,
+        },
+        {
+            title: 'Peraturan',
+            href: rules(),
+            icon: ScrollText,
+        },
     ];
 
     return (
@@ -123,11 +109,21 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain items={mainNavItems} />
+                {isAdmin ? (
+                    <>
+                        <NavMain items={[dashboardItem]} />
+                        <NavMain
+                            label="Operasional"
+                            items={operationalNavItems}
+                        />
+                        <NavMain label="Manajemen" items={managementNavItems} />
+                    </>
+                ) : (
+                    <NavMain items={ownerNavItems} />
+                )}
             </SidebarContent>
 
             <SidebarFooter>
-                <NavFooter items={footerNavItems} className="mt-auto" />
                 <NavUser />
             </SidebarFooter>
         </Sidebar>
