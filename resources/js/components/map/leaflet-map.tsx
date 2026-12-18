@@ -36,6 +36,20 @@ const OVERVIEW_ZOOM = 5;
 const DETAIL_ZOOM = 16;
 const PICK_ZOOM = 16;
 
+type LeafletModule = typeof import('leaflet');
+
+const PIN_ICON_HTML = `<span style="display:block;width:30px;height:30px;filter:drop-shadow(0 1px 2px rgba(0,0,0,0.35))"><svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" aria-hidden="true" style="display:block;fill:var(--color-ember);stroke:var(--color-surface)"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0Z" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.75" style="fill:var(--color-surface);stroke:none"/></svg></span>`;
+
+function createPinIcon(L: LeafletModule) {
+    return L.divIcon({
+        className: '',
+        html: PIN_ICON_HTML,
+        iconSize: [30, 30],
+        iconAnchor: [15, 30],
+        popupAnchor: [0, -28],
+    });
+}
+
 /**
  * Peta Leaflet yang dimuat secara dinamis dan hanya dipasang setelah
  * komponen ter-mount di klien. Leaflet mengakses `window` saat modul
@@ -214,7 +228,9 @@ export default function LeafletMap({
                 const popup = document.createElement('span');
                 popup.textContent = marker.label;
 
-                const pin = L.marker([marker.latitude, marker.longitude])
+                const pin = L.marker([marker.latitude, marker.longitude], {
+                    icon: createPinIcon(L),
+                })
                     .bindPopup(popup)
                     .addTo(overlays);
 
@@ -274,6 +290,7 @@ export default function LeafletMap({
             if (pickable) {
                 const pickMarker = L.marker([latitude, longitude], {
                     draggable: true,
+                    icon: createPinIcon(L),
                 }).addTo(overlays);
 
                 pickMarker.on('dragend', () => {
