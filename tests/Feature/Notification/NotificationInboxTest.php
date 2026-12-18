@@ -287,6 +287,30 @@ test('the unread summary counts every unread row and limits the latest list to f
         ->assertJsonPath('latest.0.read_at', null);
 });
 
+test('a customer opens the notification page and sees only their own complaint notification', function () {
+    $customer = makeNotificationUser('customer');
+    $other = makeNotificationUser('customer');
+
+    makeNotificationRow($customer, [
+        'type' => 'aduan_diperbarui',
+        'message' => 'Aduan Anda diperbarui menjadi diproses.',
+        'reference_type' => 'complaint',
+        'reference_id' => Str::uuid()->toString(),
+    ], now()->subMinute());
+    makeNotificationRow($other, ['message' => 'Milik customer lain']);
+
+    $this->actingAs($customer)
+        ->get(route('notifications.index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('notifications/index')
+            ->has('notifications.data', 1)
+            ->where('notifications.data.0.type', 'aduan_diperbarui')
+            ->where('notifications.data.0.message', 'Aduan Anda diperbarui menjadi diproses.')
+            ->where('unread_count', 1)
+        );
+});
+
 test('the unread summary is empty when the user has nothing unread', function () {
     $owner = makeNotificationOwner();
 

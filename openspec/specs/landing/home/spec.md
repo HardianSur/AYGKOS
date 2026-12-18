@@ -28,17 +28,22 @@ Rute `/` SHALL merender halaman landing untuk pengunjung yang belum masuk maupun
 
 ### Requirement: Navbar menyesuaikan status masuk
 
-Navbar landing SHALL menampilkan tautan masuk dan daftar bagi pengunjung yang belum masuk, dan SHALL menampilkan identitas akun beserta kendali keluar bagi pengguna yang sudah masuk. Setiap tautan dan kendali pada navbar SHALL menuju tujuan yang benar-benar ada. Brand navbar SHALL memakai logo rumah.
+Navbar landing SHALL menampilkan tautan masuk dan daftar bagi pengunjung yang belum masuk, dan SHALL menampilkan identitas akun, lonceng notifikasi, serta kendali keluar bagi pengguna yang sudah masuk. Lonceng SHALL terpisah dari tautan menu navbar. Setiap tautan dan kendali pada navbar SHALL menuju tujuan yang benar-benar ada. Brand navbar SHALL memakai logo rumah.
 
 #### Scenario: Tamu melihat tautan masuk dan daftar
 
 - **WHEN** pengunjung yang belum masuk membuka halaman landing
-- **THEN** navbar memuat tautan menuju halaman masuk dan halaman daftar, dan tidak memuat kendali keluar
+- **THEN** navbar memuat tautan menuju halaman masuk dan halaman daftar, tidak memuat kendali keluar, dan tidak memuat lonceng notifikasi
 
 #### Scenario: Pengguna masuk melihat akunnya
 
 - **WHEN** pengguna yang sudah masuk membuka halaman landing
-- **THEN** navbar memuat nama atau identitas akun serta kendali keluar, dan tidak memuat tautan masuk atau daftar
+- **THEN** navbar memuat nama atau identitas akun, lonceng notifikasi, serta kendali keluar, dan tidak memuat tautan masuk atau daftar
+
+#### Scenario: Menu pengguna memuat Notifikasi
+
+- **WHEN** Customer membuka menu pengguna pada navbar landing
+- **THEN** menu memuat item "Notifikasi" yang menuju `/notifications`
 
 #### Scenario: Kendali keluar berfungsi
 
@@ -54,6 +59,11 @@ Navbar landing SHALL menampilkan tautan masuk dan daftar bagi pengunjung yang be
 
 - **WHEN** halaman landing dirender pada mode terang maupun gelap
 - **THEN** brand menampilkan logo rumah, bukan logo Laravel
+
+#### Scenario: Menu navbar publik tetap tiga
+
+- **WHEN** Customer atau tamu membuka halaman landing
+- **THEN** tautan menu navbar publik tetap Beranda, Cari Kost, dan Favorit, tanpa tautan Notifikasi sebagai menu keempat
 
 ### Requirement: Panel pencarian mengarah ke halaman pencarian
 
