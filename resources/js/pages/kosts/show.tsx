@@ -1,5 +1,6 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import { CheckCircle, ChevronRight, Flag, MapPin } from 'lucide-react';
+import { useState } from 'react';
 import { FacilityIcon } from '@/components/facility-icon';
 import { FavoriteButton } from '@/components/favorite-button';
 import {
@@ -15,6 +16,7 @@ import {
     OtherRoomTypes,
     type OtherRoomType,
 } from '@/components/kost/other-room-types';
+import { LoginRequiredDialog } from '@/components/kost/login-required-dialog';
 import { WhatsAppButton } from '@/components/kost/whatsapp-button';
 import {
     LandingBrand,
@@ -118,10 +120,7 @@ export default function KostRoomTypeShow({
 }: Props) {
     const isAvailable = roomType.available_rooms > 0;
     const user = usePage().props.auth.user ?? null;
-    const reportHref =
-        user === null
-            ? login.url({ query: { redirect: loginRedirect } })
-            : reportUrl;
+    const [reportLoginOpen, setReportLoginOpen] = useState(false);
     const whatsappLoginHref =
         user === null
             ? login.url({ query: { redirect: loginRedirect } })
@@ -536,18 +535,31 @@ export default function KostRoomTypeShow({
                                 loginHref={whatsappLoginHref}
                             />
 
-                            {canReport && (
-                                <Link
-                                    href={reportHref}
-                                    className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-hairline bg-surface px-4 text-sm leading-5 font-bold text-ink transition-colors hover:border-ember-ink hover:text-ember-ink focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none"
-                                >
-                                    <Flag
-                                        className="size-4 shrink-0"
-                                        aria-hidden="true"
-                                    />
-                                    Laporkan kamar ini
-                                </Link>
-                            )}
+                            {canReport &&
+                                (user === null ? (
+                                    <button
+                                        type="button"
+                                        onClick={() => setReportLoginOpen(true)}
+                                        className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-hairline bg-surface px-4 text-sm leading-5 font-bold text-ink transition-colors hover:border-ember-ink hover:text-ember-ink focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none"
+                                    >
+                                        <Flag
+                                            className="size-4 shrink-0"
+                                            aria-hidden="true"
+                                        />
+                                        Laporkan kamar ini
+                                    </button>
+                                ) : (
+                                    <Link
+                                        href={reportUrl}
+                                        className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-hairline bg-surface px-4 text-sm leading-5 font-bold text-ink transition-colors hover:border-ember-ink hover:text-ember-ink focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-canvas focus-visible:outline-none"
+                                    >
+                                        <Flag
+                                            className="size-4 shrink-0"
+                                            aria-hidden="true"
+                                        />
+                                        Laporkan kamar ini
+                                    </Link>
+                                ))}
 
                             <p className="text-xs leading-4 text-ink-soft">
                                 Tanpa biaya perantara. Kamu akan terhubung
@@ -573,6 +585,14 @@ export default function KostRoomTypeShow({
                     loginRedirect={loginRedirect}
                 />
             </main>
+
+            <LoginRequiredDialog
+                open={reportLoginOpen}
+                onOpenChange={setReportLoginOpen}
+                title="Masuk untuk melaporkan"
+                description="Untuk melaporkan kamar ini, masuk dulu. Setelah masuk, kamu kembali ke halaman ini dan formulir aduan terbuka dengan kamar ini terisi."
+                redirect={loginRedirect}
+            />
 
             <footer className="border-t border-hairline bg-surface">
                 <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-2 px-4 py-8 sm:px-6">

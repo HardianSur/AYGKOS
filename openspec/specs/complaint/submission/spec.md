@@ -217,7 +217,7 @@ Aduan berkategori `laporan_kost` SHALL menerima `room_type_id` opsional yang mer
 
 ### Requirement: Pengajuan aduan dari halaman detail tipe kamar
 
-Halaman detail tipe kamar SHALL menampilkan tombol **Laporkan** bagi pengguna yang berhak mengajukan aduan. Tombol SHALL membuka formulir aduan dengan kost dan tipe kamar terisi dan terkunci, kategori `laporan_kost` terpilih. Guest yang menekan tombol SHALL diarahkan ke halaman masuk lalu kembali ke detail tipe kamar.
+Halaman detail tipe kamar SHALL menampilkan tombol **Laporkan** bagi pengguna yang berhak mengajukan aduan. Tombol SHALL membuka formulir aduan dengan kost dan tipe kamar terisi dan terkunci, kategori `laporan_kost` terpilih. Guest yang menekan tombol SHALL melihat dialog login yang tautannya membawa parameter `redirect` kembali ke detail tipe kamar, bukan langsung diarahkan ke halaman masuk.
 
 #### Scenario: Customer menekan Laporkan
 
@@ -227,7 +227,12 @@ Halaman detail tipe kamar SHALL menampilkan tombol **Laporkan** bagi pengguna ya
 #### Scenario: Guest menekan Laporkan
 
 - **WHEN** Guest menekan tombol Laporkan pada detail tipe kamar
-- **THEN** Guest diarahkan ke halaman masuk lalu kembali ke detail tipe kamar
+- **THEN** dialog login ditampilkan dan Guest tidak langsung diarahkan ke halaman masuk
+
+#### Scenario: Guest masuk dari dialog Laporkan
+
+- **WHEN** Guest memilih tautan masuk pada dialog login Laporkan lalu menyelesaikan login
+- **THEN** ia dikembalikan ke detail tipe kamar asal
 
 #### Scenario: Jalur umum tetap tersedia
 

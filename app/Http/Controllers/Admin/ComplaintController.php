@@ -28,11 +28,29 @@ class ComplaintController extends Controller
 
         $status = $this->filterValue($request, 'status');
         $category = $this->filterValue($request, 'category');
+        $search = trim($request->string('q')->toString());
+        $search = $search !== '' ? $search : null;
+        $pattern = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search ?? '').'%';
 
         $complaints = Complaint::query()
             ->with(['user:id,name,email', 'kost:id,name'])
             ->when($status !== null, fn (Builder $query) => $query->where('status', $status))
             ->when($category !== null, fn (Builder $query) => $query->where('category', $category))
+            ->when($search !== null, fn (Builder $query) => $query->where(
+                fn (Builder $inner) => $inner
+                    ->whereLike('title', $pattern, caseSensitive: false)
+                    ->orWhereLike('description', $pattern, caseSensitive: false)
+                    ->orWhereHas(
+                        'user',
+                        fn (Builder $user) => $user
+                            ->whereLike('name', $pattern, caseSensitive: false)
+                            ->orWhereLike('email', $pattern, caseSensitive: false),
+                    )
+                    ->orWhereHas(
+                        'kost',
+                        fn (Builder $kost) => $kost->whereLike('name', $pattern, caseSensitive: false),
+                    ),
+            ))
             ->latest()
             ->paginate(self::PER_PAGE)
             ->withQueryString()
@@ -43,6 +61,7 @@ class ComplaintController extends Controller
             'filters' => [
                 'status' => $status,
                 'category' => $category,
+                'q' => $search,
             ],
         ]);
     }

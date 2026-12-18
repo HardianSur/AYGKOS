@@ -86,6 +86,63 @@ test('status and category filters combine and unknown values are ignored', funct
         );
 });
 
+test('search matches title, description, complainant, and kost, and combines with filters', function () {
+    $admin = complaintAdmin();
+    $owner = complaintOwner();
+    $kost = complaintKost($owner, ['name' => 'Kost Anggrek Melati']);
+    $sinta = complaintCustomer(['name' => 'Sinta Pengadu', 'email' => 'sinta@example.test']);
+    $budi = complaintCustomer(['name' => 'Budi Lain', 'email' => 'budi@example.test']);
+
+    complaintRow($sinta, ['title' => 'Kamar bocor parah', 'description' => 'Air menetes', 'status' => 'baru', 'kost_id' => $kost->id]);
+    complaintRow($budi, ['title' => 'Aduan lain', 'description' => 'Deskripsi soal atap rusak', 'status' => 'baru']);
+    complaintRow($budi, ['title' => 'Aduan lain lagi', 'description' => 'Deskripsi biasa', 'status' => 'diproses']);
+
+    $this->actingAs($admin)
+        ->get(route('admin.complaints.index', ['q' => 'BOCOR']))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('complaints.data', 1)
+            ->where('complaints.data.0.title', 'Kamar bocor parah')
+            ->where('filters.q', 'BOCOR'));
+
+    $this->actingAs($admin)
+        ->get(route('admin.complaints.index', ['q' => 'atap rusak']))
+        ->assertInertia(fn (Assert $page) => $page->has('complaints.data', 1));
+
+    $this->actingAs($admin)
+        ->get(route('admin.complaints.index', ['q' => 'sinta@example']))
+        ->assertInertia(fn (Assert $page) => $page->has('complaints.data', 1));
+
+    $this->actingAs($admin)
+        ->get(route('admin.complaints.index', ['q' => 'Anggrek']))
+        ->assertInertia(fn (Assert $page) => $page->has('complaints.data', 1));
+
+    $this->actingAs($admin)
+        ->get(route('admin.complaints.index', ['q' => 'aduan lain', 'status' => 'diproses']))
+        ->assertInertia(fn (Assert $page) => $page->has('complaints.data', 1));
+
+    $this->actingAs($admin)
+        ->get(route('admin.complaints.index', ['q' => '   ']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('complaints.data', 3)
+            ->where('filters.q', null));
+});
+
+test('search treats percent as a literal character', function () {
+    $admin = complaintAdmin();
+    $customer = complaintCustomer();
+
+    complaintRow($customer, ['title' => 'Diskon 100% hari ini']);
+    complaintRow($customer, ['title' => 'Diskon 1000 hari ini']);
+
+    $this->actingAs($admin)
+        ->get(route('admin.complaints.index', ['q' => '100%']))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('complaints.data', 1)
+            ->where('complaints.data.0.title', 'Diskon 100% hari ini'));
+});
+
 test('the filters survive pagination links', function () {
     $admin = complaintAdmin();
     $customer = complaintCustomer();

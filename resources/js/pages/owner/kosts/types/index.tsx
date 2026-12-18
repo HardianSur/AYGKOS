@@ -15,6 +15,7 @@ import {
 import { cn } from '@/lib/utils';
 import { index as kostIndex } from '@/routes/owner/kosts';
 import { create, destroy, edit, status } from '@/routes/owner/kosts/types';
+import { update as updateAvailableRooms } from '@/routes/owner/room-types/available-rooms';
 
 type RoomTypeStatus = 'aktif' | 'nonaktif' | 'ditangguhkan';
 
@@ -31,7 +32,8 @@ type RoomType = {
 
 type Action =
     | { kind: 'status'; roomType: RoomType }
-    | { kind: 'delete'; roomType: RoomType };
+    | { kind: 'delete'; roomType: RoomType }
+    | { kind: 'available'; roomType: RoomType };
 
 const statusStyles: Record<RoomTypeStatus, string> = {
     aktif: 'bg-status-approved-bg text-status-approved',
@@ -59,6 +61,15 @@ export default function OwnerRoomTypeIndex({
     const [action, setAction] = useState<Action | null>(null);
     const [processing, setProcessing] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [availableValue, setAvailableValue] = useState('');
+    const [availableError, setAvailableError] = useState<string | null>(null);
+
+    function openAvailable(roomType: RoomType): void {
+        setError(null);
+        setAvailableError(null);
+        setAvailableValue(String(roomType.available_rooms));
+        setAction({ kind: 'available', roomType });
+    }
 
     function confirmAction(): void {
         if (action === null || processing) {
@@ -78,6 +89,29 @@ export default function OwnerRoomTypeIndex({
                 setError('Aksi gagal. Periksa koneksi lalu coba lagi.');
             },
         };
+
+        if (action.kind === 'available') {
+            setAvailableError(null);
+            router.patch(
+                updateAvailableRooms.url([kost.id, action.roomType.id]),
+                { available_rooms: Number(availableValue) },
+                {
+                    preserveScroll: true,
+                    onSuccess: () => {
+                        setAction(null);
+                        setAvailableValue('');
+                    },
+                    onError: (errors) => {
+                        setAvailableError(
+                            errors.available_rooms ??
+                                'Kamar tersedia tidak valid.',
+                        );
+                    },
+                    onFinish: () => setProcessing(false),
+                },
+            );
+            return;
+        }
 
         if (action.kind === 'status') {
             router.patch(
@@ -271,6 +305,17 @@ export default function OwnerRoomTypeIndex({
                                                     variant="secondary"
                                                     type="button"
                                                     disabled={processing}
+                                                    onClick={() =>
+                                                        openAvailable(roomType)
+                                                    }
+                                                    className="min-h-11 rounded-lg"
+                                                >
+                                                    Ubah kamar tersedia
+                                                </Button>
+                                                <Button
+                                                    variant="secondary"
+                                                    type="button"
+                                                    disabled={processing}
                                                     onClick={() => {
                                                         setError(null);
                                                         setAction({
@@ -313,7 +358,17 @@ export default function OwnerRoomTypeIndex({
                 action={action}
                 processing={processing}
                 error={error}
-                onCancel={() => setAction(null)}
+                availableValue={availableValue}
+                availableError={availableError}
+                onAvailableValueChange={(value) => {
+                    setAvailableValue(value);
+                    setAvailableError(null);
+                }}
+                onCancel={() => {
+                    setAction(null);
+                    setAvailableValue('');
+                    setAvailableError(null);
+                }}
                 onConfirm={confirmAction}
             />
         </>
@@ -324,16 +379,23 @@ function ConfirmActionDialog({
     action,
     processing,
     error,
+    availableValue,
+    availableError,
+    onAvailableValueChange,
     onCancel,
     onConfirm,
 }: {
     action: Action | null;
     processing: boolean;
     error: string | null;
+    availableValue: string;
+    availableError: string | null;
+    onAvailableValueChange: (value: string) => void;
     onCancel: () => void;
     onConfirm: () => void;
 }) {
     const deleting = action?.kind === 'delete';
+    const updatingAvailable = action?.kind === 'available';
 
     return (
         <Dialog
@@ -350,20 +412,58 @@ function ConfirmActionDialog({
             >
                 <DialogHeader className="text-left">
                     <DialogTitle className="text-lg leading-6 font-bold">
-                        {deleting
-                            ? 'Hapus tipe kamar?'
-                            : action?.roomType.status === 'aktif'
-                              ? 'Nonaktifkan tipe kamar?'
-                              : 'Aktifkan tipe kamar?'}
+                        {updatingAvailable
+                            ? 'Ubah kamar tersedia'
+                            : deleting
+                              ? 'Hapus tipe kamar?'
+                              : action?.roomType.status === 'aktif'
+                                ? 'Nonaktifkan tipe kamar?'
+                                : 'Aktifkan tipe kamar?'}
                     </DialogTitle>
                     <DialogDescription className="text-sm leading-[22px] text-ink-soft">
-                        {deleting
-                            ? `${action?.roomType.name} akan dihapus beserta fotonya. Nama tipe kamar dapat dipakai lagi setelah penghapusan.`
-                            : action?.roomType.status === 'aktif'
-                              ? `${action?.roomType.name} tidak tampil kepada pencari kost setelah dinonaktifkan.`
-                              : `${action?.roomType.name} tampil kepada pencari kost setelah diaktifkan.`}
+                        {updatingAvailable
+                            ? `${action?.roomType.name} saat ini ${action?.roomType.available_rooms} dari ${action?.roomType.total_rooms} kamar tersedia.`
+                            : deleting
+                              ? `${action?.roomType.name} akan dihapus beserta fotonya. Nama tipe kamar dapat dipakai lagi setelah penghapusan.`
+                              : action?.roomType.status === 'aktif'
+                                ? `${action?.roomType.name} tidak tampil kepada pencari kost setelah dinonaktifkan.`
+                                : `${action?.roomType.name} tampil kepada pencari kost setelah diaktifkan.`}
                     </DialogDescription>
                 </DialogHeader>
+
+                {updatingAvailable && action !== null && (
+                    <div className="grid gap-2">
+                        <label
+                            htmlFor="available-rooms-input"
+                            className="text-sm leading-[22px] font-bold text-ink"
+                        >
+                            Kamar tersedia
+                        </label>
+                        <input
+                            id="available-rooms-input"
+                            type="number"
+                            inputMode="numeric"
+                            min={0}
+                            max={action.roomType.total_rooms}
+                            step={1}
+                            value={availableValue}
+                            onChange={(event) =>
+                                onAvailableValueChange(event.target.value)
+                            }
+                            className="h-10 w-full rounded-lg border border-field bg-surface px-3 text-sm text-ink tabular-nums focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+                            aria-invalid={availableError !== null}
+                            aria-describedby={
+                                availableError !== null
+                                    ? 'available-rooms-error'
+                                    : undefined
+                            }
+                        />
+                        <InputError
+                            message={availableError ?? undefined}
+                            id="available-rooms-error"
+                        />
+                    </div>
+                )}
 
                 <InputError message={error ?? undefined} />
 
@@ -382,7 +482,12 @@ function ConfirmActionDialog({
                         type="button"
                         variant={deleting ? 'destructive' : 'default'}
                         onClick={onConfirm}
-                        disabled={processing}
+                        disabled={
+                            processing ||
+                            (updatingAvailable &&
+                                (availableValue.trim() === '' ||
+                                    Number.isNaN(Number(availableValue))))
+                        }
                         className={cn(
                             'min-h-11 rounded-lg',
                             !deleting &&
@@ -391,9 +496,11 @@ function ConfirmActionDialog({
                     >
                         {processing
                             ? 'Memproses…'
-                            : deleting
-                              ? 'Ya, hapus'
-                              : 'Ya, lanjutkan'}
+                            : updatingAvailable
+                              ? 'Simpan'
+                              : deleting
+                                ? 'Ya, hapus'
+                                : 'Ya, lanjutkan'}
                     </Button>
                 </DialogFooter>
             </DialogContent>

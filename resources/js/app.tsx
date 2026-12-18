@@ -5,12 +5,15 @@ import { initializeTheme } from '@/hooks/use-appearance';
 import AppLayout from '@/layouts/app-layout';
 import AuthLayout from '@/layouts/auth-layout';
 import SettingsLayout from '@/layouts/settings/layout';
+import type { Auth } from '@/types';
 
 const appName = import.meta.env.VITE_APP_NAME || 'AYGKOS';
 
 void createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),
-    layout: (name) => {
+    layout: (name, page) => {
+        const user = (page.props as { auth?: Auth }).auth?.user;
+
         switch (true) {
             case name === 'landing':
             case name === 'search':
@@ -18,6 +21,8 @@ void createInertiaApp({
             case name === 'customer/favorites/index':
             case name.startsWith('customer/complaints/'):
             case name.startsWith('customer/profile'):
+                return null;
+            case name === 'notifications/index' && user?.role === 'customer':
                 return null;
             case name.startsWith('auth/'):
                 return AuthLayout;

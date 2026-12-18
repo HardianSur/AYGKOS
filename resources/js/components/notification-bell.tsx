@@ -12,12 +12,13 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { formatRelativeTime } from '@/lib/format-relative-time';
+import { cn } from '@/lib/utils';
 import { index, unread } from '@/routes/notifications';
 import type { NotificationItem, UnreadNotifications } from '@/types';
 
 const POLL_INTERVAL = 30_000;
 
-export function NotificationBell() {
+export function NotificationBell({ className }: { className?: string }) {
     const userId = usePage().props.auth.user?.id ?? null;
     const [count, setCount] = useState(0);
     const [latest, setLatest] = useState<NotificationItem[]>([]);
@@ -179,7 +180,10 @@ export function NotificationBell() {
                     variant="ghost"
                     size="icon"
                     aria-label={label}
-                    className="relative h-9 w-9 cursor-pointer focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+                    className={cn(
+                        'relative h-9 w-9 cursor-pointer focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-canvas',
+                        className,
+                    )}
                 >
                     <Bell className="!size-5 opacity-80" aria-hidden="true" />
                     {count > 0 && (
