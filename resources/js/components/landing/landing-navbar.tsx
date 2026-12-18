@@ -1,5 +1,6 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
+    Bell,
     ChevronDown,
     LayoutDashboard,
     LogOut,
@@ -15,6 +16,7 @@ import {
     type LandingNavLink,
 } from '@/components/landing/landing-nav-links';
 import { LogoutDialog } from '@/components/logout-dialog';
+import { NotificationBell } from '@/components/notification-bell';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -34,6 +36,7 @@ import { index as complaintsIndex } from '@/routes/complaints';
 import { edit as customerProfile } from '@/routes/customer/profile';
 import { index as favorites } from '@/routes/favorites';
 import { index } from '@/routes/kosts';
+import { index as notificationsIndex } from '@/routes/notifications';
 import type { User } from '@/types';
 
 const focusRing =
@@ -112,6 +115,10 @@ export function LandingNavbar() {
                         )}
                     </button>
 
+                    {user !== null && (
+                        <NotificationBell className="h-11 w-11 focus-visible:ring-offset-surface" />
+                    )}
+
                     {user === null ? (
                         <>
                             <Button
@@ -178,6 +185,15 @@ export function LandingNavbar() {
                                                 </Link>
                                             </DropdownMenuItem>
                                         )}
+                                        <DropdownMenuItem asChild>
+                                            <Link href={notificationsIndex()}>
+                                                <Bell
+                                                    className="size-4"
+                                                    aria-hidden="true"
+                                                />
+                                                Notifikasi
+                                            </Link>
+                                        </DropdownMenuItem>
                                         {user.role === 'customer' && (
                                             <>
                                                 <DropdownMenuItem asChild>

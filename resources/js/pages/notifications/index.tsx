@@ -1,10 +1,11 @@
-import { Form, Head, Link } from '@inertiajs/react';
+import { Form, Head, Link, usePage } from '@inertiajs/react';
 import { Bell, CheckCheck } from 'lucide-react';
+import { ComplaintPublicShell } from '@/components/complaints/public-shell';
 import { Button } from '@/components/ui/button';
 import { formatRelativeTime } from '@/lib/format-relative-time';
 import { cn } from '@/lib/utils';
 import { index, read, readAll } from '@/routes/notifications';
-import type { NotificationItem, Paginated } from '@/types';
+import type { Auth, NotificationItem, Paginated } from '@/types';
 
 export default function NotificationsIndex({
     notifications,
@@ -13,83 +14,85 @@ export default function NotificationsIndex({
     notifications: Paginated<NotificationItem>;
     unread_count: number;
 }) {
+    const user = (usePage().props as { auth?: Auth }).auth?.user;
+    const content = (
+        <div className="flex flex-1 flex-col gap-6 p-4 font-brand md:p-6">
+            <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                <div className="space-y-1">
+                    <h1 className="text-2xl leading-[30px] font-bold text-ink">
+                        Notifikasi
+                    </h1>
+                    <p className="max-w-[70ch] text-sm leading-[22px] text-ink-soft">
+                        {unread_count > 0
+                            ? `${unread_count} notifikasi belum dibaca.`
+                            : 'Semua notifikasi sudah dibaca.'}
+                    </p>
+                </div>
+
+                <Form
+                    action={readAll.url()}
+                    method="post"
+                    options={{ preserveScroll: true }}
+                >
+                    {({ processing }) => (
+                        <Button
+                            type="submit"
+                            variant="secondary"
+                            disabled={processing || unread_count === 0}
+                            className="h-10 rounded-lg border border-hairline bg-surface text-ink hover:bg-canvas focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+                        >
+                            <CheckCheck className="size-4" aria-hidden="true" />
+                            {processing ? 'Menandai…' : 'Tandai semua dibaca'}
+                        </Button>
+                    )}
+                </Form>
+            </header>
+
+            {notifications.total === 0 ? (
+                <EmptyState />
+            ) : notifications.data.length === 0 ? (
+                <>
+                    <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed border-field bg-surface px-6 py-10 text-center">
+                        <p className="text-sm leading-[22px] text-ink-soft">
+                            Halaman ini tidak berisi notifikasi.
+                        </p>
+                        <Button variant="secondary" asChild>
+                            <Link href={notifications.first_page_url}>
+                                Kembali ke halaman pertama
+                            </Link>
+                        </Button>
+                    </div>
+
+                    <Pagination notifications={notifications} />
+                </>
+            ) : (
+                <>
+                    <ul className="overflow-hidden rounded-xl border border-hairline bg-surface">
+                        {notifications.data.map((notification) => (
+                            <li
+                                key={notification.id}
+                                className="border-b border-hairline last:border-0"
+                            >
+                                <NotificationRow notification={notification} />
+                            </li>
+                        ))}
+                    </ul>
+
+                    <Pagination notifications={notifications} />
+                </>
+            )}
+        </div>
+    );
+
     return (
         <>
             <Head title="Notifikasi" />
 
-            <div className="flex flex-1 flex-col gap-6 p-4 font-brand md:p-6">
-                <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-                    <div className="space-y-1">
-                        <h1 className="text-2xl leading-[30px] font-bold text-ink">
-                            Notifikasi
-                        </h1>
-                        <p className="max-w-[70ch] text-sm leading-[22px] text-ink-soft">
-                            {unread_count > 0
-                                ? `${unread_count} notifikasi belum dibaca.`
-                                : 'Semua notifikasi sudah dibaca.'}
-                        </p>
-                    </div>
-
-                    <Form
-                        action={readAll.url()}
-                        method="post"
-                        options={{ preserveScroll: true }}
-                    >
-                        {({ processing }) => (
-                            <Button
-                                type="submit"
-                                variant="secondary"
-                                disabled={processing || unread_count === 0}
-                                className="h-10 rounded-lg border border-hairline bg-surface text-ink hover:bg-canvas focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
-                            >
-                                <CheckCheck
-                                    className="size-4"
-                                    aria-hidden="true"
-                                />
-                                {processing
-                                    ? 'Menandai…'
-                                    : 'Tandai semua dibaca'}
-                            </Button>
-                        )}
-                    </Form>
-                </header>
-
-                {notifications.total === 0 ? (
-                    <EmptyState />
-                ) : notifications.data.length === 0 ? (
-                    <>
-                        <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed border-field bg-surface px-6 py-10 text-center">
-                            <p className="text-sm leading-[22px] text-ink-soft">
-                                Halaman ini tidak berisi notifikasi.
-                            </p>
-                            <Button variant="secondary" asChild>
-                                <Link href={notifications.first_page_url}>
-                                    Kembali ke halaman pertama
-                                </Link>
-                            </Button>
-                        </div>
-
-                        <Pagination notifications={notifications} />
-                    </>
-                ) : (
-                    <>
-                        <ul className="overflow-hidden rounded-xl border border-hairline bg-surface">
-                            {notifications.data.map((notification) => (
-                                <li
-                                    key={notification.id}
-                                    className="border-b border-hairline last:border-0"
-                                >
-                                    <NotificationRow
-                                        notification={notification}
-                                    />
-                                </li>
-                            ))}
-                        </ul>
-
-                        <Pagination notifications={notifications} />
-                    </>
-                )}
-            </div>
+            {user?.role === 'customer' ? (
+                <ComplaintPublicShell>{content}</ComplaintPublicShell>
+            ) : (
+                content
+            )}
         </>
     );
 }
@@ -147,7 +150,8 @@ function EmptyState() {
                     Belum ada notifikasi
                 </h2>
                 <p className="max-w-[46ch] text-sm leading-[22px] text-ink-soft">
-                    Notifikasi tentang kost Anda akan muncul di sini.
+                    Notifikasi tentang aduan dan aktivitas akun Anda akan muncul
+                    di sini.
                 </p>
             </div>
         </div>
