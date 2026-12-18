@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Menyediakan tempat membaca notifikasi in-app milik sendiri bagi Pemilik Kost dan Admin — daftar berpaginasi dengan penanda belum dibaca, penandaan baca per baris maupun menyeluruh, ringkasan belum dibaca pada lonceng header, dan pemberitahuan toast saat notifikasi baru tiba selama aplikasi terbuka.
+Menyediakan tempat membaca notifikasi in-app milik sendiri bagi Customer, Pemilik Kost, dan Admin — daftar berpaginasi dengan penanda belum dibaca, penandaan baca per baris maupun menyeluruh, ringkasan belum dibaca pada lonceng header aplikasi maupun navbar publik, dan pemberitahuan toast saat notifikasi baru tiba selama aplikasi terbuka.
 
 ## Requirements
 
